@@ -4,9 +4,11 @@
 
 **Design complete; validation pending**
 
+本版以單一 Azure Front Door Standard profile 為入口，保留全球讀取、100:1 讀寫比與五年保存期。先驗證 Azure SQL Database 單主寫入，再按實測結果決定是否引入 NoSQL。容量假設見 §3，資料庫選型與雲端 SWOT 見 §12.1、§12.2。
+
 > 標記：
 >
-> - **【已確認事實】**：題目明確提供，或可由提供數字直接計算。
+> - **【已確認事實】**：題目明確提供、官方文件可查，或可由提供數字直接計算。
 > - **【設計假設】**：為完成設計而採用，但仍需產品或實測確認。
 > - **【已採用決策】**：本次設計選擇。
 > - **【推論】**：由 workload 與架構限制推導。
@@ -63,8 +65,8 @@
 | Redirect P99 latency | **【已確認事實】< 50 ms** | 題目提供；應以 end-to-end 測試驗證 |
 | Redirect availability | **【已確認事實】99.99%** | 題目提供 |
 | URL retention | **【已確認事實】至少 5 年** | 題目提供 |
-| Redirect throughput | **【已確認事實】100 億次/day** | 平均約 115,741 RPS |
-| Create throughput | **【已確認事實】1 億次/day** | 平均約 1,157 writes/s |
+| Redirect throughput | **【設計假設】每日 5,000 萬次** | 平均約 578.70 RPS |
+| Create throughput | **【設計假設】每日 50 萬次** | 平均約 5.79 次建立/s，一次建立含多次資料操作 |
 | Peak factor | **【設計假設】10× average** | 尚未由流量資料確認 |
 | Durability | **【TBD】** | 需定義 metadata 與 analytics 的 RPO/RTO |
 | Global visibility after create | **【TBD】** | 需 benchmark 決定是否承諾 1 秒內全球可讀 |
@@ -75,36 +77,51 @@
 
 - `shortCode` 唯一性：authoritative write operation 內必須 strong。
 - 同一 create request 的重試：必須 idempotent。
-- Redirect metadata：可採 Session/Eventual 類模型，但需定義 global visibility SLA。
+- Redirect metadata：區域快取與非同步副本可能落後，須分別定義新建可見時間與撤銷期限。
 - Analytics：允許 eventual consistency 與 at-least-once delivery，靠 deduplication/reconciliation 修正。
 
 ## 3. Scale Estimation
 
 ### Request rate
 
-**【已確認事實】**
+**【由新需求推算】**
 
 ```text
-Create average QPS = 100,000,000 / 86,400 ≈ 1,157
-Redirect average QPS = 10,000,000,000 / 86,400 ≈ 115,741
+Create average QPS = 500,000 / 86,400 ≈ 5.79
+Redirect average QPS = 50,000,000 / 86,400 ≈ 578.70
 ```
 
 **【設計假設】10× peak factor：**
 
 ```text
-Create peak QPS ≈ 11,574
-Redirect peak QPS ≈ 1,157,407
+Create peak QPS = 5,000,000 / 86,400 ≈ 57.87
+Redirect peak QPS = 500,000,000 / 86,400 ≈ 5,787.04
 ```
 
-Peak factor 尚未由真實流量驗證；正式容量規劃需以 traffic trace 或業務活動模型替換。
+### 單一 Front Door 的入口預算
+
+【事實】[Azure 服務限制](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits)（2026-12-13 查閱，Azure Front Door Standard and Premium）列出每 profile 100,000 RPS、每 profile 每 PoP 15,000 RPS。本案不依賴調額，也不假設全球流量均分。
+
+| 同時發生的流量 | 峰值預算 |
+|---|---:|
+| Redirect | 5,787.04 RPS |
+| Create | 57.87 RPS |
+| Stats、管理、重試、無效請求與其他入口流量合計（假設） | 1,000 RPS |
+| 加總後向上取整 | **6,845 RPS** |
+
+即使全部集中在同一 PoP，也只占該上限 45.6%，占 profile 上限 6.85%。選擇這組日量是為了在 10 倍峰值時仍保留約一半單點容量。快取命中只減少回源，不能從入口請求數扣除。
+
+【失效條件】若峰值達 25 倍且其他流量維持 1,000 RPS，合計約 15,612 RPS，在單點集中情境下超額。日均值無法限制秒級突發。監控入口總量與最忙 PoP，超過 12,000 RPS（內部預警線）就重新評估活動流量、非核心配額及調額時程。不能假定 WAF 可消除抵達入口前的負載。
+
+【驗收】用實際 trace 替換尖峰與其他流量假設。在核准範圍內測正常分布、集中、區域切換及冷快取；比對 client、edge、origin 計數，納入連線丟失、錯誤跳轉、假 404 與逾時。單一 profile 可有多區後端，但共用入口仍是共同故障點。容量推算無法證明端到端 P99 或可用性。
 
 ### URL count
 
 ```text
-100,000,000/day × 365 × 5 = 182,500,000,000
+500,000/day × 365 × 5 = 912,500,000
 ```
 
-五年至少約 **1,825 億筆 URL mapping**。
+以每年 365 天且不提前刪除估算，五年累積約 **9.125 億筆 URL mapping**。
 
 ### Storage
 
@@ -112,7 +129,7 @@ Peak factor 尚未由真實流量驗證；正式容量規劃需以 traffic trace
 
 ```text
 Metadata storage
-= 182.5B × average serialized item size × replication factor
+= 912.5M × average serialized item size × replication factor
 ```
 
 待量測：`shortCode`、`destinationUrl`、`ownerId`、timestamps、status、version、policy flags、DB/index overhead。
@@ -126,20 +143,20 @@ Egress = redirect RPS × average response bytes
 Analytics ingress = event rate × average event size
 ```
 
-Analytics 平均約 115,741 events/s。Event schema 大小、batch、採樣與 retention 皆為 **【TBD】**。
+若每次成功 GET 轉址發一筆事件，平均約 578.70 events/s。Event schema 大小、batch、採樣與 retention 皆為 **【TBD】**。
 
 ### Cache capacity
 
-不以 1,825 億總資料量計算 cache，而以 active working set 計算：
+依活躍工作集估算 cache，五年累積的 9.125 億筆不必全部常駐。
 
 ```text
 Cache memory
 = working-set entries × memory per entry × replication/headroom
 ```
 
-已採用多層 cache：
+基準讀取路徑如下。
 
-1. Edge cache：hottest URLs。
+1. Edge：只做路由與防護，不快取可撤銷的 redirect response。
 2. Process-local cache：instance hot set。
 3. Regional distributed cache：regional warm set。
 4. Database：完整 source of truth。
@@ -148,7 +165,7 @@ Cache hit ratio、working-set size、entry overhead 與 regional locality 必須
 
 ### Queue capacity
 
-10× peak 假設下約 1,157,407 events/s。
+10× peak 約 5,787.04 events/s，尚未計入重送與重播。
 
 ```text
 Backlog bytes
@@ -205,7 +222,7 @@ GET /k3FW91Pa
 ```http
 HTTP/1.1 302 Found
 Location: https://example.com/a/very/long/path
-Cache-Control: public, s-maxage=<policy>
+Cache-Control: no-store
 ```
 
 錯誤：
@@ -263,12 +280,12 @@ Authorization: Bearer <token>
 ```
 
 - Primary key：`shortCode`。
-- Partition key：`shortCode` / `/id`。
+- SQL 基準以區分大小寫的 `shortCode` 作主鍵（Base62 的 A 與 a 不同）。Cosmos DB 候選以 `/id` 分割，`id = shortCode`。
 - 主要查詢：point lookup by `shortCode`。
-- Owner listing 需額外 owner-index/container 或獨立 lookup model：**【TBD】**。
+- Owner listing 若納入需求，SQL 可評估 `(ownerId, createdAt)` 索引，Cosmos DB 則測跨分割查詢或額外讀取模型。
 - Unique constraint：authoritative store 的 conditional create。
 - Mapping 預設 immutable；狀態可由 `active -> disabled/expired`。
-- DB TTL 可清理資料，但 request path 仍必須檢查 `expiresAt`。
+- 到期停止跳轉，清理工作另依保存政策執行。request path 仍須檢查 `expiresAt`。
 - URL metadata 至少保留 5 年；analytics retention/privacy policy 為 **【TBD】**。
 
 ### Idempotency record
@@ -307,18 +324,18 @@ Aggregate key：`(shortCode, timeBucket, country) -> clickCount`。
 
 ```mermaid
 flowchart TB
-    Client[Global Client] --> Edge[Azure Front Door / CDN / WAF]
-    Edge -->|redirect cache miss| Gateway[Regional Gateway / Load Balancer]
+    Client[Global Client] --> Edge[One Azure Front Door Standard profile + WAF]
+    Edge --> Gateway[Regional Gateway / Load Balancer]
     Gateway --> Redirect[Redirect Service]
     Gateway --> Create[Create URL Service]
     Gateway --> Stats[Stats API]
 
     Redirect --> L1[Process-local LRU/LFU Cache]
     L1 -->|miss| L2[(Regional Managed Redis)]
-    L2 -->|miss| Metadata[(Global URL Metadata Store)]
+    L2 -->|miss| Metadata[(Azure SQL Database primary)]
     Create --> IdGen[Distributed ID Generator]
-    IdGen --> Metadata
-    Create --> L2
+    IdGen -->|candidate code| Create
+    Create -->|atomic commit| Metadata
 
     Redirect -. async click event .-> Queue[(Event Stream / Queue)]
     Queue --> Worker[Analytics Worker / Stream Processor]
@@ -326,7 +343,7 @@ flowchart TB
     Worker --> Archive[(Raw Event Archive)]
     Stats --> Aggregate
 
-    Metadata -. replication .-> Replica[Regional Database Replica]
+    Metadata -. optional async replication .-> Replica[Geo-secondary for DR]
     Obs[Metrics / Logs / Traces / Alerts] --- Edge
     Obs --- Gateway
     Obs --- Redirect
@@ -340,7 +357,7 @@ flowchart TB
 
 ### 元件責任
 
-- **Front Door/CDN**：Anycast edge、L7 global routing、WAF、rate limit、redirect response cache。
+- **Front Door**：一個 profile 負責全球路由與 WAF，停用 redirect response cache，確保成功轉址可由 origin 記錄。
 - **Redirect Service**：讀 metadata、檢查 status/expiration、回 redirect。
 - **Create Service**：驗證 URL、idempotency、產生 code、conditional insert。
 - **Local/Regional cache**：hot/warm working set；不是 source of truth。
@@ -380,15 +397,15 @@ Client
 -> Edge/Gateway
 -> AuthN/AuthZ + rate limit
 -> Validate URL / expiration
--> Check idempotency record
+-> Begin SQL transaction and claim unique (ownerId, idempotencyKey)
 -> Generate distributed ID
--> Base62 + obfuscation
--> Conditional create in metadata DB
--> Populate cache
+-> Obfuscation then Base62
+-> Insert mapping and save replayable response in the same transaction
+-> Commit before any optional cache population
 -> Return 201
 ```
 
-- `(ownerId, idempotencyKey)` 保證 retry correctness。
+- 相同 key 的並行請求由唯一約束仲裁。衝突後回滾並讀取已提交結果，比對 requestHash 後重播或回 409。提交結果未知時先查原 key，詳見 §12.1。
 - Code conflict 時產生新 ID 並有限次 retry。
 - Retry 超限回 `503`，不得無限重試。
 
@@ -396,7 +413,7 @@ Client
 
 ```text
 Client
--> Edge cache
+-> Front Door routing (no redirect response cache)
 -> Process-local cache
 -> Regional Redis
 -> Metadata DB point read
@@ -412,14 +429,14 @@ Cache miss：
 2. Redis miss。
 3. DB point read。
 4. Found：依剩餘 TTL 寫入 Redis/local。
-5. Not found：短 TTL negative cache，降低 random-code attack。
+5. 僅權威來源確認不存在才短暫 negative cache。新建後清除對應項目；副本 miss、逾時或未知狀態不可直接當 404。
 6. Expired/disabled：回 `410`，並 cache 短 TTL tombstone。
 
 ### 7.4 Cache strategy
 
 | 層 | 資料 | Eviction/TTL | Correctness |
 |---|---|---|---|
-| Edge | globally hottest redirects | 短 TTL；immutable 可較長 | optimization only |
+| Edge | 不保存 redirect response | 路由關閉快取，回 `no-store` | 所有跳轉經 origin |
 | Process local | instance hot set | LRU/LFU + TTL | optimization only |
 | Regional Redis | regional working set | LFU/LRU + TTL | optimization only |
 | Metadata DB | 全部 mapping | retention/TTL policy | source of truth |
@@ -432,7 +449,7 @@ Invalidation：
 - Disable/expiration event 可 fan-out purge，但 purge 是加速，不是唯一 correctness 機制。
 - Cache TTL 不得超過 `expiresAt - now`。
 - 高風險 disable 可縮短 TTL 或採 versioned/tombstone lookup。
-- Edge purge 最壞 convergence：**【TBD】**。
+- 若重新啟用 edge cache，須先證明撤銷時限與 edge hit 計數完整性。
 
 ### 7.5 Analytics path
 
@@ -456,12 +473,12 @@ Redirect Service
 
 候選：Cosmos DB single-write + Session、Cosmos Strong、Cosmos multi-write、Azure SQL single-primary + geo replicas，以及其他 distributed KV store。
 
-**【目前偏好，尚待 benchmark】**
+**【本版基準，待 benchmark】**
 
-- Metadata 採 multi-region NoSQL/KV store。
-- Single-write region + Session consistency 作 baseline。
-- 新 URL 若 local replica 查不到，可有限度 fallback authoritative region，解決 stale negative。
-- Mapping immutable，避免 stale positive 的更新語意。
+- Azure SQL Database 單主寫入，快取 miss 先讀 primary。以實測決定是否增加區域讀副本。
+- Cosmos DB single-write + Session 作為對照組，切換條件見 §12.1。
+- 若引入讀副本，miss 在預算內回查 primary。讀到舊 active 也有風險，須另驗證撤銷狀態。
+- Destination 不可變，但狀態可變。撤銷資訊超出允許時效時回查權威狀態，無法確認時回 503 並計入可用性損失。
 - 若要求「create success 後全球立即可讀」，考慮 Strong 或把 global publish 完成納入 acknowledgment。
 
 > Cosmos DB replication 是持續進行，不是設定每 N 秒同步。Bounded Staleness 的 K/T 是最大允許落後界線，不是同步週期。
@@ -479,7 +496,7 @@ Redirect Service
 
 1. Front Door 健康檢查發現 region 不健康。
 2. 停止導入新流量並切到健康 region。
-3. SDK 使用 preferred region list 與 retry policy。
+3. 檢查 SQL primary 連線與可寫狀態；應用區域切換不代表資料庫已切換。
 4. Single-write store 依 runbook 執行 write-region failover。
 5. 驗證 redirect、create、acknowledged writes、cache/replica staleness。
 6. Failback 前確認 replication lag、capacity 與 error budget。
@@ -491,11 +508,11 @@ RPO/RTO 必須由實測產生，不把雲端元件標稱值直接等同應用 SL
 | Failure mode | 影響 | 偵測方式 | 自動復原/降級 | Policy | 資料風險 |
 |---|---|---|---|---|---|
 | App instance failure | 部分 request 中斷 | health probe、5xx、trace | LB 移除、重試其他 instance | fail over | create 靠 idempotency |
-| Edge cache miss/eviction | origin load 增加 | hit ratio、origin RPS | local/Redis/DB fallback | fail open to origin | 無資料損失 |
+| Front Door 設定錯誤 | 多區同時失聯 | 外部探針與入口記錄 | 回復已驗證的路由與 WAF 設定 | 暫停發布 | 多區 origin 無法隔離入口故障 |
 | Local cache stale | 舊 redirect 或過期未生效 | version/TTL、synthetic test | 短 TTL、tombstone、purge | 高風險 fail closed | 可能 stale redirect |
 | Redis unavailable | DB load 暴增 | timeout、connection error | circuit breaker、DB fallback、admission control | 受控 fail open | 可能 overload DB |
 | Metadata DB throttling | P99/429 上升 | RU/CPU/IO/partition metrics | retry budget、autoscale、shed load | create fail closed | 無 silent overwrite |
-| Hot partition/key | 特定 URL latency | partition metrics、heat map | edge cache、key isolation | fail over cache | 無資料損失 |
+| Hot key | 特定 URL latency | key sampling、heat map | local cache、合併同鍵回源 | 限制回源 | 無資料損失 |
 | Region outage | 區域不可用 | global probe、regional telemetry | Front Door reroute、DB failover | fail over | 弱一致可能有 RPO |
 | Replication lag | 新 URL 海外 404 或舊狀態 | visibility-lag probe | authoritative fallback、cache publish | 依 visibility SLO | stale negative/positive |
 | ID generator clock rollback | duplicate/停止發號 | clock metric、duplicate alarm | logical clock、halt worker、new lease | fail closed | 避免 collision |
@@ -516,9 +533,9 @@ RPO/RTO 必須由實測產生，不把雲端元件標稱值直接等同應用 SL
 ### Eventual consistency 使用位置
 
 - Regional cache propagation。
-- Global replica visibility（若採 Session/Eventual）。
+- 非同步 geo-secondary 的可見時間。
 - 點擊 analytics 與聚合。
-- Edge purge/invalidation。
+- 區域快取失效通知。
 
 ### Correctness invariants
 
@@ -622,7 +639,7 @@ Maximum Sustainable Throughput 定義為：在指定持續時間內，同時滿�
 
 測 Strong、Bounded Staleness、Session、Consistent Prefix、Eventual，並做：
 
-1. Equal cost：相同 provisioned RU/s。
+1. 固定 RU/s 與區域配置比較吞吐，再以完整月費比較相同成本。
 2. Equal capacity：滿足相同 logical RPS/SLO 時的 RU/cost。
 
 #### SQL Geo Replica benchmark
@@ -649,16 +666,67 @@ Maximum Sustainable Throughput 定義為：在指定持續時間內，同時滿�
 
 | 採用方案 | 替代方案 | 採用理由 | 缺點 | 失效條件 | 會改變決策的新證據 |
 |---|---|---|---|---|---|
-| Front Door/CDN 做 HTTP global routing | Traffic Manager | 能看 L7 path/response，可做 WAF、edge cache；Traffic Manager 只是 DNS steering | 成本與 vendor dependency | 非 HTTP 或只需 DNS steering | 實測容量、成本或 purge SLA 不符 |
+| 單一 Front Door profile | 多入口 | 符合 §3 的集中尖峰預算 | 共用配置風險 | 單點超額或要求入口獨立容錯 | 流量實測、故障演練 |
 | Distributed ID + Base62 + obfuscation | hash、random、auto-increment | 分散式唯一、跨 region 發號 | clock/worker 管理 | 無法安全處理 clock rollback | Random + conditional insert 更簡單且成本可接受 |
 | DB 是 source of truth | CDN/Redis 判斷 existence | Cache miss 不代表不存在；唯一性需 authoritative store | DB 承擔 miss traffic | miss ratio 過高 | 出現可負擔的 authoritative edge lookup |
 | 多層 cache | 單一 Redis、cache all | 依 working set 自動形成冷熱層 | invalidation 複雜 | hit ratio 不佳或一致性太強 | Trace 顯示單層已足夠 |
-| LFU/LRU working set | 全資料常駐 | 1,825 億資料不適合全 cache | cold lookup 較慢 | access 近似均勻 | 真實 trace 顯示均勻分布 |
+| LFU/LRU working set | 全資料常駐 | 只保留活躍資料 | cold lookup 較慢 | access 近似均勻 | 真實 trace 顯示均勻分布 |
 | Default 302/307 | 301 | 保留 disable/expire/abuse 控制 | cache 效益較低 | URL 永久不可撤銷 | 產品明確保證 immutable/不可撤銷 |
 | Async analytics | Sync counter update | 避免 hot row、隔離 failure | eventual、duplicate、可能 event loss | 每次點擊必須同步 durable | 需要 financial-grade exact count |
 | Immutable mapping | 可修改 destination | 避免 stale-positive 與 purge 複雜度 | 產品彈性較低 | Edit 是核心需求 | Versioned mapping + purge 可證明達 SLA |
-| Session baseline + benchmark | Strong、SQL geo replica、multi-write | read-heavy、低寫入比例、local latency | global visibility 非立即 | create 後須全球立即可讀 | Benchmark 顯示 Strong 符合成本/latency，或 Session lag 不符 |
+| SQL 單主交易 | Cosmos DB | 同時約束請求鍵與短碼 | 遠距 miss 與主庫寫入壓力 | 等成本下無法達標 | §12.1 的對照實驗 |
 | Negative cache | 每次 miss 打 DB | 抵抗 random-code scan | 新建 URL 可能短暫 stale negative | visibility SLA 很嚴格 | Publish/invalidation 無法清除 negative cache |
+
+### 12.1 SQL 還是 NoSQL？先看哪幾筆資料必須一起成功
+
+**【決策】以 Azure SQL Database 單主作為 URL 與請求紀錄的第一個驗證方案。** 點擊事件繼續走獨立串流，避免熱門連結的計數更新與建立、停用爭用同一列。比較對象是 Azure Cosmos DB for NoSQL，以下限制不代表所有 NoSQL 產品。
+
+【推論】尖峰約 58 次建立/s，但五年有 9.125 億筆資料。若每筆邏輯內容平均 1 KiB，約 934.4 GB（十進位），還要加索引、請求紀錄、備份及副本。這是尺寸敏感度算例，不能據此選定 SKU。若 local hit 50%、Redis 對剩餘流量 hit 90%，尖峰約 289 次 SQL 查詢/s；Redis 失效約 2,894 次/s，兩層全冷約 5,787 次/s。此處只計算 mapping 查詢，額外狀態驗證與重試需分開計量。
+
+| 決策維度 | Azure SQL Database | Cosmos DB for NoSQL |
+|---|---|---|
+| 以短碼查網址 | 主鍵精確查詢，量測索引與資料頁 I/O | 讓 id 與 partition key 都等於短碼，走 point read |
+| 同時防重與保證短碼唯一 | 同庫交易加兩組唯一約束 | 以短碼及請求鍵分別定位時，不能直接用同分割區 transactional batch 一次提交 |
+| 使用者歷史查詢 | 可增加 owner 與時間索引，代價是額外寫入 | 依短碼分割時需跨分割查詢，或維護 owner 讀取模型 |
+| 跨區讀取 | 主庫遠距延遲，非同步副本可能讀到舊狀態 | 可測區域讀取及不同一致性等級，仍須驗證匿名讀取和撤銷延遲 |
+| 容量與成本 | 看 CPU、data/log I/O、連線、儲存與副本 | 看每次操作 RU、分割區偏斜、索引與複寫區域 |
+| 維運負擔 | 管理索引、交易競爭與主庫復原 | 管理分割策略、限流重試及跨分割工作流程 |
+
+#### 反例與交易邊界
+
+兩個相同請求同時查到 key 不存在，分別取得不同短碼，即使兩次 shortCode insert 都成功，仍然違反冪等。SQL 基準用以下程序避免這種結果。
+
+1. 要求非空的請求鍵。交易內先寫入請求表，以 `UNIQUE(ownerId, idempotencyKey)` 仲裁，保存規範化輸入的 hash。
+2. 以區分大小寫的 `PRIMARY KEY(shortCode)` 插入 mapping，將短碼與可重播的回應寫回請求表，兩表一起 commit。短碼衝突則回滾整筆並有限重試。
+3. 若請求鍵衝突，回滾後從 primary 讀已提交紀錄。相同 hash 重播，異值回 409。若結果仍未知，保留原 key 並有限重試，禁止換 key 盲目建立。
+4. 只有在約定的冪等保存期內保證重播。跨區強制切換若遺失已確認交易，需先核對寫入再開放 create。SQL 交易本身不保證跨區 RPO 為零。
+
+【替代方案】如果瓶頸只在跨區讀取，可先用 SQL 同交易 outbox 發布版本化變更，再由 Cosmos DB 維護 shortCode 讀取模型。按版本去重，保留停用 tombstone，拒絕舊事件覆寫。這會增加事件延遲、補償與兩套儲存成本。若改成純 Cosmos DB，須先展示請求鍵與短碼如何共同定位，或用可復原的預留流程處理中途失敗。
+
+#### 什麼結果會改變決策？
+
+- 固定資料大小、熱門度、區域分布及月費，重播 warm、冷啟動、Redis 故障與跨區切換。只算端到端正確轉址，分區報 P99、錯誤率、撤銷延遲及每百萬次正確轉址成本。
+- 以 100 個同鍵請求並行，注入 commit 後斷線。驗收只產生一筆 mapping、同內容回同一短碼、異內容回 409。另測大小寫相異短碼及舊事件晚到。
+- 若 SQL 已達 SLO 且成本可接受，保留單庫。若 SQL 的跨區查詢使 P99 持續超標，先比較讀副本；若 Cosmos DB 在同等正確性、復原與成本條件下能達標，再採用讀取模型。若瓶頸是用戶到入口的網路延遲，換資料庫無法解決。
+
+【官方依據，2026-12-13 查閱】[SQL 唯一約束](https://learn.microsoft.com/en-us/sql/relational-databases/tables/unique-constraints-and-check-constraints?view=sql-server-ver17) · [Azure SQL 非同步異地複寫](https://learn.microsoft.com/en-us/azure/azure-sql/database/active-geo-replication-overview?view=azuresql) · [Cosmos DB transactional batch 範圍](https://learn.microsoft.com/en-us/azure/cosmos-db/transactional-batch)
+
+### 12.2 雲端服務 SWOT｜哪些能力值得交給供應商？
+
+【比較範圍】假設小型團隊要服務全球讀者。比較 Azure 託管入口、資料庫、快取及事件管線，與自行在 VM 上營運反向代理、資料庫、快取及訊息系統。兩者使用相同流量、保存與可用性目標，並計入值班人力。
+
+| 面向 | 對短網址服務的影響 | 決策與檢驗方式 |
+|---|---|---|
+| S 優勢（內部能力） | 用一個入口管理路由及 WAF，Azure SQL 提供自動備份。團隊可集中處理短碼、撤銷和事件正確性 | 以 IaC 重建測試環境，從備份還原 mapping 與請求表，量測人工時數、RTO 與實際資料缺口 |
+| W 劣勢（內部限制） | 共用 profile 放大配置錯誤，依賴供應商路由與資料 API。小流量下多區副本及快取仍有固定成本 | 分批驗證 WAF 規則並保存可回復版本。對比單區、備援區與多區常駐的完整費用 |
+| O 機會（外部變化） | 海外活動或新市場可能帶來區域流量，託管服務可縮短新增區域的準備工作 | 先用外部探針找出慢區，試開區域服務。只有當正確轉址 P99 改善且增量成本可接受才長期保留 |
+| T 威脅（外部風險） | 供應商入口事故、額度或價格變動、惡意流量均可能影響全站或推高費用 | 外部監測與費用告警、額度複查、入口失效演練。驗證可匯出短碼與停用紀錄並在替代環境復原 |
+
+**【決策】先採託管入口、SQL 與區域快取，按量測結果加入本機快取或副本。** 保留自有網域控制權、可攜資料格式與獨立還原腳本。單一入口故障時，多區 origin 仍可能完全不可達；若業務要求在整個入口供應商故障時維持服務，就必須重談單一入口限制。切換 DNS 仍受記錄快取與憑證部署影響。
+
+**成本驗證**：每 30 天約 15 億次轉址與 1,500 萬次建立。估算月總成本時納入入口請求、回應流量、運算、資料庫與備份、Redis、事件、日誌、跨區傳輸及值班。用總成本除以成功且正確的轉址百萬次數，作為含建立與營運分攤的單位成本。另做流量減半、日誌量翻倍與備援常駐的敏感度分析。未取得區域、SKU、折扣與人工成本前，不宣稱任一方案較便宜。
+
+【官方依據，2026-12-13 查閱】[Front Door 能力](https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview) · [Azure SQL 自動備份](https://learn.microsoft.com/en-us/azure/azure-sql/database/automated-backups-overview?view=azuresql)
 
 ## 13. Open Questions
 
@@ -673,15 +741,15 @@ Maximum Sustainable Throughput 定義為：在指定持續時間內，同時滿�
 9. Abuse/reputation dependency failure policy。
 10. Owner listing/query model。
 11. Deletion/privacy policy。
-12. Edge purge 最壞 convergence。
+12. 可接受的全球停用期限與失聯期間的可用性損失。
 
 ## 14. Evolution Plan
 
 ### MVP
 
-- 單 Region。
+- 一個 Front Door Standard profile，先接單一 origin region。
 - Create/redirect API。
-- 單一 metadata store + distributed cache。
+- Azure SQL Database primary + distributed cache。
 - Snowflake-like ID + Base62。
 - 基本 idempotency 與 async click event。
 - 不允許修改 destination。
@@ -690,7 +758,7 @@ Maximum Sustainable Throughput 定義為：在指定持續時間內，同時滿�
 
 - Process-local + regional cache。
 - Event stream partitioning 與聚合。
-- Edge CDN/WAF/rate limit。
+- 驗證 Front Door 最忙 PoP、WAF 規則與入口切換風險。
 - Partition/hot-key dashboard。
 - Load/stress/soak benchmark。
 - Negative caching 與 abuse protection。
@@ -711,13 +779,13 @@ Custom aliases/domains、QR code、tiered analytics、safe browsing、tenant-spe
 
 ## 15. Interview Summary
 
-> 我們要設計全球短網址服務，每天建立 1 億個 URL、處理 100 億次 redirect，redirect 要達到 P99 50 ms 以下與 99.99% availability，metadata 至少保存五年。平均 create 約 1,157 QPS，redirect 約 115,741 QPS；若先用 10 倍尖峰假設，redirect peak 約 116 萬 RPS，但 peak factor 必須再用真實流量驗證。
+> 每天建立 50 萬筆、轉址 5,000 萬次，五年約 9.125 億筆。10 倍尖峰含額外預算約 6,845 RPS。即使流量集中到同一 PoP，單一 Front Door profile 在公開限制內仍有餘裕。P99 < 50 ms 與可用性 99.99% 待實測。
 >
-> 架構使用 Front Door/CDN 作全球 HTTP routing、WAF 與 edge cache，區域 Redirect Service 前面有 process-local cache 與 regional Redis，完整 mapping 放在以 `shortCode` partition 的 global key-value metadata store。Cache miss 才做 point lookup；不存在 code 使用短 TTL negative cache。Create API 使用 idempotency key，short code 採 distributed Snowflake-like ID、obfuscation 與 Base62，DB conditional insert 作最後唯一性保證。
+> Create 在單一 SQL 交易中保護請求鍵與短碼，提交後才回 201。Redirect 經 Front Door 到區域服務，使用 local cache、Redis 與 SQL 主鍵查詢。每次跳轉檢查狀態及期限。
 >
-> 點擊統計從 redirect hot path 解耦：redirect 回應後非同步送 event stream，由 worker 聚合，因此 analytics failure 不拖垮 redirect。Mapping 預設 immutable，只允許 disable/expire，降低 multi-region stale-positive 與多層 cache invalidation 風險。
+> 入口不快取可撤銷的 302，讓 origin 觀察成功轉址並非同步發送統計事件。代價是區域服務要承接完整流量，且需量測送出事件前故障造成的漏計。
 >
-> 三個最重要 trade-off 是：Front Door 負責 L7 routing/cache，Traffic Manager 只做 DNS steering；DB 是 source of truth，CDN/Redis 只是效能最佳化；Session/Eventual 降低 local latency，但必須實測 global visibility lag，若 create success 後要求全球立即可讀，可能改用 Strong 或把 global publish 納入 acknowledgment。
+> 若跨區 miss 拖累尾延遲，先比較 SQL 讀副本與 Cosmos DB 讀取模型。只有在冪等、撤銷與復原測試通過，且完整成本合理時才增加第二種資料庫。
 >
 > 最大風險是 cache/replica stale state，尤其停用或修改 destination 時的 stale-positive。驗證時要分開量 DB request latency 與 `write ack -> another-region first visible`，用 step-load 找 Maximum Sustainable Throughput，再做 region/DB failover、queue outage 與 clock rollback chaos test，實測 RPO/RTO、tail latency 與重複/遺失。
 
@@ -731,3 +799,4 @@ Custom aliases/domains、QR code、tiered analytics、safe browsing、tenant-spe
 - [ ] Cache hit ratio/working set simulation。
 - [ ] RPO/RTO 與 global visibility SLA。
 - [ ] Cost model。
+- [ ] 單一 profile 集中流量、入口設定回復、備份還原與同鍵並行測試。
