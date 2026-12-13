@@ -379,6 +379,7 @@
     .evidence h2 { font-size: clamp(1.35rem, 2.4vw, 1.8rem); margin: 4px 0; }
     .evidence-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px 16px; }
     .evidence-scope, .evidence-footer { color: var(--cp-text-soft); font-size: .9rem; }
+    .evidence-footer a { color: var(--cp-link); }
     .evidence-steps {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -489,7 +490,7 @@
       <button class="chapter" type="button" data-view="create" aria-controls="view-create cue-create" aria-pressed="false"><span>03 · 1:00</span><strong>Client 建立</strong></button>
       <button class="chapter" type="button" data-view="database" aria-controls="view-database" aria-pressed="false"><span>04 · 1:45</span><strong>資料庫選型</strong></button>
       <button class="chapter" type="button" data-view="bottleneck" aria-controls="view-bottleneck" aria-pressed="false"><span>05 · 2:25</span><strong>系統瓶頸</strong></button>
-      <button class="chapter" type="button" data-view="evidence" aria-controls="evidence" aria-pressed="false"><span>06 · Azure 實測</span><strong>功能與壓測</strong></button>
+      <button class="chapter" type="button" data-view="evidence" aria-controls="evidence" aria-pressed="false"><span>附錄 · Azure 實測</span><strong>功能與壓測</strong></button>
     </nav>
 
     <div id="design-board" class="board">
@@ -822,14 +823,14 @@
     <section id="evidence" class="stage evidence" aria-labelledby="evidence-title">
       <header class="evidence-header">
         <div>
-          <p class="eyebrow">獨立於全球設計 · 單區 PoC</p>
+          <p class="eyebrow">附錄 · 獨立於全球設計 · 單區 PoC</p>
           <h2 id="evidence-title">Azure 實測：功能與讀取延遲</h2>
           <p class="evidence-scope">Japan East · Client → Container Apps → Azure SQL（Private Link）</p>
         </div>
       </header>
       <ul class="evidence-steps test-overview" aria-label="測試結論">
         <li class="evidence-step read"><strong>Functional｜9 項通過</strong><p>建立、冪等重送、轉址與到期的回應皆符合預期。</p></li>
-        <li class="evidence-step write"><strong>Non-functional｜只有 25 RPS 達標</strong><p>三檔測試中，75 RPS 時 P99 已達 94.0 ms；P50 仍只有 11.8 ms。</p></li>
+        <li class="evidence-step write"><strong>Non-functional｜僅 25 RPS 達標</strong><p>三檔共預排 7,500 次，7,497 次成功、0 次錯誤、3 次未送。75 RPS 的 P99 為 94.0 ms，超過 50 ms 目標。</p></li>
       </ul>
       <section id="functional" class="test-suite" aria-labelledby="functional-title">
       <h3 id="functional-title">Functional｜建立、轉址與到期</h3>
@@ -846,33 +847,35 @@
             <tr data-check="health"><td>健康檢查</td><td><code>200</code></td></tr>
             <tr data-check="unauthenticated"><td>未認證建立</td><td><code>401</code></td></tr>
             <tr data-check="destination-guard"><td>目的地不在 PoC 允許清單</td><td><code>400</code></td></tr>
-            <tr data-check="concurrent-create"><td>同 key 併發建立四次</td><td><code>201 / 201 / 201 / 201</code>；1 次新建</td></tr>
+            <tr data-check="concurrent-create"><td>同 key 併發建立四次</td><td><code>201 / 201 / 201 / 201</code>；1 次新建、3 次冪等命中，皆回同一短碼</td></tr>
             <tr data-check="replay"><td>同 key、同內容再送一次</td><td><code>201</code>；回原短碼</td></tr>
             <tr data-check="conflict"><td>同 key、不同內容</td><td><code>409</code></td></tr>
-            <tr data-check="redirect"><td>讀取有效短網址</td><td><code>302</code>；<code>Location</code> 完全一致</td></tr>
+            <tr data-check="redirect"><td>讀取有效短網址</td><td><code>302</code>；<code>Location</code> 完全一致，<code>Cache-Control: no-store</code></td></tr>
             <tr data-check="unknown"><td>查詢不存在的短碼</td><td><code>404</code></td></tr>
             <tr data-check="expiry"><td>到期前與到期後</td><td><code>302 → 410</code></td></tr>
           </tbody>
         </table>
       </details>
-      <p class="evidence-footer">實測完成：<time datetime="2026-12-13T13:37:47.548Z">2026-12-13 21:37（UTC+8）</time>。</p>
+      <p class="evidence-footer">實測完成：<time datetime="2026-12-13T13:37:47.548Z">2026-12-13 21:37（UTC+8）</time> · <a href="poc/e2e-result.json">功能實測原始紀錄（JSON）</a></p>
       </section>
 
       <section id="non-functional" class="test-suite" aria-labelledby="performance-title">
         <h3 id="performance-title">Non-functional｜讀取壓測 · P99 &lt; 50 ms</h3>
-        <p class="evidence-scope">同區 Job 經 HTTPS 讀同一條有效短鏈；單副本、預熱 15 秒、每檔 30 秒。不跟隨 <code>302</code>，不含冷啟動。</p>
+        <p class="evidence-scope">同區 Job 經 HTTPS 讀同一條有效短鏈；單副本，以 10 RPS 預熱 15 秒，每檔量測 30 秒。不跟隨 <code>302</code>，不含冷啟動。</p>
         <div class="table-scroll" role="region" aria-labelledby="performance-title" tabindex="0">
           <table class="results performance-table" aria-label="轉址壓測實測結果">
             <thead>
-              <tr><th scope="col">目標 RPS</th><th scope="col">實際 RPS</th><th scope="col">成功／送出</th><th scope="col">錯誤／未送</th><th scope="col">P50</th><th scope="col">P99</th><th scope="col">判定</th></tr>
+              <tr><th scope="col">目標 RPS</th><th scope="col">送出 RPS</th><th scope="col">成功／送出</th><th scope="col">錯誤／未送</th><th scope="col">P50</th><th scope="col">P95</th><th scope="col">P99</th><th scope="col">P99 名次後樣本</th><th scope="col">判定</th></tr>
             </thead>
             <tbody>
-              <tr data-rate="25"><th scope="row">25</th><td>25.0</td><td>750 / 750</td><td>0 / 0</td><td>13.0 ms</td><td>25.5 ms</td><td class="pass-text">達標</td></tr>
-              <tr data-rate="75"><th scope="row">75</th><td>75.0</td><td>2,250 / 2,250</td><td>0 / 0</td><td>11.8 ms</td><td>94.0 ms</td><td class="fail-text">未達標</td></tr>
-              <tr data-rate="150"><th scope="row">150</th><td>149.9</td><td>4,497 / 4,497</td><td>0 / 3</td><td>11.4 ms</td><td>127.4 ms</td><td class="fail-text">未達標</td></tr>
+              <tr data-rate="25"><th scope="row">25</th><td>25.0</td><td>750 / 750</td><td>0 / 0</td><td>13.0 ms</td><td>17.3 ms</td><td>25.5 ms</td><td>7</td><td class="pass-text">達標</td></tr>
+              <tr data-rate="75"><th scope="row">75</th><td>75.0</td><td>2,250 / 2,250</td><td>0 / 0</td><td>11.8 ms</td><td>18.7 ms</td><td>94.0 ms</td><td>22</td><td class="fail-text">未達標</td></tr>
+              <tr data-rate="150"><th scope="row">150</th><td>149.9</td><td>4,497 / 4,497</td><td>0 / 3</td><td>11.4 ms</td><td>81.8 ms</td><td>127.4 ms</td><td>44</td><td class="fail-text">未達標</td></tr>
             </tbody>
           </table>
         </div>
+        <p class="evidence-footer">百分位只計回傳正確 <code>Location</code> 的 <code>302</code>，從預定送出計時至回應完成。P99 名次後樣本數為成功數減去 <code>ceil(0.99 × 成功數)</code>，不代表超過 50 ms 的請求數。完整跑完且至少 500 次成功、無錯誤或未送，P99 嚴格小於 50 ms 才達標。</p>
+        <p class="evidence-footer">實測完成：<time datetime="2026-12-13T13:40:31.114Z">2026-12-13 21:40（UTC+8）</time> · <a href="poc/load-result.json">讀取壓測原始紀錄（JSON）</a></p>
         <section class="decision-note latency-notes" aria-labelledby="latency-title">
           <h4 id="latency-title">尾端請求變慢，尚未定位到特定元件</h4>
           <dl class="decision-points">
@@ -881,7 +884,15 @@
             <div><dt>如何確認</dt><dd>本次只量總時間。對同一請求分段記錄 Client 發送等待、HTTPS 入口與應用處理、SQL 取連線及查詢時間，才知道哪段拖高 P99。</dd></div>
           </dl>
         </section>
-        <p class="evidence-footer">實測完成：<time datetime="2026-12-13T13:40:31.114Z">2026-12-13 21:40（UTC+8）</time>。P99 取成功的原始 <code>302</code> 請求，從預定送出到回應完成；未送請求另列，不當成成功。</p>
+        <section class="decision-note latency-notes" aria-labelledby="retest-title">
+          <h4 id="retest-title">下一輪重測（尚未執行）</h4>
+          <dl class="decision-points">
+            <div><dt>延長基準</dt><dd>固定單副本、SQL 連線池上限 4；25、75、150 RPS 各測 5 分鐘，預排 7,500、22,500、45,000 次。這是樣本計畫，不是結果。</dd></div>
+            <div><dt>分段追蹤</dt><dd>先記錄同一請求的 Client 排程等待、入口／應用、SQL 取連線與查詢時間，不以端到端 P99 猜測瓶頸。</dd></div>
+            <div><dt>比較連線池</dt><dd>固定單副本與相同負載，一次只改連線池上限；對照 P99、取連線等待、錯誤與未送數。</dd></div>
+            <div><dt>比較副本</dt><dd>固定每副本設定，比較 1 與 3 副本的達標總 RPS，同時觀察 SQL 負載；不假設吞吐量會成比例增加。</dd></div>
+          </dl>
+        </section>
         <p class="evidence-footer"><strong>範圍：</strong>測的是單區 Container Apps ＋ SQL，沒有 Front Door、Redis、跨區副本，也沒有驗證全球 P99 或長時間的可持續吞吐。</p>
       </section>
     </section>

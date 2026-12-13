@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node start.mjs",
-    "test": "node --test http.test.mjs"
+    "test": "node --test"
   },
   "dependencies": {
     "mssql": "12.8.4"

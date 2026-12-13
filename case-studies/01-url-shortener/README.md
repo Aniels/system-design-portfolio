@@ -742,13 +742,13 @@ Custom aliases/domains、QR code、tiered analytics、safe browsing、tenant-spe
 | 1:45–2:25 | 資料庫選型 | 圖例對照 SQL 的同庫交易與 Cosmos 的分區內交易：本案先用 SQL 讓短碼對應與冪等結果一起提交；Cosmos 原生分區擴展，但原分區鍵不能把兩筆資料放在同一批次。 |
 | 2:25–3:00 | 系統瓶頸 | 全站平均約 11.7 萬 RPS，高於單一 AFD profile 的公告上限 10 萬 RPS。建立時固定 hostname 與短碼，多 AFD 分攤新連結；Traffic Manager ＋備援 CDN 才能保留原網址切換入口，但有 DNS 收斂與跨 CDN 維運成本。 |
 
-**追問備用：** [第 04 章](presentation.html#database)可展開 Azure SQL／Cosmos DB 比較表；[第 06 章：Azure 實測](presentation.html#evidence)分列單區 PoC 的功能驗證與讀取壓測，不算入 3 分鐘主線。深入討論見[資料庫選型](database-selection.md)與 [Azure 入口容量](azure-capacity-cost.md)。
+**追問備用：** [第 04 章](presentation.html#database)可展開 Azure SQL／Cosmos DB 比較表；[附錄：Azure 實測](presentation.html#evidence)分列單區 PoC 的功能驗證、讀取壓測與待執行的重測，不算入 3 分鐘主線。深入討論見[資料庫選型](database-selection.md)與 [Azure 入口容量](azure-capacity-cost.md)。
 
 ## Validation Status
 
 Japan East 單區 PoC：[功能測試 9 項通過](poc/e2e-result.json)；[讀取壓測](poc/load-result.json)的 P99 在 25 RPS 為 25.5 ms、75 RPS 為 94.0 ms、150 目標 RPS 為 127.4 ms。只有第一檔符合 `<50 ms`；未驗證全球 SLO。
 
-P50 維持在約 11–13 ms，表示變慢的主要是尾端請求。壓測只量端到端時間，不能判定是哪一層拖慢；優先排查單副本排隊及 SQL 連線池等待，並按請求分段量測。
+P50 維持在約 11–13 ms，表示變慢的主要是尾端請求。三個 30 秒階段共有 7,497 次成功、0 次錯誤、3 次未送（全在 150 RPS）。壓測只量端到端時間，不能判定是哪一層拖慢；下一輪先用相同拓撲重跑各 5 分鐘的基準，再分段量測及逐項比較 SQL 連線池和副本數。執行方式見 [PoC 壓測說明](poc/README.md#non-functional-redirect-latency)；尚無重測結果。
 
 | 優先驗證 | 怎麼驗證與何時改設計 |
 |---|---|

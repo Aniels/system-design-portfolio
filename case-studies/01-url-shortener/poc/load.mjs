@@ -2,7 +2,14 @@ import { Agent, get } from 'node:https';
 import { performance } from 'node:perf_hooks';
 import { setTimeout } from 'node:timers/promises';
 
-const { POC_SHORT_URL, POC_RUN_ID } = process.env;
+const { POC_SHORT_URL, POC_RUN_ID, POC_RETEST_RPS } = process.env;
+const baselineRates = [25, 75, 150];
+const retestRate = baselineRates.find(rps => String(rps) === POC_RETEST_RPS);
+if (POC_RETEST_RPS !== undefined && retestRate === undefined) {
+  throw new Error('POC_RETEST_RPS must be 25, 75, or 150.');
+}
+const stages = retestRate === undefined ? baselineRates : [retestRate];
+const stageSeconds = retestRate === undefined ? 30 : 300;
 const target = new URL(POC_SHORT_URL ?? '');
 if (target.protocol !== 'https:' ||
     !/^[a-z0-9-]+\.[a-z0-9-]+\.japaneast\.azurecontainerapps\.io$/.test(target.hostname) ||
@@ -17,7 +24,6 @@ const maxInFlight = 24;
 const timeoutMs = 5000;
 const targetP99Ms = 50;
 const agent = new Agent({ keepAlive: true, maxSockets: maxInFlight });
-const stages = [25, 75, 150];
 
 function getRedirect() {
   return new Promise(resolve => {
@@ -93,7 +99,7 @@ try {
 
   const results = [];
   for (const rps of stages) {
-    const stage = await runStage(rps, 30);
+    const stage = await runStage(rps, stageSeconds);
     results.push(stage);
     if (stage.stoppedEarly) break;
     if (rps !== stages.at(-1)) await setTimeout(2000);

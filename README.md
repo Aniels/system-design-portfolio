@@ -8,7 +8,7 @@
 
 | # | Case study | 核心能力 | 狀態 | 完成度 |
 |---|---|---|---|---:|
-| 01 | [URL Shortener](case-studies/01-url-shortener/README.md) · [3 分鐘展示](case-studies/01-url-shortener/presentation.html) | 多層快取、SQL 冪等交易、Azure 入口容量與容錯 | SQL-first 參考設計；待驗證 | TBD |
+| 01 | [URL Shortener](case-studies/01-url-shortener/README.md) · [3 分鐘展示](case-studies/01-url-shortener/presentation.html) | 多層快取、SQL 冪等交易、Azure 入口容量與容錯 | [單區 PoC 已測](case-studies/01-url-shortener/presentation.html#evidence)；全球設計待驗證 | TBD |
 | 02 | [Global Rate Limiter](case-studies/02-global-rate-limiter/README.md) | Distributed quota、lease、failure policy | In progress | TBD |
 | 03 | [Notification System](case-studies/03-notification-system/README.md) | Event-driven、retry、idempotency | In progress | TBD |
 | 04 | [Chat System](case-studies/04-chat-system/README.md) | WebSocket、ordering、presence | Planned | 0% |

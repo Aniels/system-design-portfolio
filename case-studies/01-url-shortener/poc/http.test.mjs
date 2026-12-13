@@ -51,11 +51,16 @@ test('PoC HTTP contract protects writes, replays the same result and checks redi
   assert.equal((await create('https://example.com/test', '')).status, 401);
   assert.equal((await create('https://other.example/test')).status, 400);
   assert.equal((await create('https://example.com/test', `Bearer ${token}`, 'bad/key')).status, 400);
-  const first = await create('https://example.com/test');
-  assert.equal(first.status, 201);
-  const result = await first.json();
-  assert.equal(first.headers.get('location'), result.shortUrl);
-  assert.equal(first.headers.get('idempotent-replayed'), 'false');
+  const concurrent = await Promise.all(Array.from({ length: 4 }, () => create('https://example.com/test')));
+  const flags = concurrent.map(response => response.headers.get('idempotent-replayed'));
+  assert.deepEqual(flags.sort(), ['false', 'true', 'true', 'true']);
+  const [result, ...duplicates] = await Promise.all(concurrent.map(async response => {
+    assert.equal(response.status, 201);
+    const body = await response.json();
+    assert.equal(response.headers.get('location'), body.shortUrl);
+    return body;
+  }));
+  for (const duplicate of duplicates) assert.deepEqual(duplicate, result);
   const replay = await create('https://example.com/test');
   assert.equal(replay.status, 201);
   assert.equal(replay.headers.get('idempotent-replayed'), 'true');
