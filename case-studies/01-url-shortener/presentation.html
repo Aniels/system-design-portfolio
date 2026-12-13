@@ -3,13 +3,20 @@
 <head>
   <meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Global URL Shortener | 3 分鐘 Azure 架構展示（v2）</title>
+  <title>Global URL Shortener | Azure 架構展示（v2）</title>
   <script>
     (() => {
       const param = new URLSearchParams(window.location.search).get("scoutTheme");
       const theme =
         param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
       document.documentElement.setAttribute("data-theme", theme);
+    })();
+    (() => {
+      let lang = new URLSearchParams(window.location.search).get("lang");
+      if (!lang) {
+        try { lang = localStorage.getItem("deck-lang"); } catch (error) { lang = null; }
+      }
+      if (lang === "en") document.documentElement.lang = "en";
     })();
   </script>
   <style>
@@ -103,7 +110,7 @@
       font: 16px/1.5 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
     }
     h1, h2, p, figure, dl, dd { margin: 0; }
-    code, .eyebrow, .chapter span, .time {
+    code, .eyebrow, .chapter > span, .cue-tag {
       font-family: Consolas, "Courier New", Courier, monospace;
     }
     button { font: inherit; color: inherit; cursor: pointer; }
@@ -128,7 +135,7 @@
     h1 { font-size: clamp(1.85rem, 3.4vw, 3rem); font-weight: 750; line-height: 1.13; letter-spacing: -.045em; }
     .intro { margin-top: 4px; color: var(--cp-text-soft); font-size: .95rem; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
-    .zoom, .jump-link {
+    .zoom, .jump-link, .lang-btn {
       display: inline-flex;
       align-items: center;
       min-height: 40px;
@@ -141,7 +148,13 @@
       text-decoration: none;
       color: var(--cp-text);
     }
-    .zoom:hover, .zoom[aria-pressed="true"], .jump-link:hover { border-color: var(--cp-accent); background: var(--cp-accent-soft); }
+    .zoom:hover, .zoom[aria-pressed="true"], .jump-link:hover, .lang-btn:hover, .lang-btn[aria-pressed="true"] { border-color: var(--cp-accent); background: var(--cp-accent-soft); }
+    .lang-switch { display: inline-flex; }
+    .lang-btn { justify-content: center; min-width: 52px; }
+    .lang-btn:first-child { border-start-end-radius: 0; border-end-end-radius: 0; }
+    .lang-btn + .lang-btn { margin-inline-start: -1px; border-start-start-radius: 0; border-end-start-radius: 0; }
+    .lang-btn[aria-pressed="true"] { position: relative; z-index: 1; }
+    html[lang="en"] [lang="zh-Hant"], html[lang="zh-Hant"] [lang="en"] { display: none !important; }
     .metrics {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -156,7 +169,7 @@
     .metric dd { font-size: clamp(1.25rem, 2.1vw, 1.6rem); font-weight: 750; line-height: 1.2; }
     .metric small { font-size: .78rem; font-weight: 600; }
 
-    .chapters { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-bottom: 6px; }
+    .chapters { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
     .chapter {
       display: grid;
       gap: 2px;
@@ -173,7 +186,7 @@
       background: var(--cp-accent-soft);
       box-shadow: inset 3px 0 var(--cp-accent);
     }
-    .chapter span { color: var(--cp-text-soft); font-size: .75rem; }
+    .chapter > span { color: var(--cp-text-soft); font-size: .75rem; }
     .chapter strong { font-size: 1rem; }
 
     .board {
@@ -277,8 +290,8 @@
     .data { --cp-module: var(--cp-warning); }
     .legend, .line-key { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
     .legend { min-height: 32px; padding: 8px 4px 0; font-size: .78rem; }
-    .legend span, .line-key span { display: inline-flex; align-items: center; gap: 6px; }
-    .legend span::before { content: ""; width: 12px; height: 12px; border-radius: 3px; background: var(--cp-module); }
+    .legend > span, .line-key > span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend > span::before { content: ""; width: 12px; height: 12px; border-radius: 3px; background: var(--cp-module); }
     .line-key { padding: 4px 4px 0; color: var(--cp-text-soft); font-size: .75rem; }
     .line-key i { width: 16px; border-top: 2px solid var(--cp-text-soft); }
     .line-key .dashed { border-top-style: dashed; }
@@ -286,7 +299,7 @@
 
     .cue { padding: 16px; border-top: 4px solid var(--cp-accent); }
     .cue:has(.read:not([hidden])) { border-top-color: var(--cp-success); }
-    .cue .time { color: var(--cp-accent); font-size: .8rem; font-weight: 700; }
+    .cue .cue-tag { color: var(--cp-accent); font-size: .8rem; font-weight: 700; }
     .cue h2 { margin: 8px 0; font-size: clamp(1.25rem, 1.7vw, 1.5rem); line-height: 1.26; }
     .cue .summary { color: var(--cp-text); font-size: .97rem; }
     .cue code { color: var(--cp-text); }
@@ -491,21 +504,14 @@
 
 
     .metric .sub { display: block; color: var(--cp-text-soft); font-size: .72rem; font-weight: 500; line-height: 1.3; }
-    .progress { height: 4px; margin-bottom: 12px; border-radius: 2px; background: var(--cp-border); overflow: hidden; }
-    .progress i { display: block; height: 100%; width: 0; background: var(--cp-accent); transition: width .3s; }
-    .timer { display: inline-flex; align-items: center; min-height: 40px; padding: 4px 12px; border: 1px solid var(--cp-border); border-radius: .625rem; background: var(--cp-surface); font-family: Consolas, "Courier New", monospace; font-size: .9rem; font-weight: 700; }
-    .timer.over { border-color: var(--cp-danger); color: var(--cp-danger); }
     .kbd-hint { color: var(--cp-text-soft); font-size: .75rem; align-self: center; }
     .codegen { padding: 4px 12px 12px; }
     .codegen h3 { margin: 4px 0 8px; font-size: 1rem; }
     .cue .talk-track p { margin-top: 6px; font-size: .88rem; }
-    .closing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
-    .verify ul { margin: 4px 0 0; padding-inline-start: 18px; font-size: .9rem; }
-    .verify li + li { margin-top: 4px; }
     .retest { margin-top: 12px; }
     .retest p { margin-top: 6px; }
     .todo { color: var(--cp-warning); font-weight: 700; }
-    @media (max-width: 850px) { .closing-grid, .quota-strip { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 850px) { .quota-strip { grid-template-columns: 1fr 1fr; } }
     @media (min-width: 1121px) {
       main.is-enlarged .diagram {
         width: min(100%, max(744px, calc((100vh - 340px) * 2.78)));
@@ -541,56 +547,56 @@
   <main>
     <header class="topbar">
       <div>
-        <p class="eyebrow">Case 01 · 3 分鐘架構導覽</p>
+        <p class="eyebrow"><span lang="zh-Hant">Case 01 · 架構導覽</span><span lang="en">Case 01 · Architecture walkthrough</span></p>
         <h1>Global URL Shortener</h1>
-        <p class="intro">讓點擊就近轉址，讓重試拿回同一個短網址。</p>
+        <p class="intro"><span lang="zh-Hant">轉址就近回應，重試保證取得同一個短網址。</span><span lang="en">Redirects are served close to the user, and retries always return the same short URL.</span></p>
       </div>
       <div class="toolbar">
-        <noscript><a class="jump-link" href="#evidence">查看 Azure 實測 ↓</a></noscript>
-        <span class="kbd-hint" hidden>← → 切換章節</span>
-        <button class="zoom timer-btn" type="button" hidden>▶ 開始計時</button>
-        <span class="timer" role="timer" aria-label="簡報計時" hidden>0:00 / 3:00</span>
-        <button class="zoom" type="button" aria-controls="architecture metrics" aria-pressed="false" hidden>放大架構</button>
+        <noscript><a class="jump-link" href="#evidence">查看 Azure 實測結果 ↓</a></noscript>
+        <span class="kbd-hint" hidden><span lang="zh-Hant">← → 切換章節</span><span lang="en">← → to change chapters</span></span>
+        <button class="zoom" type="button" aria-controls="architecture metrics" aria-pressed="false" hidden><span lang="zh-Hant">放大架構圖</span><span lang="en">Enlarge diagram</span></button>
+        <div class="lang-switch" role="group" aria-label="介面語言" data-label-en="Display language" hidden>
+          <button class="lang-btn" type="button" data-lang="zh-Hant" aria-pressed="true">中文</button>
+          <button class="lang-btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
       </div>
     </header>
 
-    <dl id="metrics" class="metrics" aria-label="題目流量與 SLO 目標，非實測">
-      <div class="metric"><dt>轉址流量</dt><dd>100 億 <small>次／日</small></dd><dd class="sub">平均 11.6 萬 RPS · 尖峰估 35–58 萬</dd></div>
-      <div class="metric"><dt>建立流量</dt><dd>1 億 <small>筆／日</small></dd><dd class="sub">平均約 1,160／秒 · 尖峰估約 5,800</dd></div>
-      <div class="metric"><dt>轉址 P99 目標</dt><dd>&lt; 50 <small>ms</small></dd><dd class="sub">僅轉址路徑；建立另訂</dd></div>
-      <div class="metric"><dt>可用性目標（分級）</dt><dd>99.99% <small>轉址</small></dd><dd class="sub">每年約 53 分鐘 · 建立 99.9%</dd></div>
+    <dl id="metrics" class="metrics" aria-label="題目流量與 SLO 目標，非實測" data-label-en="Given traffic and SLO targets (not measured)">
+      <div class="metric"><dt><span lang="zh-Hant">轉址流量</span><span lang="en">Redirect traffic</span></dt><dd><span lang="zh-Hant">100 億 <small>次／日</small></span><span lang="en">10B <small>/ day</small></span></dd><dd class="sub"><span lang="zh-Hant">平均 11.6 萬 RPS · 尖峰預估 35–58 萬</span><span lang="en">Avg 116K RPS · est. peak 350K–580K</span></dd></div>
+      <div class="metric"><dt><span lang="zh-Hant">建立流量</span><span lang="en">Create traffic</span></dt><dd><span lang="zh-Hant">1 億 <small>筆／日</small></span><span lang="en">100M <small>/ day</small></span></dd><dd class="sub"><span lang="zh-Hant">平均約 1,160／秒 · 尖峰預估約 5,800</span><span lang="en">Avg ≈1,160/s · est. peak ≈5,800/s</span></dd></div>
+      <div class="metric"><dt><span lang="zh-Hant">轉址 P99 目標</span><span lang="en">Redirect P99 target</span></dt><dd>&lt; 50 <small>ms</small></dd><dd class="sub"><span lang="zh-Hant">僅適用轉址路徑；建立另訂</span><span lang="en">Redirect path only; create has its own target</span></dd></div>
+      <div class="metric"><dt><span lang="zh-Hant">可用性目標（分級）</span><span lang="en">Availability targets (tiered)</span></dt><dd><span lang="zh-Hant">99.99% <small>轉址</small></span><span lang="en">99.99% <small>redirect</small></span></dd><dd class="sub"><span lang="zh-Hant">年停機上限約 53 分鐘 · 建立 99.9%</span><span lang="en">≈53 min/yr downtime budget · create 99.9%</span></dd></div>
     </dl>
 
-    <nav class="chapters" aria-label="3 分鐘講解與追問主題" hidden>
-      <button class="chapter" type="button" data-view="overview" data-start="0" data-end="20" aria-controls="view-overview cue-overview" aria-pressed="true"><span>01 · 0:00</span><strong>三個決策</strong></button>
-      <button class="chapter" type="button" data-view="redirect" data-start="20" data-end="50" aria-controls="view-redirect cue-redirect" aria-pressed="false"><span>02 · 0:20</span><strong>Client 轉址</strong></button>
-      <button class="chapter" type="button" data-view="create" data-start="50" data-end="85" aria-controls="view-create codegen cue-create" aria-pressed="false"><span>03 · 0:50</span><strong>建立與短碼</strong></button>
-      <button class="chapter" type="button" data-view="database" data-start="85" data-end="135" aria-controls="view-database" aria-pressed="false"><span>04 · 1:25</span><strong>資料庫選型</strong></button>
-      <button class="chapter" type="button" data-view="bottleneck" data-start="135" data-end="165" aria-controls="view-bottleneck" aria-pressed="false"><span>05 · 2:15</span><strong>系統瓶頸</strong></button>
-      <button class="chapter" type="button" data-view="closing" data-start="165" data-end="180" aria-controls="view-closing" aria-pressed="false"><span>06 · 2:45</span><strong>收尾</strong></button>
-      <button class="chapter" type="button" data-view="evidence" aria-controls="evidence" aria-pressed="false"><span>附錄 · 實測</span><strong>功能與壓測</strong></button>
+    <nav class="chapters" aria-label="簡報章節與附錄" data-label-en="Presentation chapters and appendix" hidden>
+      <button class="chapter" type="button" data-view="overview" aria-controls="view-overview cue-overview" aria-pressed="true"><span>01</span><strong><span lang="zh-Hant">三項決策</span><span lang="en">Three decisions</span></strong></button>
+      <button class="chapter" type="button" data-view="redirect" aria-controls="view-redirect cue-redirect" aria-pressed="false"><span>02</span><strong><span lang="zh-Hant">Client 轉址</span><span lang="en">Client redirect</span></strong></button>
+      <button class="chapter" type="button" data-view="create" aria-controls="view-create codegen cue-create" aria-pressed="false"><span>03</span><strong><span lang="zh-Hant">建立與短碼</span><span lang="en">Create &amp; short codes</span></strong></button>
+      <button class="chapter" type="button" data-view="database" aria-controls="view-database" aria-pressed="false"><span>04</span><strong><span lang="zh-Hant">資料庫選型</span><span lang="en">Database choice</span></strong></button>
+      <button class="chapter" type="button" data-view="bottleneck" aria-controls="view-bottleneck" aria-pressed="false"><span>05</span><strong><span lang="zh-Hant">系統瓶頸</span><span lang="en">System bottleneck</span></strong></button>
+      <button class="chapter" type="button" data-view="evidence" aria-controls="evidence" aria-pressed="false"><span><span lang="zh-Hant">附錄 · 實測</span><span lang="en">Appendix · PoC</span></span><strong><span lang="zh-Hant">功能與壓測</span><span lang="en">Functional &amp; load tests</span></strong></button>
     </nav>
-    <div class="progress" aria-hidden="true" hidden><i></i></div>
 
     <div id="design-board" class="board">
       <section id="architecture" class="stage" aria-labelledby="architecture-title">
         <header class="board-label">
-          <h2 id="architecture-title">Azure 服務全覽</h2>
-          <span class="scope">全球設計示意 · 非 PoC 部署拓撲</span>
+          <h2 id="architecture-title"><span lang="zh-Hant">Azure 服務全覽</span><span lang="en">Azure services at a glance</span></h2>
+          <span class="scope"><span lang="zh-Hant">全球設計示意 · 非 PoC 部署拓撲</span><span lang="en">Global design (illustrative) · not the PoC topology</span></span>
         </header>
         <div id="view-overview" class="view">
           <section class="requirements" aria-labelledby="requirements-title">
-            <h3 id="requirements-title">設計需求：全球短網址，讀多寫少（100 : 1）</h3>
-            <p>每天 100 億次轉址、1 億次建立。轉址目標為 P99 &lt; 50 ms、可用性 99.99%；這是設計目標，不是實測結果。</p>
+            <h3 id="requirements-title"><span lang="zh-Hant">設計需求：全球短網址服務，讀多寫少（讀寫比 100 : 1）</span><span lang="en">Requirements: a global, read-heavy URL shortener (100 : 1 reads to writes)</span></h3>
+            <p><span lang="zh-Hant">每日 100 億次轉址、1 億次建立。轉址目標為 P99 &lt; 50 ms、可用性 99.99%；以上為設計目標，並非實測結果。</span><span lang="en">10 billion redirects and 100 million creates per day. Redirect targets are P99 &lt; 50 ms and 99.99% availability; these are design targets, not measured results.</span></p>
             <dl class="decision-points">
-              <div><dt>建立</dt><dd>認證後建立短網址；同一短碼不能指向兩個目的地。同一請求重試要拿回原結果。</dd></div>
-              <div><dt>轉址</dt><dd>全球使用者點擊有效短網址即可轉址；不存在、到期或已停用時不轉址。</dd></div>
-              <div><dt>保留</dt><dd>短網址資料至少保留 5 年。保留紀錄不等於繼續提供轉址。</dd></div>
-              <div><dt>可用性</dt><dd>轉址 99.99%（每年約 53 分鐘）；建立 99.9%（每年約 8.8 小時）。寫入只在主區，主區故障以容錯移轉群組切換，非同步複寫可能遺失最後幾秒的寫入。</dd></div>
-              <div><dt>不做</dt><dd>點擊分析、自訂短碼、修改目的地；列為後續擴充，不影響本次取捨。</dd></div>
+              <div><dt><span lang="zh-Hant">建立</span><span lang="en">Create</span></dt><dd><span lang="zh-Hant">經認證後建立短網址；同一短碼不得對應多個目的地，同一請求重試須回傳原結果。</span><span lang="en">Authenticated users create short URLs. A code must never map to more than one destination, and a retried request must return the original result.</span></dd></div>
+              <div><dt><span lang="zh-Hant">轉址</span><span lang="en">Redirect</span></dt><dd><span lang="zh-Hant">全球使用者點擊有效短網址即可轉址；短碼不存在、已到期或已停用時不予轉址。</span><span lang="en">Users anywhere are redirected when they open a valid short URL; unknown, expired or disabled codes are not redirected.</span></dd></div>
+              <div><dt><span lang="zh-Hant">保留</span><span lang="en">Retention</span></dt><dd><span lang="zh-Hant">短網址資料至少保留 5 年；保留紀錄不代表持續提供轉址。</span><span lang="en">Short-URL records are kept for at least 5 years; a retained record does not have to keep redirecting.</span></dd></div>
+              <div><dt><span lang="zh-Hant">可用性</span><span lang="en">Availability</span></dt><dd><span lang="zh-Hant">轉址 99.99%（年停機上限約 53 分鐘）；建立 99.9%（約 8.8 小時）。寫入僅在主區進行，主區故障時以容錯移轉群組切換；因採非同步複寫，可能遺失最後數秒的寫入。</span><span lang="en">Redirect 99.99% (≈53 minutes of downtime a year); create 99.9% (≈8.8 hours). Writes happen only in the primary region, and a failover group switches regions if it fails; because replication is asynchronous, the last few seconds of writes may be lost.</span></dd></div>
+              <div><dt><span lang="zh-Hant">範圍外</span><span lang="en">Out of scope</span></dt><dd><span lang="zh-Hant">點擊分析、自訂短碼與目的地修改列為後續擴充，不影響本次設計取捨。</span><span lang="en">Click analytics, custom codes and destination edits are later extensions and do not change these trade-offs.</span></dd></div>
             </dl>
           </section>
-          <ol class="service-flow" aria-label="Azure 核心服務，由全球入口至權威資料">
+          <ol class="service-flow" aria-label="Azure 核心服務，由全球入口至權威資料" data-label-en="Core Azure services, from global entry to the source of truth">
             <li class="service edge">
               <svg aria-hidden="true" viewBox="0 0 18 18">
                 <defs><linearGradient id="afd-icon-fill" x1="9" y1="13.83" x2="9" y2="1.07" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0078d4"/><stop offset=".82" stop-color="#5ea0ef"/></linearGradient></defs>
@@ -598,7 +604,7 @@
                 <path d="M6.63,6.82h5.06v7H6.63Z" fill="#f2f2f2"/>
                 <path d="M12.61,6.37l-3.49-2a.25.25,0,0,0-.31.15s0,.06,0,.08V16.68a.25.25,0,0,0,.24.25h.08l3.49-2.06a.25.25,0,0,0,.17-.23v-8A.26.26,0,0,0,12.61,6.37Z" fill="#50e6ff"/>
               </svg>
-              <strong>Azure Front Door</strong><p>全球 HTTPS 入口、WAF 和邊緣快取。</p>
+              <strong>Azure Front Door</strong><p><span lang="zh-Hant">全球 HTTPS 入口，提供 WAF 與邊緣快取。</span><span lang="en">Global HTTPS entry point with WAF and edge caching.</span></p>
             </li>
             <li class="service write">
               <svg aria-hidden="true" viewBox="0 0 18 18">
@@ -608,7 +614,7 @@
                 <path d="M8.966,4.2l-5.293.966a.161.161,0,0,0-.13.158V12.63a.16.16,0,0,0,.126.157L8.962,13.91a.161.161,0,0,0,.191-.121.22.22,0,0,0,0-.036V4.358A.16.16,0,0,0,8.966,4.2Z" fill="url(#aca-icon-left)"/>
                 <path d="M6.52,5.656v6.8l1.842.3V5.335Zm-2.262.367v5.955l1.6.326V5.754Z" fill="#b796f9" opacity=".5"/>
               </svg>
-              <strong>Azure Container Apps</strong><p>執行區域轉址與建立 API，讀寫各走自己的路徑。</p>
+              <strong>Azure Container Apps</strong><p><span lang="zh-Hant">執行區域轉址與建立 API，讀寫路徑彼此分離。</span><span lang="en">Runs the regional redirect and create APIs on separate read and write paths.</span></p>
             </li>
             <li class="service read">
               <svg aria-hidden="true" viewBox="0 0 18 18">
@@ -617,7 +623,7 @@
                 <rect x="4" y="4" width="10" height="10" rx=".5" ry=".5" fill="url(#redis-icon-die)"/>
                 <path d="M12.124,9.31c-.484.567-1.007,1.214-2.053,1.214-.934,0-1.282-.765-1.307-1.387.205.402.605.728,1.229.713,1.201-.036,2.024-1.043,2.024-1.961,0-1.097-.881-1.889-2.411-1.889-1.094,0-2.45.387-3.341.998-.01.63.368,1.448.504,1.358.772-.516,1.385-.848,1.979-1.014-.879.911-2.989,3.026-3.248,3.398.029.342.484,1.259.707,1.259.068,0,.126-.036.194-.099.636-.664,1.155-1.259,1.616-1.833.065.841.51,1.869,1.754,1.869,1.114,0,2.218-.747,2.721-2.429.058-.207-.213-.369-.368-.198ZM10.855,7.952c0,.531-.562.792-1.075.792-.274,0-.485-.067-.652-.154.307-.431.61-.874.936-1.347.575.09.79.387.79.709Z" fill="#fff"/>
               </svg>
-              <strong>Azure Managed Redis</strong><p>區域 L2 快取；只服務轉址讀取，不是資料來源。</p>
+              <strong>Azure Managed Redis</strong><p><span lang="zh-Hant">區域 L2 快取；僅服務轉址讀取，不作為權威資料來源。</span><span lang="en">Regional L2 cache for redirect reads only; never the source of truth.</span></p>
             </li>
             <li class="service data">
               <svg aria-hidden="true" viewBox="0 0 18 18">
@@ -628,39 +634,39 @@
                 <path d="M9,3a11.55,11.55,0,0,0-3.89.57A11.42,11.42,0,0,0,9,4.11a11.15,11.15,0,0,0,3.89-.58A11.84,11.84,0,0,0,9,3Z" fill="#198ab3"/>
                 <path d="M12.9,11.4V8H12v4.13h2.46V11.4ZM5.76,9.73a1.83,1.83,0,0,1-.51-.31.44.44,0,0,1-.12-.32.34.34,0,0,1,.15-.3.68.68,0,0,1,.42-.12,1.62,1.62,0,0,1,1,.29V8.11a2.58,2.58,0,0,0-1-.16,1.64,1.64,0,0,0-1.09.34,1.08,1.08,0,0,0-.42.89c0,.51.32.91,1,1.21a2.88,2.88,0,0,1,.62.36.42.42,0,0,1,.15.32.38.38,0,0,1-.45.11,1.66,1.66,0,0,1-1.09-.42V12a2.17,2.17,0,0,0,1.07.24,1.88,1.88,0,0,0,1.18-.33A1.08,1.08,0,0,0,6.84,11a1.05,1.05,0,0,0-.25-.7A2.42,2.42,0,0,0,5.76,9.73ZM11,11.32a2.34,2.34,0,0,0,.33-1.26A2.32,2.32,0,0,0,11,9a1.81,1.81,0,0,0-.7-.75,2,2,0,0,0-1-.26,2.11,2.11,0,0,0-1.08.27A1.86,1.86,0,0,0,7.49,9a2.46,2.46,0,0,0-.26,1.14,2.26,2.26,0,0,0,.24,1,1.76,1.76,0,0,0,.69.74,2.06,2.06,0,0,0,1,.3l.86,1h1.21L10,12.08A1.79,1.79,0,0,0,11,11.32ZM10,11.07a.94.94,0,0,1-.76.35.92.92,0,0,1-.76-.36,1.52,1.52,0,0,1-.29-1,1.53,1.53,0,0,1,.29-1,1,1,0,0,1,.78-.37.87.87,0,0,1,.75.37,1.62,1.62,0,0,1,.27,1A1.46,1.46,0,0,1,10,11.07Z" fill="url(#sql-icon-label)"/>
               </svg>
-              <strong>Azure SQL Database</strong><p>主庫提交；其他區域用唯讀副本。</p>
+              <strong>Azure SQL Database</strong><p><span lang="zh-Hant">主庫負責寫入提交；其他區域使用唯讀副本。</span><span lang="en">The primary commits every write; other regions use read-only replicas.</span></p>
             </li>
           </ol>
-          <p class="flow-summary">轉址回源才逐層讀取；建立 API 不經 Redis，直接由 SQL 主庫提交。</p>
-          <p class="icons-credit">服務圖示：Microsoft Azure Architecture Center</p>
+          <p class="flow-summary"><span lang="zh-Hant">轉址僅在快取未命中時逐層回源讀取；建立 API 不經 Redis，直接提交至 SQL 主庫。</span><span lang="en">Redirects go one layer deeper only on a cache miss; the create API bypasses Redis and commits straight to the SQL primary.</span></p>
+          <p class="icons-credit"><span lang="zh-Hant">服務圖示：Microsoft Azure Architecture Center</span><span lang="en">Service icons: Microsoft Azure Architecture Center</span></p>
         </div>
-        <ol id="view-redirect" class="flow-steps" aria-label="Client 轉址步驟" hidden>
-          <li class="read"><strong>開啟短網址</strong><p>Client 送 <code>GET /{code}</code>。</p></li>
-          <li class="edge"><strong>檢查 Edge</strong><p>命中直接回 <code>302</code>；未命中送區域服務。</p></li>
-          <li class="read"><strong>逐層找目的地</strong><p>服務查 L1 → Redis → 本區 SQL，檢查狀態。</p></li>
-          <li class="read"><strong>前往原網址</strong><p>Client 讀 <code>Location</code>，另送一次請求。</p></li>
+        <ol id="view-redirect" class="flow-steps" aria-label="Client 轉址步驟" data-label-en="Client redirect steps" hidden>
+          <li class="read"><strong><span lang="zh-Hant">開啟短網址</span><span lang="en">Open the short URL</span></strong><p><span lang="zh-Hant">Client 發出 <code>GET /{code}</code>。</span><span lang="en">The client sends <code>GET /{code}</code>.</span></p></li>
+          <li class="edge"><strong><span lang="zh-Hant">邊緣快取查詢</span><span lang="en">Edge cache lookup</span></strong><p><span lang="zh-Hant">命中即回傳 <code>302</code>；未命中則轉送區域服務。</span><span lang="en">A hit returns <code>302</code>; a miss is forwarded to the regional service.</span></p></li>
+          <li class="read"><strong><span lang="zh-Hant">逐層查詢目的地</span><span lang="en">Layered lookup</span></strong><p><span lang="zh-Hant">依序查詢 L1 → Redis → 本區 SQL，並驗證連結狀態。</span><span lang="en">Checks L1 → Redis → in-region SQL in order and validates the link status.</span></p></li>
+          <li class="read"><strong><span lang="zh-Hant">導向原網址</span><span lang="en">Go to the destination</span></strong><p><span lang="zh-Hant">Client 依 <code>Location</code> 標頭另行發出請求。</span><span lang="en">The client makes a new request to the <code>Location</code> header.</span></p></li>
         </ol>
-        <ol id="view-create" class="flow-steps" aria-label="Client 建立短網址步驟" hidden>
-          <li class="write"><strong>送出長網址</strong><p>Client <code>POST /v1/urls</code>，帶認證與冪等 key。</p></li>
-          <li class="write"><strong>驗證並處理重試</strong><p>服務先查主庫；新請求才產生短碼。</p></li>
-          <li class="data"><strong>提交同庫交易</strong><p>同時保存短碼對應與冪等結果。</p></li>
-          <li class="write"><strong>回傳短網址</strong><p>提交後回 <code>201</code>；逾時沿用原 key。</p></li>
+        <ol id="view-create" class="flow-steps" aria-label="Client 建立短網址步驟" data-label-en="Client create steps" hidden>
+          <li class="write"><strong><span lang="zh-Hant">提交長網址</span><span lang="en">Submit the long URL</span></strong><p><span lang="zh-Hant">Client 呼叫 <code>POST /v1/urls</code>，附帶認證資訊與冪等 key。</span><span lang="en">The client calls <code>POST /v1/urls</code> with credentials and an idempotency key.</span></p></li>
+          <li class="write"><strong><span lang="zh-Hant">驗證並判定重試</span><span lang="en">Validate and detect retries</span></strong><p><span lang="zh-Hant">服務先查詢主庫，僅新請求才產生短碼。</span><span lang="en">The service checks the primary first; only a new request gets a new code.</span></p></li>
+          <li class="data"><strong><span lang="zh-Hant">單一交易提交</span><span lang="en">Commit in one transaction</span></strong><p><span lang="zh-Hant">於同一交易寫入短碼對應與冪等結果。</span><span lang="en">The code mapping and the idempotency result are written in the same transaction.</span></p></li>
+          <li class="write"><strong><span lang="zh-Hant">回傳短網址</span><span lang="en">Return the short URL</span></strong><p><span lang="zh-Hant">提交成功後回傳 <code>201</code>；逾時重試沿用原 key。</span><span lang="en">Returns <code>201</code> after the commit; a retry after a timeout reuses the same key.</span></p></li>
         </ol>
 
         <section id="codegen" class="codegen" aria-labelledby="codegen-title" hidden>
-          <h3 id="codegen-title">短碼怎麼發：夠用、不撞、猜不到</h3>
+          <h3 id="codegen-title"><span lang="zh-Hant">短碼產生策略：容量充足、不衝突、不可預測</span><span lang="en">Short-code generation: ample space, no collisions, unpredictable</span></h3>
           <dl class="math-strip">
-            <div class="ok"><dt>夠用 · 7 碼 base62</dt><dd>≈ 3.5 兆 <small>組</small></dd><p>5 年約 1,826 億筆，只用掉約 5.2%。</p></div>
-            <div class="watch"><dt>不撞 · 號段預領</dt><dd>一次領一段</dd><p>每個實例向主庫領一段序號（例如 10 萬號），在記憶體內發號；實例重啟只浪費未用完的號段。</p></div>
-            <div class="risk"><dt>猜不到 · 可逆混淆</dt><dd>序號 → 置換 → base62</dd><p>以 Feistel 等可逆置換打散，連號不會變成連續短碼；主鍵唯一約束仍是最後防線。</p></div>
+            <div class="ok"><dt><span lang="zh-Hant">容量充足 · 7 碼 base62</span><span lang="en">Ample space · 7-character base62</span></dt><dd><span lang="zh-Hant">≈ 3.5 兆 <small>組</small></span><span lang="en">≈ 3.5T <small>codes</small></span></dd><p><span lang="zh-Hant">5 年約 1,826 億筆，僅占約 5.2%。</span><span lang="en">5 years ≈ 182.6B records, only ≈5.2% of the space.</span></p></div>
+            <div class="watch"><dt><span lang="zh-Hant">不衝突 · 號段預配</span><span lang="en">No collisions · range allocation</span></dt><dd><span lang="zh-Hant">批次預取號段</span><span lang="en">Pre-fetched ID ranges</span></dd><p><span lang="zh-Hant">每個實例向主庫預取一段序號（例如 10 萬個），於記憶體內配發；實例重啟僅損失未使用的號段。</span><span lang="en">Each instance reserves a block of sequence numbers from the primary (e.g., 100,000) and assigns them in memory; a restart loses only the unused part of the block.</span></p></div>
+            <div class="risk"><dt><span lang="zh-Hant">不可預測 · 可逆混淆</span><span lang="en">Unpredictable · reversible obfuscation</span></dt><dd><span lang="zh-Hant">序號 → 置換 → base62</span><span lang="en">ID → permutation → base62</span></dd><p><span lang="zh-Hant">以 Feistel 等可逆置換打散序號，避免產生連續短碼；主鍵唯一約束作為最後防線。</span><span lang="en">A reversible permutation such as Feistel scrambles the sequence so codes are not consecutive; the primary-key unique constraint is the last line of defense.</span></p></div>
           </dl>
         </section>
         <figure class="diagram-figure" hidden>
-        <p id="scroll-hint" class="scroll-hint">窄畫面可左右滑動架構圖。</p>
-        <div class="diagram-scroll" role="region" aria-label="Azure 架構圖，可橫向捲動" aria-describedby="scroll-hint" tabindex="0">
+        <p id="scroll-hint" class="scroll-hint"><span lang="zh-Hant">窄螢幕下可左右捲動架構圖。</span><span lang="en">On narrow screens, scroll the diagram sideways.</span></p>
+        <div class="diagram-scroll" role="region" aria-label="Azure 架構圖，可橫向捲動" data-label-en="Azure architecture diagram, scrolls horizontally" aria-describedby="scroll-hint" tabindex="0">
           <svg class="diagram" viewBox="0 0 1072 386" role="img" aria-labelledby="graph-title graph-desc">
-            <title id="graph-title">全球短網址服務的 Azure SQL-first 參考架構</title>
-            <desc id="graph-desc">Client 經 Front Door Premium。轉址快取命中時回 302；回源由區域服務查 L1、Redis、當地 SQL。跨區副本查無或暫時不可用時，服務才有限回查主庫。建立請求把短碼對應與冪等結果一起寫入 主區主庫，提交後回 201。主區非同步複寫到讀取區。</desc>
+            <title id="graph-title" data-text-en="Azure SQL-first reference architecture for a global URL shortener">全球短網址服務的 Azure SQL-first 參考架構</title>
+            <desc id="graph-desc" data-text-en="Clients enter through Front Door Premium. A redirect returns 302 on a cache hit; on a miss, the regional service checks L1, Redis and the in-region SQL replica in order. Only when the replica has no row or is temporarily unavailable does the service make a bounded fallback read to the primary. A create request writes the code mapping and the idempotency result to the primary in one transaction and returns 201 after the commit. The primary replicates asynchronously to each read region.">Client 經由 Front Door Premium 進入。轉址請求於快取命中時回傳 302；未命中時由區域服務依序查詢 L1、Redis 與本區 SQL。跨區副本查無資料或暫時無法使用時，服務才有限度回查主庫。建立請求將短碼對應與冪等結果於同一交易寫入主區主庫，提交後回傳 201。主區以非同步方式複寫至各讀取區。</desc>
             <defs>
               <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                 <path class="arrow" d="M1 1L9 5L1 9Z"/>
@@ -668,23 +674,28 @@
             </defs>
 
             <rect class="zone" x="20" y="128" width="1032" height="254" rx="12"/>
-            <text class="zone-label" x="192" y="147">區域應用 · Azure Container Apps</text>
-            <text class="zone-label" x="750" y="147">權威資料 · Azure SQL</text>
+            <text lang="zh-Hant" class="zone-label" x="192" y="147">區域應用 · Azure Container Apps</text>
+            <text lang="en" class="zone-label" x="192" y="147">Regional apps · Azure Container Apps</text>
+            <text lang="zh-Hant" class="zone-label" x="750" y="147">權威資料 · Azure SQL</text>
+            <text lang="en" class="zone-label" x="750" y="147">Source of truth · Azure SQL</text>
 
             <g class="edge" data-flow="redirect create">
               <path class="wire" d="M222 52H284" marker-end="url(#arrow)"/>
             </g>
             <g class="edge" data-flow="redirect">
               <path class="wire" d="M582 52H704" marker-end="url(#arrow)"/>
-              <text class="wire-label" x="643" y="42" text-anchor="middle">可快取 GET</text>
+              <text lang="zh-Hant" class="wire-label" x="643" y="42" text-anchor="middle">可快取 GET</text>
+              <text lang="en" class="wire-label" x="643" y="42" text-anchor="middle">Cacheable GET</text>
             </g>
             <g class="read" data-flow="redirect">
               <path class="wire" d="M368 88V112H166V156" marker-end="url(#arrow)"/>
-              <text class="wire-label" x="387" y="114">GET 回源</text>
+              <text lang="zh-Hant" class="wire-label" x="387" y="114">GET 回源</text>
+              <text lang="en" class="wire-label" x="387" y="114">GET to origin</text>
             </g>
             <g class="write" data-flow="create">
               <path class="wire" d="M316 88V97H10V324H30" marker-end="url(#arrow)"/>
-              <text class="wire-label" x="32" y="116">POST · 不快取</text>
+              <text lang="zh-Hant" class="wire-label" x="32" y="116">POST · 不快取</text>
+              <text lang="en" class="wire-label" x="32" y="116">POST · no cache</text>
             </g>
 
             <g class="read" data-flow="redirect">
@@ -697,393 +708,392 @@
             </g>
             <g class="read" data-flow="redirect">
               <path class="wire" d="M650 214H690V306H750" marker-end="url(#arrow)"/>
-              <text class="wire-label" x="678" y="264" text-anchor="end">主區讀 primary</text>
+              <text lang="zh-Hant" class="wire-label" x="678" y="264" text-anchor="end">主區讀取主庫</text>
+              <text lang="en" class="wire-label" x="678" y="264" text-anchor="end">Primary region: read primary</text>
             </g>
             <g class="write" data-flow="create">
               <path class="wire" d="M302 324H378" marker-end="url(#arrow)"/>
             </g>
             <g class="write" data-flow="create">
               <path class="wire" d="M650 340H750" marker-end="url(#arrow)"/>
-              <text class="wire-label" x="700" y="364" text-anchor="middle">原子提交</text>
+              <text lang="zh-Hant" class="wire-label" x="700" y="364" text-anchor="middle">原子提交</text>
+              <text lang="en" class="wire-label" x="700" y="378" text-anchor="middle">Atomic commit</text>
             </g>
             <g class="data" data-flow="redirect">
               <path class="wire async" d="M1016 286V232" marker-end="url(#arrow)"/>
-              <text class="wire-label" x="1004" y="261" text-anchor="end">非同步複寫</text>
+              <text lang="zh-Hant" class="wire-label" x="1004" y="261" text-anchor="end">非同步複寫</text>
+              <text lang="en" class="wire-label" x="1004" y="254" text-anchor="end"><tspan x="1004">Async</tspan><tspan x="1004" dy="17">replication</tspan></text>
               <path class="wire fallback" d="M750 220H722V324H750" marker-end="url(#arrow)"/>
-              <text class="wire-label" x="735" y="261">副本讀失敗：由服務回查</text>
+              <text lang="zh-Hant" class="wire-label" x="735" y="261">副本讀取失敗：由服務回查</text>
+              <text lang="en" class="wire-label" x="735" y="254"><tspan x="735">Replica miss:</tspan><tspan x="735" dy="17">service reads primary</tspan></text>
             </g>
 
             <g class="edge" data-flow="redirect create" transform="translate(16 16)">
               <rect class="node-box" width="206" height="72" rx="10"/>
               <rect class="node-accent" x="0" y="12" width="4" height="48" rx="2"/>
               <text class="node-label" x="16" y="31">Client</text>
-              <text class="node-note" x="16" y="54">瀏覽器／API 呼叫端</text>
+              <text lang="zh-Hant" class="node-note" x="16" y="54">瀏覽器／API 呼叫端</text>
+              <text lang="en" class="node-note" x="16" y="54">Browser / API caller</text>
             </g>
             <g class="edge" data-flow="redirect create" transform="translate(284 16)">
               <rect class="node-box" width="298" height="72" rx="10"/>
               <rect class="node-accent" x="0" y="12" width="4" height="48" rx="2"/>
               <text class="node-label" x="16" y="31">Azure Front Door</text>
-              <text class="node-note" x="16" y="54">Premium · WAF · 健康探測</text>
+              <text lang="zh-Hant" class="node-note" x="16" y="54">Premium · WAF · 健康探測</text>
+              <text lang="en" class="node-note" x="16" y="54">Premium · WAF · health probes</text>
             </g>
             <g class="edge" data-flow="redirect" transform="translate(704 16)">
               <rect class="node-box" width="338" height="72" rx="10"/>
               <rect class="node-accent" x="0" y="12" width="4" height="48" rx="2"/>
-              <text class="node-label" x="16" y="31">Edge 命中 · 302／307</text>
-              <text class="node-note" x="16" y="54">可快取短鏈，直接回應</text>
+              <text lang="zh-Hant" class="node-label" x="16" y="31">Edge 命中 · 302／307</text>
+              <text lang="en" class="node-label" x="16" y="31">Edge hit · 302/307</text>
+              <text lang="zh-Hant" class="node-note" x="16" y="54">可快取短網址，於邊緣直接回應</text>
+              <text lang="en" class="node-note" x="16" y="54">Cacheable codes served at the edge</text>
             </g>
 
             <g class="read" data-flow="redirect" transform="translate(30 156)">
               <rect class="node-box" width="272" height="76" rx="10"/>
               <rect class="node-accent" x="0" y="12" width="4" height="52" rx="2"/>
               <text class="node-label" x="16" y="32">Redirect Service</text>
-              <text class="node-note" x="16" y="56">L1 本機快取 · 驗證狀態／到期</text>
+              <text lang="zh-Hant" class="node-note" x="16" y="56">L1 本機快取 · 驗證狀態／到期</text>
+              <text lang="en" class="node-note" x="16" y="56">L1 cache · status/expiry check</text>
             </g>
             <g id="node-redis" class="read" data-flow="redirect" transform="translate(378 156)">
               <rect class="node-box" width="272" height="76" rx="10"/>
               <rect class="node-accent" x="0" y="12" width="4" height="52" rx="2"/>
               <text class="node-label" x="16" y="32">Azure Managed Redis</text>
-              <text class="node-note" x="16" y="56">每區 L2 快取 · 保存活躍資料</text>
+              <text lang="zh-Hant" class="node-note" x="16" y="56">每區 L2 快取 · 保存活躍資料</text>
+              <text lang="en" class="node-note" x="16" y="56">Regional L2 cache · hot keys</text>
             </g>
             <g class="data" data-flow="redirect" transform="translate(750 156)">
               <rect class="node-box" width="292" height="76" rx="10"/>
               <rect class="node-accent" x="0" y="12" width="4" height="52" rx="2"/>
-              <text class="node-label" x="16" y="32">Azure SQL 讀取副本</text>
-              <text class="node-note" x="16" y="56">讀取區 · 快取未命中先讀這裡</text>
+              <text lang="zh-Hant" class="node-label" x="16" y="32">Azure SQL 讀取副本</text>
+              <text lang="en" class="node-label" x="16" y="32">Azure SQL read replica</text>
+              <text lang="zh-Hant" class="node-note" x="16" y="56">讀取區 · 快取未命中時優先讀取</text>
+              <text lang="en" class="node-note" x="16" y="56">Read region · first stop on a miss</text>
             </g>
             <g class="write" data-flow="create" transform="translate(30 286)">
               <rect class="node-box" width="272" height="76" rx="10"/>
               <rect class="node-accent" x="0" y="12" width="4" height="52" rx="2"/>
               <text class="node-label" x="16" y="32">Create Service</text>
-              <text class="node-note" x="16" y="56">POST /v1/urls · 短碼發號</text>
+              <text lang="zh-Hant" class="node-note" x="16" y="56">POST /v1/urls · 短碼發號</text>
+              <text lang="en" class="node-note" x="16" y="56">POST /v1/urls · issues codes</text>
             </g>
             <g id="node-transaction" class="write" data-flow="create" transform="translate(378 286)">
               <rect class="node-box" width="272" height="76" rx="10"/>
               <rect class="node-accent" x="0" y="12" width="4" height="52" rx="2"/>
-              <text class="node-label" x="16" y="32">一筆 SQL 交易</text>
-              <text class="node-note" x="16" y="56">短碼對應 ＋ 冪等回應</text>
+              <text lang="zh-Hant" class="node-label" x="16" y="32">單一 SQL 交易</text>
+              <text lang="en" class="node-label" x="16" y="32">One SQL transaction</text>
+              <text lang="zh-Hant" class="node-note" x="16" y="56">短碼對應 ＋ 冪等回應</text>
+              <text lang="en" class="node-note" x="16" y="56">Mapping + idempotency record</text>
             </g>
             <g class="data" data-flow="redirect create" transform="translate(750 286)">
               <rect class="node-box" width="292" height="76" rx="10"/>
               <rect class="node-accent" x="0" y="12" width="4" height="52" rx="2"/>
               <text class="node-label" x="16" y="32">Azure SQL Primary</text>
-              <text class="node-note" x="16" y="56">主區 · 權威寫入與回查</text>
+              <text lang="zh-Hant" class="node-note" x="16" y="56">主區 · 權威寫入與回查</text>
+              <text lang="en" class="node-note" x="16" y="56">Primary region · writes &amp; fallbacks</text>
             </g>
           </svg>
         </div>
         <figcaption class="diagram-caption">
-          <div class="legend" aria-label="功能色彩圖例">
-            <span class="edge">全球入口</span><span class="read">轉址／快取</span><span class="write">建立交易</span><span class="data">資料與複寫</span>
+          <div class="legend" aria-label="功能色彩圖例" data-label-en="Color legend">
+            <span class="edge"><span lang="zh-Hant">全球入口</span><span lang="en">Global entry</span></span><span class="read"><span lang="zh-Hant">轉址／快取</span><span lang="en">Redirect / cache</span></span><span class="write"><span lang="zh-Hant">建立交易</span><span lang="en">Create transaction</span></span><span class="data"><span lang="zh-Hant">資料與複寫</span><span lang="en">Data &amp; replication</span></span>
           </div>
-          <div class="line-key" aria-label="資料流圖例">
-            <span><i aria-hidden="true"></i>請求／查找順序</span>
-            <span><i class="dashed" aria-hidden="true"></i>非同步複寫</span>
-            <span><i class="dotted" aria-hidden="true"></i>有限度回查</span>
+          <div class="line-key" aria-label="資料流圖例" data-label-en="Line legend">
+            <span><i aria-hidden="true"></i><span lang="zh-Hant">請求／查詢順序</span><span lang="en">Request / lookup order</span></span>
+            <span><i class="dashed" aria-hidden="true"></i><span lang="zh-Hant">非同步複寫</span><span lang="en">Async replication</span></span>
+            <span><i class="dotted" aria-hidden="true"></i><span lang="zh-Hant">有限度回查</span><span lang="en">Bounded fallback read</span></span>
           </div>
         </figcaption>
         </figure>
 
       </section>
 
-      <aside class="cue" aria-label="面試講解提示" aria-live="polite">
+      <aside class="cue" aria-label="面試講解提示" data-label-en="Talking points" aria-live="polite">
             <section id="cue-overview">
-              <p class="time">0:00–0:20 · 先講決策</p>
-              <h2>三個決策，對應三個風險</h2>
-              <p class="summary"><strong>100 次轉址對 1 次建立。</strong> ① 讀取要快：多層快取就近回應。② 寫入要準：一筆交易保證重試不重複。③ 入口會滿：流量超過單一 Front Door，要分流。</p>
-              <p class="trade-off"><strong>取捨｜簡單 vs. 就近服務</strong>用更多元件換讀取效率，但明確只有 SQL 保存權威資料。</p>
-              <details class="talk-track"><summary>講稿 · 20 秒</summary><p>這題讀多寫少，一百次轉址才一次建立。我做了三個決策：讀取靠多層快取就近回應；建立用一筆資料庫交易，保證重試不重複；入口流量超過單一 Front Door 上限，所以要分流。</p></details>
+              <p class="cue-tag"><span lang="zh-Hant">核心決策</span><span lang="en">Key decisions</span></p>
+              <h2><span lang="zh-Hant">三項決策，對應三項風險</span><span lang="en">Three decisions for three risks</span></h2>
+              <p class="summary"><span lang="zh-Hant"><strong>每 100 次轉址對應 1 次建立。</strong> ① 讀取低延遲：以多層快取就近回應。② 寫入正確性：以單一交易確保重試不重複建立。③ 入口容量：流量超過單一 Front Door 上限，需要分流。</span><span lang="en"><strong>One create for every 100 redirects.</strong> ① Low read latency: layered caches answer close to the user. ② Write correctness: a single transaction ensures retries never create duplicates. ③ Ingress capacity: traffic exceeds a single Front Door limit, so it must be split.</span></p>
+              <p class="trade-off"><span lang="zh-Hant"><strong>取捨｜架構簡潔 vs. 就近服務</strong>以增加元件換取讀取效率，並明確界定僅由 SQL 保存權威資料。</span><span lang="en"><strong>Trade-off | Simplicity vs. proximity</strong>Extra components buy read performance, while SQL remains the single source of truth.</span></p>
+              <details class="talk-track"><summary><span lang="zh-Hant">註記</span><span lang="en">Notes</span></summary><p><span lang="zh-Hant">本題讀多寫少，每一百次轉址才有一次建立。我做了三項決策：讀取以多層快取就近回應；建立以單一資料庫交易確保重試不重複；入口流量超過單一 Front Door 上限，因此需要分流。</span><span lang="en">This workload is read-heavy: one create for every hundred redirects. I made three decisions: serve reads close to users through layered caches; use a single database transaction so retries never create duplicates; and split ingress traffic, because it exceeds what a single Front Door can take.</span></p></details>
             </section>
             <section id="cue-redirect" class="read" hidden>
-              <p class="time">0:20–0:50 · 從 GET 到目的地</p>
-              <h2>服務只回目的地，瀏覽器自行前往</h2>
-              <p class="summary">有效短鏈回 <code>302</code> 與 <code>Location</code>。不存在回 <code>404</code>，到期或已停用回 <code>410</code>。</p>
-              <p class="trade-off"><strong>取捨｜命中率 vs. 狀態新鮮度</strong>快取越久越省回源，但停用越難生效。須即時停用的連結不走正向快取。</p>
-              <p class="trade-off"><strong>為何 302 不用 301</strong>301 會被瀏覽器永久快取，連結停用後收不回來；302 每次都回到可控的邊緣。</p>
-              <details class="talk-track"><summary>講稿 · 30 秒</summary><p>點擊短網址先到 Front Door 邊緣，命中直接回 302；沒命中才進區域服務，依序查本機快取、Redis、本區 SQL 副本。我用 302 不用 301，因為 301 會被瀏覽器永久快取，連結停用就收不回來。代價是快取越久、停用越慢生效，所以需要即時停用的連結不做正向快取。</p></details>
+              <p class="cue-tag"><span lang="zh-Hant">從 GET 到目的地</span><span lang="en">From GET to destination</span></p>
+              <h2><span lang="zh-Hant">服務僅回傳目的地，由瀏覽器自行導向</span><span lang="en">The service returns the destination; the browser follows it</span></h2>
+              <p class="summary"><span lang="zh-Hant">有效短網址回傳 <code>302</code> 與 <code>Location</code>；不存在回傳 <code>404</code>；已到期或已停用回傳 <code>410</code>。</span><span lang="en">A valid code returns <code>302</code> with <code>Location</code>; an unknown code returns <code>404</code>; an expired or disabled code returns <code>410</code>.</span></p>
+              <p class="trade-off"><span lang="zh-Hant"><strong>取捨｜命中率 vs. 狀態新鮮度</strong>快取時間越長，回源負載越低，但停用生效越慢；需即時停用的連結不採用正向快取。</span><span lang="en"><strong>Trade-off | Hit rate vs. freshness</strong>Longer caching lowers origin load but makes disabling take effect later; links that must be disabled instantly are not positively cached.</span></p>
+              <p class="trade-off"><span lang="zh-Hant"><strong>為何採用 302 而非 301</strong>301 會被瀏覽器永久快取，連結停用後無法撤回；302 則確保每次請求都回到可控的邊緣節點。</span><span lang="en"><strong>Why 302, not 301</strong>Browsers cache a 301 permanently, so a disabled link could not be revoked; a 302 brings every request back to an edge we control.</span></p>
+              <details class="talk-track"><summary><span lang="zh-Hant">註記</span><span lang="en">Notes</span></summary><p><span lang="zh-Hant">點擊短網址後，請求先抵達 Front Door 邊緣，命中即回傳 302；未命中才進入區域服務，依序查詢本機快取、Redis 與本區 SQL 副本。我選擇 302 而非 301，因為 301 會被瀏覽器永久快取，連結停用後便無法撤回。代價是快取越久，停用生效越慢，因此需即時停用的連結不採用正向快取。</span><span lang="en">When a user opens a short URL, the request first reaches the Front Door edge, which returns 302 on a hit. Only a miss reaches the regional service, which checks the local cache, Redis and the in-region SQL replica in order. I chose 302 over 301 because browsers cache a 301 permanently, so a disabled link could never be revoked. The trade-off is that longer caching makes disabling take effect later, so links that must be disabled instantly are not positively cached.</span></p></details>
             </section>
             <section id="cue-create" class="write" hidden>
-              <p class="time">0:50–1:25 · 從 POST 到短網址</p>
-              <h2>短碼怎麼發？回應遺失時重試怎麼辦？</h2>
-              <p class="summary">7 碼 base62、號段預領、混淆防猜（見左側）。同 key、同內容取回原短鏈；同 key、不同內容回 <code>409</code>。兩筆資料不會各自提交。</p>
-              <p class="trade-off"><strong>取捨｜多寫一筆，避免重複建立</strong>冪等紀錄增加寫入量，設 TTL 控制儲存；兩筆必須同一交易提交——這正是下一頁選 SQL 的理由。</p>
-              <details class="talk-track"><summary>講稿 · 35 秒</summary><p>建立時 Client 帶冪等 key 送出。短碼用 7 碼 base62，約 3.5 兆組，五年只用掉約百分之五。每個實例預先領一段號碼，不必每筆查庫；再用可逆混淆打散，避免連號被猜。短碼對應和冪等結果在同一筆交易提交，回應遺失時重試，拿回的是同一條短鏈。</p></details>
+              <p class="cue-tag"><span lang="zh-Hant">從 POST 到短網址</span><span lang="en">From POST to short URL</span></p>
+              <h2><span lang="zh-Hant">短碼如何產生？回應遺失時如何重試？</span><span lang="en">How are codes generated, and how do retries work if a response is lost?</span></h2>
+              <p class="summary"><span lang="zh-Hant">採用 7 碼 base62、號段預配與可逆混淆（見左側）。相同 key 且內容相同時回傳原短網址；相同 key 但內容不同時回傳 <code>409</code>。兩筆紀錄必定於同一交易提交。</span><span lang="en">Codes use 7-character base62, pre-allocated ID ranges and reversible obfuscation (see left). The same key with the same body returns the original short URL; the same key with a different body returns <code>409</code>. Both records always commit in one transaction.</span></p>
+              <p class="trade-off"><span lang="zh-Hant"><strong>取捨｜增加一筆寫入，避免重複建立</strong>冪等紀錄會增加寫入量，以 TTL 控制儲存成本；兩筆紀錄必須於同一交易提交，這正是下一頁選擇 SQL 的關鍵理由。</span><span lang="en"><strong>Trade-off | One extra write to prevent duplicates</strong>The idempotency record adds write volume, and a TTL keeps its storage cost in check. Both records must commit in one transaction, which is the key reason for choosing SQL on the next page.</span></p>
+              <details class="talk-track"><summary><span lang="zh-Hant">註記</span><span lang="en">Notes</span></summary><p><span lang="zh-Hant">建立時，Client 會附帶冪等 key 送出請求。短碼採用 7 碼 base62，約 3.5 兆種組合，五年僅使用約百分之五。每個實例預先取得一段號段，無須逐筆查詢資料庫；再以可逆混淆打散，避免短碼被推測。短碼對應與冪等結果於同一交易提交，即使回應遺失而重試，取得的仍是同一個短網址。</span><span lang="en">On create, the client sends the request with an idempotency key. Codes are 7-character base62, about 3.5 trillion combinations, of which five years use only about 5%. Each instance pre-fetches a range of IDs, so no per-request database lookup is needed, and reversible obfuscation keeps codes from being guessed. The code mapping and the idempotency result commit in one transaction, so even if the response is lost and the client retries, it gets the same short URL.</span></p></details>
             </section>
       </aside>
     </div>
 
     <section id="view-database" class="stage decision-page" aria-labelledby="database-title" hidden>
       <header class="decision-header">
-        <p class="eyebrow">04 · 資料庫選型 · 50 秒</p>
-        <h2 id="database-title">選 Azure SQL：正確性靠交易，規模壓力交給快取與容量規劃</h2>
-        <p>像寄掛號：收件單和存根要蓋<strong>同一個章</strong>。SQL 一筆交易蓋一次章；Cosmos 的兩份文件在不同分區，要自己設計「補章流程」。</p>
+        <p class="eyebrow"><span lang="zh-Hant">04 · 資料庫選型</span><span lang="en">04 · Database choice</span></p>
+        <h2 id="database-title"><span lang="zh-Hant">選擇 Azure SQL：以交易確保正確性，以快取與容量規劃因應規模壓力</span><span lang="en">Choosing Azure SQL: transactions for correctness, caching and capacity planning for scale</span></h2>
+        <p><span lang="zh-Hant">關鍵在於兩筆紀錄必須<strong>原子提交</strong>，如同掛號郵件的收件單與存根須蓋上同一郵戳：SQL 以單一交易即可保證；Cosmos DB 的兩份文件位於不同分區，需自行設計對帳流程。</span><span lang="en">The deciding factor is that two records must be <strong>committed atomically</strong>, like the receipt and stub of a registered letter that must carry the same postmark. SQL guarantees this with a single transaction; in Cosmos DB the two documents live in different partitions, so a reconciliation flow must be built.</span></p>
       </header>
 
       <section class="db-step" aria-labelledby="db-math-title">
-        <h3 id="db-math-title"><span class="step-no">①</span>先算帳：資料庫真正扛的是什麼？</h3>
+        <h3 id="db-math-title"><span class="step-no">①</span><span lang="zh-Hant">負載估算：資料庫實際承受的壓力</span><span lang="en">Load estimate: the pressure the database actually sees</span></h3>
         <dl class="math-strip">
-          <div class="ok"><dt>寫入（建立）</dt><dd>≈ 1,160 <small>筆/秒</small></dd><p>峰值估 ×5 ≈ 5,800/秒，屬單一主庫可處理的量級（仍需實測）。</p></div>
-          <div class="watch"><dt>讀取回源（快取未命中）</dt><dd>≈ 1,160 <small>RPS @ 命中 99%</small></dd><p>命中率每掉 1 個百分點，資料庫多扛約 1,160 RPS；95% 時約 5,800。</p></div>
-          <div class="risk"><dt>5 年保留量</dt><dd>≈ 1,826 億 <small>筆 ≈ 91 TB</small></dd><p>以每筆含索引 0.5 KB 假設；SQL Hyperscale 單庫上限 128 TB。</p></div>
+          <div class="ok"><dt><span lang="zh-Hant">寫入（建立）</span><span lang="en">Writes (create)</span></dt><dd><span lang="zh-Hant">≈ 1,160 <small>筆/秒</small></span><span lang="en">≈ 1,160 <small>writes/s</small></span></dd><p><span lang="zh-Hant">峰值以 ×5 估算約 5,800/秒，屬單一主庫可處理的量級（仍待實測驗證）。</span><span lang="en">A ×5 peak is ≈5,800/s, within what a single primary can handle (still to be load-tested).</span></p></div>
+          <div class="watch"><dt><span lang="zh-Hant">讀取回源（快取未命中）</span><span lang="en">Read fallthrough (cache misses)</span></dt><dd><span lang="zh-Hant">≈ 1,160 <small>RPS @ 命中 99%</small></span><span lang="en">≈ 1,160 <small>RPS @ 99% hit rate</small></span></dd><p><span lang="zh-Hant">命中率每下降 1 個百分點，資料庫負載增加約 1,160 RPS；命中率 95% 時約 5,800 RPS。</span><span lang="en">Each 1-point drop in hit rate adds ≈1,160 RPS to the database; at 95% it reaches ≈5,800 RPS.</span></p></div>
+          <div class="risk"><dt><span lang="zh-Hant">5 年保留量</span><span lang="en">5-year retention</span></dt><dd><span lang="zh-Hant">≈ 1,826 億 <small>筆 ≈ 91 TB</small></span><span lang="en">≈ 182.6B <small>rows ≈ 91 TB</small></span></dd><p><span lang="zh-Hant">假設每筆含索引約 0.5 KB；SQL Hyperscale 單一資料庫上限為 128 TB。</span><span lang="en">Assumes ≈0.5 KB per row including indexes; a single SQL Hyperscale database tops out at 128 TB.</span></p></div>
         </dl>
-        <p class="math-verdict"><strong>結論：</strong>壓力排序是 <mark>容量</mark> ＞ 讀取回源 ＞ 寫入。寫入量不足以逼我們放棄交易，所以先保正確性，再替容量留出口。</p>
+        <p class="math-verdict"><span lang="zh-Hant"><strong>結論：</strong>壓力排序為 <mark>容量</mark> ＞ 讀取回源 ＞ 寫入。寫入量不足以構成放棄交易的理由，因此優先確保正確性，並為容量預留擴展路徑。</span><span lang="en"><strong>Takeaway:</strong> pressure ranks <mark>capacity</mark> &gt; read fallthrough &gt; writes. Write volume is no reason to give up transactions, so correctness comes first, with a growth path reserved for capacity.</span></p>
       </section>
 
-      <section class="db-step" aria-labelledby="db-compare-title">
-        <h3 id="db-compare-title"><span class="step-no">②</span>同一個需求，兩種做法的成本</h3>
-        <div class="decision-grid">
-          <article class="decision-card data" aria-labelledby="sql-choice">
-            <p class="eyebrow">本案選擇</p>
-            <h4 id="sql-choice">Azure SQL Database（Hyperscale）</h4>
-            <figure class="boundary-demo">
-              <div class="transaction-boundary">
-                <strong class="boundary-label">同一資料庫 · 一筆交易</strong>
-                <div class="record-grid">
-                  <span class="record">短碼 → 長網址</span>
-                  <span class="record">冪等 key → 原回應</span>
-                </div>
-              </div>
-              <figcaption>一次提交：兩筆一起成功，或一起回滾。重試正確性由資料庫保證。</figcaption>
-            </figure>
-            <dl class="decision-points">
-              <div><dt>得到</dt><dd>交易＋唯一約束，應用程式最簡單；團隊熟悉、好除錯。</dd></div>
-              <div><dt>付出</dt><dd>只有一個寫入區域；跨區副本非同步落後；容量第 5 年逼近單庫上限。</dd></div>
-              <div><dt>緩解</dt><dd>副本查無→限量回查主庫；冪等紀錄設 TTL；到期／停用連結歸檔到低成本儲存；短碼預留分片前綴。</dd></div>
-            </dl>
-          </article>
-          <article class="decision-card edge" aria-labelledby="cosmos-choice">
-            <p class="eyebrow">對照方案</p>
-            <h4 id="cosmos-choice">Cosmos DB for NoSQL</h4>
-            <figure class="boundary-demo">
-              <ol class="protocol" aria-label="不跨分區交易時的建立流程">
-                <li><strong>先登記</strong>以「使用者＋key」分區寫入意圖：<code>pending</code>＋預選短碼</li>
-                <li><strong>再建立</strong>以短碼分區條件式建立對應；重試同碼同內容視為成功</li>
-                <li><strong>後對帳</strong>標記 <code>done</code>；背景作業補完卡在 <code>pending</code> 的紀錄</li>
-              </ol>
-              <figcaption>兩筆在不同分區，無法同批提交，只能用「可重入的三步」逼近原子性。</figcaption>
-            </figure>
-            <dl class="decision-points">
-              <div><dt>得到</dt><dd>原生分區、容量幾乎無上限；可開多區寫入，就近建立。</dd></div>
-              <div><dt>付出</dt><dd>多一套狀態機與對帳作業要寫、要測、要監控；多區寫入還要處理衝突。</dd></div>
-              <div><dt>本案</dt><dd>多區寫入是建立 API 用不到的能力，卻要付正確性的複雜度。</dd></div>
-            </dl>
-          </article>
-        </div>
-      </section>
-
-      <section class="db-step" aria-labelledby="db-exit-title">
-        <h3 id="db-exit-title"><span class="step-no">③</span>何時改選？先講好重新評估的觸發點</h3>
-        <ul class="triggers">
-          <li><strong>需要多區寫入</strong>建立 API 要求任何單一區域故障時仍可建立。</li>
-          <li><strong>容量壓不回來</strong>TTL 與歸檔後，熱資料仍逼近單庫上限。</li>
-          <li><strong>寫入實測不足</strong>建立峰值持續超過單一主庫的實測上限。</li>
-        </ul>
-        <p class="decision-note"><strong>跨區讀取：</strong>快取未命中先讀本區副本；剛建立的短鏈可能還沒複寫到，查無或副本不可用時才限時、限量回查主庫。<code>404</code> 只做短 TTL 負向快取，避免新連結被誤判。</p>
-      </section>
-
-      <details class="talk-track" open>
-        <summary>講稿 · 50 秒</summary>
-        <ol>
-          <li>先算帳：寫入平均每秒約一千二，不難；讀取九成九靠快取；真正的壓力是五年約九十 TB 的容量。</li>
-          <li>正確性是硬條件：回應遺失時重試，要拿回同一條短鏈，所以短碼對應和冪等紀錄必須一起提交。SQL 一筆交易就做到。</li>
-          <li>Cosmos 也做得到，但要多寫一套「先登記、再建立、再對帳」的流程，換來的多區寫入本案用不到。</li>
-          <li>代價我接受：單區寫入、副本會落後、容量會逼近上限，分別用主庫回查、TTL 與歸檔、分片預留處理。如果未來需要多區寫入，我會重新評估。</li>
-        </ol>
-      </details>
-
-      <details class="database-comparison">
-        <summary id="comparison-title">展開決策矩陣（面試追問）</summary>
-        <div class="table-scroll" role="region" aria-labelledby="comparison-title" tabindex="0">
-          <table class="database-table" aria-label="Azure SQL 與 Cosmos DB 決策矩陣">
+      <section class="db-step" aria-labelledby="db-matrix-title">
+        <h3 id="db-matrix-title"><span class="step-no">②</span><span lang="zh-Hant">決策矩陣：逐項比較，依對本案的影響排序</span><span lang="en">Decision matrix: compared point by point, ranked by impact</span></h3>
+        <div class="table-scroll" role="region" aria-labelledby="db-matrix-title" tabindex="0">
+          <table class="database-table" aria-label="Azure SQL 與 Cosmos DB 決策矩陣" data-label-en="Azure SQL vs. Cosmos DB decision matrix">
             <thead>
-              <tr><th scope="col">面向</th><th scope="col" class="preferred">Azure SQL <small>本案選擇</small></th><th scope="col">Cosmos DB <small>對照方案</small></th><th scope="col">對本案的影響</th></tr>
+              <tr><th scope="col"><span lang="zh-Hant">面向</span><span lang="en">Dimension</span></th><th scope="col" class="preferred">Azure SQL <small><span lang="zh-Hant">本案選擇</span><span lang="en">Chosen</span></small></th><th scope="col">Cosmos DB <small><span lang="zh-Hant">對照方案</span><span lang="en">Alternative</span></small></th><th scope="col"><span lang="zh-Hant">對本案的影響</span><span lang="en">Impact on this design</span></th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row">建立正確性</th><td class="preferred">✔ 跨表交易＋唯一約束，一次提交。</td><td>交易批次限同一邏輯分區；跨分區需意圖紀錄＋對帳。</td><td><strong>決定性</strong>：重試必須拿回原短鏈。</td></tr>
-              <tr><th scope="row">寫入擴展</th><td class="preferred">單一主庫；本案約 1,160 筆/秒，峰值仍在可處理量級。</td><td>✔ 原生分區水平擴展，可多區寫入。</td><td>低：寫入量不是瓶頸。</td></tr>
-              <tr><th scope="row">儲存容量</th><td class="preferred">Hyperscale 單庫上限 128 TB；5 年約 91 TB，需 TTL、歸檔與分片預留。</td><td>✔ 容量隨分區擴展。</td><td><strong>中高</strong>：SQL 的主要風險，要有出口。</td></tr>
-              <tr><th scope="row">跨區讀取新鮮度</th><td class="preferred">非同步副本可能落後；查無時限量回查主庫。</td><td>Session 一致性不保證其他用戶端立即讀到新寫入。</td><td>中：兩者都要處理「剛建立就被點」。</td></tr>
-              <tr><th scope="row">唯一性</th><td class="preferred">✔ 短碼主鍵與冪等 key 唯一約束。</td><td>分區鍵＋ID 條件式建立；唯一鍵不跨分區。</td><td>中：短碼發號可降低衝突，但冪等仍需保證。</td></tr>
-              <tr><th scope="row">維運與除錯</th><td class="preferred">✔ 熟悉的關聯模型，問題好重現。</td><td>需監控 RU、熱分區與 pending 積壓。</td><td>中：少一套狀態機就少一類事故。</td></tr>
+              <tr><th scope="row"><span lang="zh-Hant">建立正確性</span><span lang="en">Create correctness</span></th><td class="preferred"><span lang="zh-Hant">✔ 跨表交易＋唯一約束，單次提交。</span><span lang="en">✔ Cross-table transaction + unique constraints in one commit.</span></td><td><span lang="zh-Hant">交易批次限同一邏輯分區；跨分區需意圖紀錄＋對帳。</span><span lang="en">Transactional batches are limited to one logical partition; across partitions, an intent record + reconciliation is required.</span></td><td><span lang="zh-Hant"><strong>決定性</strong>：重試必須取得原短網址。</span><span lang="en"><strong>Decisive</strong>: a retry must return the original short URL.</span></td></tr>
+              <tr><th scope="row"><span lang="zh-Hant">儲存容量</span><span lang="en">Storage capacity</span></th><td class="preferred"><span lang="zh-Hant">Hyperscale 單庫上限 128 TB；5 年約 91 TB，需 TTL、歸檔與分片預留。</span><span lang="en">Hyperscale caps one database at 128 TB; 5 years ≈ 91 TB, so TTL, archiving and a sharding path are needed.</span></td><td><span lang="zh-Hant">✔ 容量隨分區擴展。</span><span lang="en">✔ Capacity grows with partitions.</span></td><td><span lang="zh-Hant"><strong>中高</strong>：SQL 的主要風險，需預留擴展路徑。</span><span lang="en"><strong>Medium–high</strong>: SQL's main risk; a growth path must be reserved.</span></td></tr>
+              <tr><th scope="row"><span lang="zh-Hant">跨區讀取新鮮度</span><span lang="en">Cross-region read freshness</span></th><td class="preferred"><span lang="zh-Hant">非同步副本可能落後；查無時限量回查主庫。</span><span lang="en">Async replicas can lag; on a miss, a bounded read goes to the primary.</span></td><td><span lang="zh-Hant">Session 一致性不保證其他用戶端立即讀到新寫入。</span><span lang="en">Session consistency does not guarantee that other clients see a new write immediately.</span></td><td><span lang="zh-Hant">中：兩者皆需處理「建立後立即被點擊」的情境。</span><span lang="en">Medium: both must handle a link that is clicked right after it is created.</span></td></tr>
+              <tr><th scope="row"><span lang="zh-Hant">唯一性</span><span lang="en">Uniqueness</span></th><td class="preferred"><span lang="zh-Hant">✔ 短碼主鍵與冪等 key 唯一約束。</span><span lang="en">✔ Primary key on the code; unique constraint on the idempotency key.</span></td><td><span lang="zh-Hant">分區鍵＋ID 條件式建立；唯一鍵不跨分區。</span><span lang="en">Conditional create on partition key + ID; unique keys do not span partitions.</span></td><td><span lang="zh-Hant">中：短碼發號可降低衝突，但冪等仍需保證。</span><span lang="en">Medium: range-based codes reduce collisions, but idempotency must still be guaranteed.</span></td></tr>
+              <tr><th scope="row"><span lang="zh-Hant">維運與除錯</span><span lang="en">Operations &amp; debugging</span></th><td class="preferred"><span lang="zh-Hant">✔ 熟悉的關聯式模型，問題易於重現。</span><span lang="en">✔ Familiar relational model; issues are easy to reproduce.</span></td><td><span lang="zh-Hant">需監控 RU、熱分區與 pending 積壓。</span><span lang="en">Requires monitoring RUs, hot partitions and the pending backlog.</span></td><td><span lang="zh-Hant">中：少一套狀態機，即少一類潛在事故。</span><span lang="en">Medium: one less state machine means one less class of incidents.</span></td></tr>
+              <tr><th scope="row"><span lang="zh-Hant">寫入擴展</span><span lang="en">Write scaling</span></th><td class="preferred"><span lang="zh-Hant">單一主庫；本案約 1,160 筆/秒，峰值仍在可處理量級。</span><span lang="en">Single primary; ≈1,160 writes/s here, and the peak is still manageable.</span></td><td><span lang="zh-Hant">✔ 原生分區水平擴展，可多區寫入。</span><span lang="en">✔ Native partitioning scales out, with multi-region writes.</span></td><td><span lang="zh-Hant">低：寫入量並非瓶頸。</span><span lang="en">Low: write volume is not the bottleneck.</span></td></tr>
             </tbody>
           </table>
         </div>
+        <p class="math-verdict"><span lang="zh-Hant"><strong>判讀：</strong>唯一具決定性的面向是建立正確性，SQL 以單一交易即可滿足；Cosmos DB 的優勢集中於寫入擴展，對本案影響低。選擇 SQL 的主要風險在於儲存容量，以 TTL、歸檔與分片預留因應。</span><span lang="en"><strong>Reading the matrix:</strong> create correctness is the only decisive dimension, and SQL meets it with a single transaction. Cosmos DB's strength is write scaling, which has little impact here. The main risk of choosing SQL is storage capacity, handled with TTL, archiving and a reserved sharding path.</span></p>
+      </section>
+
+      <section class="db-step" aria-labelledby="db-compare-title">
+        <h3 id="db-compare-title"><span class="step-no">③</span><span lang="zh-Hant">實作細節：同一需求下，兩種方案的成本</span><span lang="en">Implementation: what each option costs for the same requirement</span></h3>
+        <div class="decision-grid">
+          <article class="decision-card data" aria-labelledby="sql-choice">
+            <p class="eyebrow"><span lang="zh-Hant">本案選擇</span><span lang="en">Chosen</span></p>
+            <h4 id="sql-choice"><span lang="zh-Hant">Azure SQL Database（Hyperscale）</span><span lang="en">Azure SQL Database (Hyperscale)</span></h4>
+            <figure class="boundary-demo">
+              <div class="transaction-boundary">
+                <strong class="boundary-label"><span lang="zh-Hant">同一資料庫 · 單一交易</span><span lang="en">One database · one transaction</span></strong>
+                <div class="record-grid">
+                  <span class="record"><span lang="zh-Hant">短碼 → 長網址</span><span lang="en">Code → long URL</span></span>
+                  <span class="record"><span lang="zh-Hant">冪等 key → 原回應</span><span lang="en">Idempotency key → original response</span></span>
+                </div>
+              </div>
+              <figcaption><span lang="zh-Hant">單次提交：兩筆紀錄同時成功或同時回滾，重試的正確性由資料庫保證。</span><span lang="en">One commit: both records succeed or both roll back, so the database guarantees correctness on retry.</span></figcaption>
+            </figure>
+            <dl class="decision-points">
+              <div><dt><span lang="zh-Hant">優勢</span><span lang="en">Pros</span></dt><dd><span lang="zh-Hant">交易＋唯一約束，應用程式邏輯最簡潔；團隊熟悉，易於除錯。</span><span lang="en">Transactions + unique constraints keep application logic simplest; familiar to the team and easy to debug.</span></dd></div>
+              <div><dt><span lang="zh-Hant">代價</span><span lang="en">Cons</span></dt><dd><span lang="zh-Hant">僅有單一寫入區域；跨區副本因非同步複寫而有延遲；容量於第 5 年逼近單庫上限。</span><span lang="en">A single write region; cross-region replicas lag because replication is asynchronous; capacity approaches the single-database limit by year 5.</span></dd></div>
+              <div><dt><span lang="zh-Hant">緩解</span><span lang="en">Mitigation</span></dt><dd><span lang="zh-Hant">副本查無時限量回查主庫；冪等紀錄設定 TTL；到期／停用連結歸檔至低成本儲存；短碼預留分片前綴。</span><span lang="en">Bounded fallback reads to the primary on replica misses; a TTL on idempotency records; archive expired or disabled links to low-cost storage; reserve a shard prefix in the code.</span></dd></div>
+            </dl>
+          </article>
+          <article class="decision-card edge" aria-labelledby="cosmos-choice">
+            <p class="eyebrow"><span lang="zh-Hant">對照方案</span><span lang="en">Alternative</span></p>
+            <h4 id="cosmos-choice">Cosmos DB for NoSQL</h4>
+            <figure class="boundary-demo">
+              <ol class="protocol" aria-label="無跨分區交易時的建立流程" data-label-en="Create flow without cross-partition transactions">
+                <li><span lang="zh-Hant"><strong>登記意圖</strong>以「使用者＋key」為分區鍵寫入意圖紀錄：<code>pending</code>＋預選短碼</span><span lang="en"><strong>Record intent</strong>Write an intent record with user + key as the partition key: <code>pending</code> + a pre-selected code</span></li>
+                <li><span lang="zh-Hant"><strong>建立對應</strong>以短碼為分區鍵，條件式建立對應；重試時同碼同內容視為成功</span><span lang="en"><strong>Create mapping</strong>Conditionally create the mapping with the code as the partition key; on retry, the same code with the same content counts as success</span></li>
+                <li><span lang="zh-Hant"><strong>完成對帳</strong>標記 <code>done</code>；由背景作業補完停留於 <code>pending</code> 的紀錄</span><span lang="en"><strong>Reconcile</strong>Mark it <code>done</code>; a background job completes records left in <code>pending</code></span></li>
+              </ol>
+              <figcaption><span lang="zh-Hant">兩筆紀錄位於不同分區，無法於同一批次提交，僅能以可重入的三步驟流程逼近原子性。</span><span lang="en">The two records sit in different partitions and cannot be committed in one batch, so atomicity can only be approximated with a re-entrant three-step flow.</span></figcaption>
+            </figure>
+            <dl class="decision-points">
+              <div><dt><span lang="zh-Hant">優勢</span><span lang="en">Pros</span></dt><dd><span lang="zh-Hant">原生分區，容量幾乎無上限；可啟用多區寫入，就近建立。</span><span lang="en">Native partitioning with virtually unlimited capacity; multi-region writes allow creating in the nearest region.</span></dd></div>
+              <div><dt><span lang="zh-Hant">代價</span><span lang="en">Cons</span></dt><dd><span lang="zh-Hant">需額外開發、測試並監控一套狀態機與對帳作業；多區寫入另需處理衝突。</span><span lang="en">Requires building, testing and monitoring a state machine and a reconciliation job; multi-region writes also need conflict handling.</span></dd></div>
+              <div><dt><span lang="zh-Hant">本案評估</span><span lang="en">Verdict</span></dt><dd><span lang="zh-Hant">建立 API 不需要多區寫入，卻須為此承擔正確性的額外複雜度。</span><span lang="en">The create API does not need multi-region writes, yet this option would add correctness complexity to get them.</span></dd></div>
+            </dl>
+          </article>
+        </div>
+        <p class="decision-note"><span lang="zh-Hant"><strong>跨區讀取：</strong>快取未命中時優先讀取本區副本；新建立的短網址可能尚未完成複寫，因此僅在查無資料或副本不可用時，才以限時、限量方式回查主庫。<code>404</code> 僅設短 TTL 負向快取，避免新連結被誤判為不存在。</span><span lang="en"><strong>Cross-region reads:</strong> on a cache miss, read the in-region replica first. A newly created short URL may not have replicated yet, so only when the row is missing or the replica is unavailable does the service fall back to the primary, with a time limit and a rate limit. A <code>404</code> is negatively cached only with a short TTL, so new links are not mistaken for missing ones.</span></p>
+      </section>
+
+      <section class="db-step" aria-labelledby="db-exit-title">
+        <h3 id="db-exit-title"><span class="step-no">④</span><span lang="zh-Hant">何時重新評估：預先定義觸發條件</span><span lang="en">When to revisit: triggers defined up front</span></h3>
+        <ul class="triggers">
+          <li><span lang="zh-Hant"><strong>需要多區寫入</strong>建立 API 須在任一區域故障時仍可運作。</span><span lang="en"><strong>Multi-region writes required</strong>The create API must keep working when any region fails.</span></li>
+          <li><span lang="zh-Hant"><strong>容量無法收斂</strong>實施 TTL 與歸檔後，熱資料仍逼近單庫上限。</span><span lang="en"><strong>Capacity will not converge</strong>Even after TTL and archiving, hot data still approaches the single-database limit.</span></li>
+          <li><span lang="zh-Hant"><strong>寫入能力不足</strong>建立峰值持續超過單一主庫的實測上限。</span><span lang="en"><strong>Write capacity falls short</strong>Create peaks consistently exceed the measured limit of a single primary.</span></li>
+        </ul>
+      </section>
+
+      <details class="talk-track" open>
+        <summary><span lang="zh-Hant">註記</span><span lang="en">Notes</span></summary>
+        <ol>
+          <li><span lang="zh-Hant">首先估算負載：寫入平均每秒約一千兩百筆，負擔不高；讀取有九成九由快取承接；真正的壓力在於五年約九十 TB 的容量。</span><span lang="en">First, the load: writes average about 1,200 per second, which is modest; caches absorb 99% of reads; the real pressure is roughly 90 TB of data over five years.</span></li>
+          <li><span lang="zh-Hant">逐項比較後，唯一具決定性的是正確性：回應遺失後重試，必須取得同一個短網址，因此短碼對應與冪等紀錄必須一併提交，SQL 以單一交易即可達成。</span><span lang="en">Comparing the options point by point, only correctness is decisive: a retry after a lost response must return the same short URL, so the code mapping and the idempotency record must commit together, which SQL achieves with a single transaction.</span></li>
+          <li><span lang="zh-Hant">Cosmos DB 同樣可以實現，但需額外開發「登記、建立、對帳」流程，而換來的多區寫入本案並不需要。</span><span lang="en">Cosmos DB could do this too, but only with an extra record–create–reconcile flow, and the multi-region writes it offers in return are not needed here.</span></li>
+          <li><span lang="zh-Hant">我接受的代價包括單區寫入、副本延遲與容量逼近上限，分別以主庫回查、TTL 與歸檔、分片預留因應；若未來需要多區寫入，我會重新評估。</span><span lang="en">The costs I accept are a single write region, replica lag and capacity nearing the limit, addressed respectively by fallback reads to the primary, TTL and archiving, and a reserved sharding path. If multi-region writes become a requirement, I will revisit the decision.</span></li>
+        </ol>
       </details>
     </section>
 
     <section id="view-bottleneck" class="stage decision-page" aria-labelledby="bottleneck-title" hidden>
       <header class="decision-header">
-        <p class="eyebrow">05 · 系統瓶頸 · 30 秒</p>
-        <h2 id="bottleneck-title">入口是第一個瓶頸：容量靠分流，故障靠換路，換路要先保溫</h2>
+        <p class="eyebrow"><span lang="zh-Hant">05 · 系統瓶頸</span><span lang="en">05 · System bottleneck</span></p>
+        <h2 id="bottleneck-title"><span lang="zh-Hant">入口是首要瓶頸：分流擴充容量、切換因應故障，備援須預先保溫</span><span lang="en">Ingress is the first bottleneck: split traffic for capacity, fail over for outages, and keep the standby warm</span></h2>
       </header>
       <dl class="quota-strip">
-        <div><dt>全站平均｜轉址＋建立</dt><dd>11.7 萬 <small>RPS</small></dd></div>
-        <div class="limit"><dt>尖峰估 ×3–5</dt><dd>35–58 萬 <small>RPS</small></dd></div>
-        <div class="limit"><dt>單一 AFD profile 上限</dt><dd>10 萬 <small>RPS</small></dd></div>
-        <div><dt>每個 PoP · 每個 profile</dt><dd>5,000 <small>RPS</small></dd></div>
+        <div><dt><span lang="zh-Hant">全站平均｜轉址＋建立</span><span lang="en">Site-wide average | redirect + create</span></dt><dd><span lang="zh-Hant">11.7 萬 <small>RPS</small></span><span lang="en">117K <small>RPS</small></span></dd></div>
+        <div class="limit"><dt><span lang="zh-Hant">尖峰預估 ×3–5</span><span lang="en">Estimated peak ×3–5</span></dt><dd><span lang="zh-Hant">35–58 萬 <small>RPS</small></span><span lang="en">350K–580K <small>RPS</small></span></dd></div>
+        <div class="limit"><dt><span lang="zh-Hant">單一 AFD profile 上限</span><span lang="en">Single AFD profile limit</span></dt><dd><span lang="zh-Hant">10 萬 <small>RPS</small></span><span lang="en">100K <small>RPS</small></span></dd></div>
+        <div><dt><span lang="zh-Hant">每個 PoP · 每個 profile</span><span lang="en">Per PoP · per profile</span></dt><dd>5,000 <small>RPS</small></dd></div>
       </dl>
-      <p class="quota-note">尖峰需要 4–6 個 profile（未含餘裕）。快取命中仍計入 AFD 入口；流量集中在少數地區時，每個 PoP 5,000 RPS 會比 profile 上限更早觸頂。較高配額需申請，不能先算入容量。上限數字出自 <a href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits#azure-front-door-standard-and-premium-service-limits">Azure 訂閱與服務限制 · Front Door</a>（2026-12 查證，簡報前請再確認）。</p>
+      <p class="quota-note"><span lang="zh-Hant">尖峰需 4–6 個 profile（未含餘裕）。快取命中的請求仍計入 AFD 入口流量；流量集中於少數地區時，每個 PoP 5,000 RPS 的限制會比 profile 上限更早觸及。較高配額需另行申請，不應預先計入容量。上限數據引自 <a href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits#azure-front-door-standard-and-premium-service-limits">Azure 訂閱與服務限制 · Front Door</a>（2026-12 查證）。</span><span lang="en">The peak needs 4–6 profiles before headroom. Cache hits still count as AFD ingress traffic, and when traffic concentrates in a few regions, the 5,000 RPS per-PoP limit is reached before the profile limit. Higher quotas require a separate request and should not be counted on in advance. Limits from <a href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits#azure-front-door-standard-and-premium-service-limits">Azure subscription and service limits · Front Door</a> (verified 2026-12).</span></p>
 
       <div class="decision-grid">
         <article class="decision-card edge" aria-labelledby="scale-ingress">
-          <p class="eyebrow">① 擴容量 · 多 AFD profiles ＋ 子網域分工</p>
-          <h3 id="scale-ingress">建立時就決定短網址落在哪個入口</h3>
-          <p>發行時綁定並保存 <code>hostname + shortCode</code>。短鏈網域只承載可快取的 <code>GET</code>；建立 API 放在獨立子網域，不快取、不進備援 CDN。</p>
+          <p class="eyebrow"><span lang="zh-Hant">① 擴充容量 · 多 AFD profile ＋ 子網域分工</span><span lang="en">① Capacity · multiple AFD profiles + subdomain split</span></p>
+          <h3 id="scale-ingress"><span lang="zh-Hant">於建立時決定短網址所屬入口</span><span lang="en">Assign each short URL to an ingress when it is created</span></h3>
+          <p><span lang="zh-Hant">發行時綁定並保存 <code>hostname + shortCode</code>。短網址網域僅承載可快取的 <code>GET</code>；建立 API 部署於獨立子網域，不快取，也不經過備援 CDN。</span><span lang="en">Bind and store <code>hostname + shortCode</code> when the URL is issued. Short-URL domains carry only cacheable <code>GET</code> traffic; the create API runs on its own subdomain, uncached and never routed through the standby CDN.</span></p>
           <figure class="route-flow">
-            <figcaption>依 hostname 分流，讀寫各用子網域</figcaption>
+            <figcaption><span lang="zh-Hant">依 hostname 分流，讀寫使用不同子網域</span><span lang="en">Split by hostname; reads and writes use separate subdomains</span></figcaption>
             <code>s01.example.com/aB3</code><span class="route-arrow" aria-hidden="true">→</span><strong>AFD profile 1</strong>
             <code>s02.example.com/mN7</code><span class="route-arrow" aria-hidden="true">→</span><strong>AFD profile 2</strong>
-            <code>api.example.com/v1/urls</code><span class="route-arrow" aria-hidden="true">→</span><strong>AFD（不快取）</strong>
+            <code>api.example.com/v1/urls</code><span class="route-arrow" aria-hidden="true">→</span><strong><span lang="zh-Hant">AFD（不快取）</span><span lang="en">AFD (no caching)</span></strong>
           </figure>
           <dl class="decision-points">
-            <div><dt>得到</dt><dd>新連結分攤入口；讀寫路由可各自調整。</dd></div>
-            <div><dt>付出</dt><dd>既有連結與爆紅單鏈仍在原入口；多組網域、憑證與 WAF 要維護。</dd></div>
+            <div><dt><span lang="zh-Hant">優勢</span><span lang="en">Pros</span></dt><dd><span lang="zh-Hant">新連結分散至多個入口；讀寫路由可獨立調整。</span><span lang="en">New links spread across several ingresses; read and write routing can be tuned independently.</span></dd></div>
+            <div><dt><span lang="zh-Hant">代價</span><span lang="en">Cons</span></dt><dd><span lang="zh-Hant">既有連結與單一熱點連結仍集中於原入口；需維護多組網域、憑證與 WAF。</span><span lang="en">Existing links and any single hot link stay on their original ingress; several domains, certificates and WAF policies must be maintained.</span></dd></div>
           </dl>
         </article>
         <article class="decision-card read" aria-labelledby="protect-ingress">
-          <p class="eyebrow">② 保可用 · Traffic Manager 加權路由 ＋ 非微軟 CDN</p>
-          <h3 id="protect-ingress">入口故障時換 CDN、不換網址</h3>
-          <p>每個短鏈網域的 DNS 指向 Traffic Manager（加權模式、兩個 endpoint）。備援 CDN 選<strong>非微軟</strong>產品：其他 Azure CDN 與 Front Door 共用實體基礎設施，且已宣布退役。</p>
+          <p class="eyebrow"><span lang="zh-Hant">② 確保可用性 · Traffic Manager 加權路由 ＋ 非微軟 CDN</span><span lang="en">② Availability · Traffic Manager weighted routing + non-Microsoft CDN</span></p>
+          <h3 id="protect-ingress"><span lang="zh-Hant">入口故障時切換 CDN，網址維持不變</span><span lang="en">Switch CDNs if ingress fails, keeping the same URLs</span></h3>
+          <p><span lang="zh-Hant">每個短網址網域的 DNS 指向 Traffic Manager（加權模式、兩個 endpoint）。備援 CDN 選用<strong>非微軟</strong>產品，因為其他 Azure CDN 與 Front Door 共用實體基礎設施，且已宣布退役。</span><span lang="en">Each short-URL domain's DNS points to Traffic Manager (weighted mode, two endpoints). The standby CDN is a <strong>non-Microsoft</strong> product, because the other Azure CDN offerings share physical infrastructure with Front Door and have been announced for retirement.</span></p>
           <figure class="route-flow">
-            <figcaption><code>s01.example.com</code> → Traffic Manager（DNS 加權）</figcaption>
-            <span class="route-label">平時：約 95% 權重</span><span class="route-arrow" aria-hidden="true">→</span><strong>AFD profile 1</strong>
-            <span class="route-label">平時：約 5% 保溫</span><span class="route-arrow" aria-hidden="true">→</span><strong>備援 CDN</strong>
-            <span class="route-label">故障：手動停用 AFD endpoint</span><span class="route-arrow" aria-hidden="true">→</span><strong>100% 備援 CDN</strong>
+            <figcaption><span lang="zh-Hant"><code>s01.example.com</code> → Traffic Manager（DNS 加權）</span><span lang="en"><code>s01.example.com</code> → Traffic Manager (DNS weighted)</span></figcaption>
+            <span class="route-label"><span lang="zh-Hant">常態：約 95% 權重</span><span lang="en">Normal: ≈95% weight</span></span><span class="route-arrow" aria-hidden="true">→</span><strong>AFD profile 1</strong>
+            <span class="route-label"><span lang="zh-Hant">常態：約 5% 保溫</span><span lang="en">Normal: ≈5% to keep warm</span></span><span class="route-arrow" aria-hidden="true">→</span><strong><span lang="zh-Hant">備援 CDN</span><span lang="en">Standby CDN</span></strong>
+            <span class="route-label"><span lang="zh-Hant">故障：手動停用 AFD endpoint</span><span lang="en">Outage: disable the AFD endpoint manually</span></span><span class="route-arrow" aria-hidden="true">→</span><strong><span lang="zh-Hant">100% 備援 CDN</span><span lang="en">100% standby CDN</span></strong>
           </figure>
           <dl class="decision-points">
-            <div><dt>得到</dt><dd>原網址不變；備援 CDN 隨時有熱快取，可立即承接。</dd></div>
-            <div><dt>付出</dt><dd>兩家 CDN 各自計費、各自設定與測試；DNS 快取讓切換不即時。</dd></div>
+            <div><dt><span lang="zh-Hant">優勢</span><span lang="en">Pros</span></dt><dd><span lang="zh-Hant">原網址不變；備援 CDN 持續維持熱快取，可立即承接流量。</span><span lang="en">URLs stay the same; the standby CDN keeps a warm cache and can take traffic immediately.</span></dd></div>
+            <div><dt><span lang="zh-Hant">代價</span><span lang="en">Cons</span></dt><dd><span lang="zh-Hant">兩家 CDN 需分別計費、設定與測試；受 DNS 快取影響，切換無法即時生效。</span><span lang="en">Two CDNs to pay for, configure and test; DNS caching means failover is not instant.</span></dd></div>
           </dl>
         </article>
       </div>
 
       <section class="db-step" aria-labelledby="coldfill-title">
-        <h3 id="coldfill-title"><span class="step-no">③</span>最大風險：冷快取切換，把整個入口流量倒回源站</h3>
+        <h3 id="coldfill-title"><span class="step-no">③</span><span lang="zh-Hant">最大風險：切換至冷快取時，入口流量全數湧回源站</span><span lang="en">Biggest risk: failing over to a cold cache sends all ingress traffic back to the origin</span></h3>
         <dl class="math-strip">
-          <div class="ok"><dt>平時回源（邊緣命中 90% 假設）</dt><dd>≈ 1.16 萬 <small>RPS</small></dd><p>應用層與 Redis 依這個量設計。</p></div>
-          <div class="risk"><dt>冷備援切換瞬間（最壞情況）</dt><dd>11.6–58 萬 <small>RPS</small></dd><p>備援 CDN 沒有快取，轉址請求幾乎全數回源：平均即達平時的 10 倍，尖峰更高。</p></div>
-          <div class="watch"><dt>保溫成本（5% 權重）</dt><dd>≈ 5,800 <small>RPS</small></dd><p>以平均流量計，備援 CDN 常態承接這個量，熱門短碼一直在它的快取裡。</p></div>
+          <div class="ok"><dt><span lang="zh-Hant">常態回源（假設邊緣命中率 90%）</span><span lang="en">Normal origin load (90% edge hit rate assumed)</span></dt><dd><span lang="zh-Hant">≈ 1.16 萬 <small>RPS</small></span><span lang="en">≈ 11.6K <small>RPS</small></span></dd><p><span lang="zh-Hant">應用層與 Redis 依此負載設計。</span><span lang="en">The app tier and Redis are sized for this load.</span></p></div>
+          <div class="risk"><dt><span lang="zh-Hant">冷備援切換瞬間（最壞情況）</span><span lang="en">At a cold failover (worst case)</span></dt><dd><span lang="zh-Hant">11.6–58 萬 <small>RPS</small></span><span lang="en">116K–580K <small>RPS</small></span></dd><p><span lang="zh-Hant">備援 CDN 無快取，轉址請求幾乎全數回源：以平均流量計已達常態的 10 倍，尖峰時更高。</span><span lang="en">With an empty standby cache, almost every redirect goes to the origin: 10× normal at average traffic, and more at peak.</span></p></div>
+          <div class="watch"><dt><span lang="zh-Hant">保溫成本（5% 權重）</span><span lang="en">Cost of keeping warm (5% weight)</span></dt><dd>≈ 5,800 <small>RPS</small></dd><p><span lang="zh-Hant">以平均流量計，備援 CDN 常態承接此流量，使熱門短碼持續保留在其快取中。</span><span lang="en">At average traffic, the standby CDN carries this load continuously, which keeps popular codes in its cache.</span></p></div>
         </dl>
-        <p class="math-verdict"><strong>對策：</strong>① 加權保溫，不做純主備；② 源站預留擴展空間，並預熱 Redis 熱門短碼；③ 兩家 CDN 的快取 TTL、302 回應與停用規則保持一致，否則命中率下降、回源頻寬成本上升；④ 定期演練切換，量測切換期間的回源尖峰。</p>
+        <p class="math-verdict"><span lang="zh-Hant"><strong>對策：</strong>① 採加權保溫，而非純主備模式；② 源站預留擴展空間，並預熱 Redis 中的熱門短碼；③ 兩家 CDN 的快取 TTL、302 回應與停用規則須保持一致，以免命中率下降、回源頻寬成本上升；④ 定期演練切換，並量測切換期間的回源尖峰。</span><span lang="en"><strong>Countermeasures:</strong> ① weighted warm-up instead of pure active–passive; ② reserve origin headroom and pre-warm popular codes in Redis; ③ keep cache TTLs, 302 responses and disable rules identical on both CDNs, so the hit rate does not drop and origin bandwidth costs do not rise; ④ rehearse failover regularly and measure the origin spike during the switch.</span></p>
       </section>
 
       <details class="database-comparison">
-        <summary id="cdn-tradeoff-title">展開多 CDN 取捨（面試追問）</summary>
+        <summary id="cdn-tradeoff-title"><span lang="zh-Hant">展開多 CDN 取捨（延伸問答）</span><span lang="en">Show multi-CDN trade-offs (follow-up Q&amp;A)</span></summary>
         <div class="table-scroll" role="region" aria-labelledby="cdn-tradeoff-title" tabindex="0">
-          <table class="database-table" aria-label="多 CDN 架構取捨">
-            <thead><tr><th scope="col">面向</th><th scope="col">風險</th><th scope="col">本案做法</th></tr></thead>
+          <table class="database-table" aria-label="多 CDN 架構取捨" data-label-en="Multi-CDN trade-offs">
+            <thead><tr><th scope="col"><span lang="zh-Hant">面向</span><span lang="en">Dimension</span></th><th scope="col"><span lang="zh-Hant">風險</span><span lang="en">Risk</span></th><th scope="col"><span lang="zh-Hant">本案做法</span><span lang="en">Approach here</span></th></tr></thead>
             <tbody>
-              <tr><th scope="row">功能不對等</th><td>TLS 版本、憑證處理、WAF、路由規則在兩家 CDN 不同。</td><td>短鏈網域只用最小功能集：HTTPS、<code>GET</code> 快取、302；建立 API 不進備援 CDN。</td></tr>
-              <tr><th scope="row">冷快取回填</th><td>被動 CDN 切換時要從源站回填，可能壓垮源站。</td><td>加權保溫約 5%；源站與 Redis 預留擴展空間。</td></tr>
-              <tr><th scope="row">快取設定一致</th><td>設定不一致時命中率下降，回源頻寬成本上升。</td><td>兩邊以同一份設定清單管理 TTL、快取鍵與停用規則。</td></tr>
-              <tr><th scope="row">回源安全</th><td>源站要隨時接受兩家 CDN 的流量；AFD 專屬 Private Link 不適用備援 CDN。</td><td>另備公開但受保護的回源入口，例如來源 IP 允許清單加共用密鑰標頭。</td></tr>
-              <tr><th scope="row">成本與維運</th><td>每家 CDN 各自計費，每多一個元件就多一份管理負擔。</td><td>只對短鏈網域做多 CDN；切換手動執行並定期演練。</td></tr>
+              <tr><th scope="row"><span lang="zh-Hant">功能不對等</span><span lang="en">Feature parity</span></th><td><span lang="zh-Hant">兩家 CDN 在 TLS 版本、憑證處理、WAF 與路由規則上存在差異。</span><span lang="en">The two CDNs differ in TLS versions, certificate handling, WAF and routing rules.</span></td><td><span lang="zh-Hant">短網址網域僅使用最小功能集：HTTPS、<code>GET</code> 快取與 302；建立 API 不經過備援 CDN。</span><span lang="en">Short-URL domains use only a minimal feature set: HTTPS, <code>GET</code> caching and 302. The create API never goes through the standby CDN.</span></td></tr>
+              <tr><th scope="row"><span lang="zh-Hant">冷快取回填</span><span lang="en">Cold-cache refill</span></th><td><span lang="zh-Hant">被動式 CDN 切換時須自源站回填快取，可能導致源站過載。</span><span lang="en">A passive CDN must refill its cache from the origin on failover, which can overload the origin.</span></td><td><span lang="zh-Hant">加權保溫約 5%；源站與 Redis 預留擴展空間。</span><span lang="en">Keep it warm with ≈5% weighted traffic; reserve headroom on the origin and Redis.</span></td></tr>
+              <tr><th scope="row"><span lang="zh-Hant">快取設定一致</span><span lang="en">Consistent cache settings</span></th><td><span lang="zh-Hant">設定不一致時命中率下降，回源頻寬成本上升。</span><span lang="en">Mismatched settings lower the hit rate and raise origin bandwidth costs.</span></td><td><span lang="zh-Hant">兩家 CDN 以同一份設定清單管理 TTL、快取鍵與停用規則。</span><span lang="en">Both CDNs take TTLs, cache keys and disable rules from one shared configuration list.</span></td></tr>
+              <tr><th scope="row"><span lang="zh-Hant">回源安全</span><span lang="en">Origin security</span></th><td><span lang="zh-Hant">源站須同時接受兩家 CDN 的流量；AFD 專屬的 Private Link 不適用於備援 CDN。</span><span lang="en">The origin must accept traffic from both CDNs; AFD's Private Link does not apply to the standby CDN.</span></td><td><span lang="zh-Hant">另設公開但受保護的回源入口，例如來源 IP 允許清單搭配共用密鑰標頭。</span><span lang="en">Add a separate public but protected origin entry, e.g., a source-IP allow list plus a shared-secret header.</span></td></tr>
+              <tr><th scope="row"><span lang="zh-Hant">成本與維運</span><span lang="en">Cost &amp; operations</span></th><td><span lang="zh-Hant">各 CDN 分別計費，每增加一個元件即增加一分管理負擔。</span><span lang="en">Each CDN is billed separately, and every added component adds operational overhead.</span></td><td><span lang="zh-Hant">僅短網址網域採用多 CDN；切換以手動執行並定期演練。</span><span lang="en">Only short-URL domains use multiple CDNs; failover is manual and rehearsed regularly.</span></td></tr>
             </tbody>
           </table>
         </div>
       </details>
-      <p class="technical-note">以多地探測確認故障後，手動停用 AFD endpoint 切換；不靠單一區域探測自動切換。參考 <a href="https://learn.microsoft.com/en-us/azure/architecture/guide/networking/global-web-applications/mission-critical-content-delivery">Mission-critical global content delivery</a> 與 <a href="https://learn.microsoft.com/en-us/azure/frontdoor/high-availability">Front Door 入口備援指引</a>。</p>
-      <details class="talk-track"><summary>講稿 · 30 秒</summary><p>真正先撞牆的是入口。平均 11.7 萬 RPS 已超過單一 Front Door profile 的十萬上限，尖峰要四到六個 profile，所以建立時就把短網址綁到不同 hostname 分流。入口故障時，用 Traffic Manager 換到非微軟的備援 CDN，網址不變。最大風險是冷快取：切換瞬間回源量可能是平時的十倍，所以平時就分約百分之五流量給備援 CDN 保溫。</p></details>
-    </section>
-
-
-    <section id="view-closing" class="stage decision-page" aria-labelledby="closing-title" hidden>
-      <header class="decision-header">
-        <p class="eyebrow">06 · 收尾 · 15 秒</p>
-        <h2 id="closing-title">三個決策：各有代價、對策與證據</h2>
-      </header>
-      <div class="closing-grid">
-        <article class="decision-card read"><p class="eyebrow">讀取</p><h3>多層快取就近回應</h3><dl class="decision-points"><div><dt>代價</dt><dd>停用生效變慢。</dd></div><div><dt>對策</dt><dd>302＋短 TTL；需即時停用者不做正向快取。</dd></div></dl></article>
-        <article class="decision-card write"><p class="eyebrow">寫入</p><h3>一筆交易保證冪等</h3><dl class="decision-points"><div><dt>代價</dt><dd>單一寫入區；建立可用性 99.9%。</dd></div><div><dt>對策</dt><dd>容錯移轉群組；TTL、歸檔、分片預留。</dd></div></dl></article>
-        <article class="decision-card edge"><p class="eyebrow">入口</p><h3>依 hostname 分流</h3><dl class="decision-points"><div><dt>代價</dt><dd>多組網域、憑證、WAF 要維護。</dd></div><div><dt>對策</dt><dd>多 profile＋Traffic Manager 加權保溫備援 CDN。</dd></div></dl></article>
-      </div>
-      <div class="decision-grid verify">
-        <article class="decision-card read"><p class="eyebrow">已在 Azure 驗證（單區 PoC）</p><ul><li>建立、冪等重送、轉址、到期等 9 項功能通過。</li><li>三個 30 秒階段中，僅 25 RPS 達標（P99 25.5 ms）；75、150 RPS 分別為 94.0、127.4 ms。</li></ul></article>
-        <article class="decision-card write"><p class="eyebrow">尚未驗證 · 下一步</p><ul><li>5 分鐘基準，以及調整 SQL 連線池或副本數後的影響。</li><li>全球 P99，以及 Front Door／Redis 實際命中率。</li><li>跨區副本延遲與主區容錯移轉。</li><li>備援 CDN 切換演練與回源尖峰。</li><li>長時間可持續吞吐。</li></ul></article>
-      </div>
-      <details class="talk-track"><summary>講稿 · 15 秒</summary><p>總結：三個決策各有代價，也各有對策。單區功能和低負載延遲已在 Azure 實測；全球 P99、快取命中率和主區容錯移轉還沒驗證，是下一步。</p></details>
+      <p class="technical-note"><span lang="zh-Hant">經多地探測確認故障後，手動停用 AFD endpoint 進行切換，不依賴單一區域探測自動切換。參考 <a href="https://learn.microsoft.com/en-us/azure/architecture/guide/networking/global-web-applications/mission-critical-content-delivery">Mission-critical global content delivery</a> 與 <a href="https://learn.microsoft.com/en-us/azure/frontdoor/high-availability">Front Door 入口備援指引</a>。</span><span lang="en">After probes from several locations confirm an outage, fail over by disabling the AFD endpoint manually instead of relying on automatic failover driven by a single region's probes. See <a href="https://learn.microsoft.com/en-us/azure/architecture/guide/networking/global-web-applications/mission-critical-content-delivery">Mission-critical global content delivery</a> and <a href="https://learn.microsoft.com/en-us/azure/frontdoor/high-availability">Front Door high-availability guidance</a>.</span></p>
+      <details class="talk-track"><summary><span lang="zh-Hant">註記</span><span lang="en">Notes</span></summary><p><span lang="zh-Hant">最先觸及瓶頸的是入口。平均 11.7 萬 RPS 已超過單一 Front Door profile 的十萬上限，尖峰需要四到六個 profile，因此建立時即將短網址綁定至不同 hostname 分流。入口故障時，透過 Traffic Manager 切換至非微軟的備援 CDN，網址不變。最大風險是冷快取：切換瞬間的回源量可能達常態的十倍，因此平時即分配約百分之五的流量為備援 CDN 保溫。</span><span lang="en">Ingress is the first bottleneck. The 117K RPS average already exceeds the 100K limit of a single Front Door profile, and the peak needs four to six profiles, so each short URL is bound to a hostname at creation to split traffic. If ingress fails, Traffic Manager switches to a non-Microsoft standby CDN and URLs stay the same. The biggest risk is a cold cache: at the moment of failover, origin traffic can reach ten times normal, so about 5% of traffic keeps the standby CDN warm at all times.</span></p></details>
     </section>
 
     <section id="evidence" class="stage evidence" aria-labelledby="evidence-title">
       <header class="evidence-header">
         <div>
-          <p class="eyebrow">附錄 · 獨立於全球設計 · 單區 PoC</p>
-          <h2 id="evidence-title">Azure 實測：功能與讀取延遲</h2>
-          <p class="evidence-scope">Japan East · Client → Container Apps → Azure SQL（Private Link）</p>
-          <p class="evidence-scope">PoC 使用 11 碼隨機 Base62，未測主線簡報中的 7 碼號段設計。</p>
+          <p class="eyebrow"><span lang="zh-Hant">附錄 · 獨立於全球設計 · 單區 PoC</span><span lang="en">Appendix · separate from the global design · single-region PoC</span></p>
+          <h2 id="evidence-title"><span lang="zh-Hant">Azure 實測：功能與讀取延遲</span><span lang="en">Azure tests: functionality and read latency</span></h2>
+          <p class="evidence-scope"><span lang="zh-Hant">Japan East · Client → Container Apps → Azure SQL（Private Link）</span><span lang="en">Japan East · Client → Container Apps → Azure SQL (Private Link)</span></p>
+          <p class="evidence-scope"><span lang="zh-Hant">PoC 使用 11 碼隨機 Base62，尚未驗證主簡報中的 7 碼號段設計。</span><span lang="en">The PoC uses random 11-character Base62 codes; the 7-character range-based design in the main deck has not been validated yet.</span></p>
         </div>
       </header>
-      <ul class="evidence-steps test-overview" aria-label="測試結論">
-        <li class="evidence-step read"><strong>Functional｜9 項通過</strong><p>建立、冪等重送、轉址與到期的回應皆符合預期。</p></li>
-        <li class="evidence-step write"><strong>Non-functional｜只有 25 RPS 達標</strong><p>三檔共預排 7,500 次，7,497 次成功、0 次錯誤、3 次未送。75 RPS 時 P99 為 94.0 ms，P50 為 11.8 ms。</p></li>
+      <ul class="evidence-steps test-overview" aria-label="測試結論" data-label-en="Test summary">
+        <li class="evidence-step read"><strong><span lang="zh-Hant">Functional｜9 項通過</span><span lang="en">Functional | 9 passed</span></strong><p><span lang="zh-Hant">建立、冪等重送、轉址與到期的回應皆符合預期。</span><span lang="en">Create, idempotent replay, redirect and expiry all responded as expected.</span></p></li>
+        <li class="evidence-step write"><strong><span lang="zh-Hant">Non-functional｜僅 25 RPS 達標</span><span lang="en">Non-functional | target met only at 25 RPS</span></strong><p><span lang="zh-Hant">三個負載級距共預排 7,500 次請求：7,497 次成功、0 次錯誤、3 次未送出。75 RPS 時 P99 為 94.0 ms，P50 為 11.8 ms。</span><span lang="en">7,500 requests were scheduled across three load levels: 7,497 succeeded, 0 errors, 3 not sent. At 75 RPS, P99 was 94.0 ms and P50 was 11.8 ms.</span></p></li>
       </ul>
       <section id="functional" class="test-suite" aria-labelledby="functional-title">
-      <h3 id="functional-title">Functional｜建立、轉址與到期</h3>
-      <ol class="evidence-steps" aria-label="本次端到端實測重點">
-        <li class="evidence-step write"><strong>01 建立與重送</strong><code>4 × 201 → 1 個短碼</code><p>同 key 併發只出現一次新建回應；後續重試得到同一短碼。</p></li>
-        <li class="evidence-step read"><strong>02 Client 收到轉址</strong><code>302 · Location 正確</code><p>測試直接讀取 HTTP 回應，確認 <code>Location</code> 與原網址一致。</p></li>
-        <li class="evidence-step data"><strong>03 到期不再轉址</strong><code>302 → 410</code><p>同一條測試短鏈，到期前可轉址，到期後拒絕。</p></li>
+      <h3 id="functional-title"><span lang="zh-Hant">Functional｜建立、轉址與到期</span><span lang="en">Functional | create, redirect and expiry</span></h3>
+      <ol class="evidence-steps" aria-label="本次端到端實測重點" data-label-en="End-to-end test highlights">
+        <li class="evidence-step write"><strong><span lang="zh-Hant">01 建立與重送</span><span lang="en">01 Create and replay</span></strong><code><span lang="zh-Hant">4 × 201 → 1 個短碼</span><span lang="en">4 × 201 → 1 short code</span></code><p><span lang="zh-Hant">同一 key 的併發請求僅產生一次新建；後續重試皆取得同一短碼。</span><span lang="en">Concurrent requests with the same key create only once; later retries all get the same code.</span></p></li>
+        <li class="evidence-step read"><strong><span lang="zh-Hant">02 Client 收到轉址</span><span lang="en">02 Client receives the redirect</span></strong><code><span lang="zh-Hant">302 · Location 正確</span><span lang="en">302 · correct Location</span></code><p><span lang="zh-Hant">測試直接讀取 HTTP 回應，確認 <code>Location</code> 與原網址一致。</span><span lang="en">The test reads the HTTP response directly and confirms <code>Location</code> matches the original URL.</span></p></li>
+        <li class="evidence-step data"><strong><span lang="zh-Hant">03 到期後停止轉址</span><span lang="en">03 Redirects stop after expiry</span></strong><code>302 → 410</code><p><span lang="zh-Hant">同一測試短網址於到期前正常轉址，到期後即拒絕。</span><span lang="en">The same test URL redirects normally before expiry and is refused afterward.</span></p></li>
       </ol>
       <details class="evidence-details">
-        <summary>展開 9 項實測結果</summary>
-        <table class="results" aria-label="Azure E2E 實際回應">
-          <thead><tr><th scope="col">測試</th><th scope="col">實際結果</th></tr></thead>
+        <summary><span lang="zh-Hant">展開 9 項實測結果</span><span lang="en">Show all 9 test results</span></summary>
+        <table class="results" aria-label="Azure E2E 實際回應" data-label-en="Actual Azure E2E responses">
+          <thead><tr><th scope="col"><span lang="zh-Hant">測試</span><span lang="en">Test</span></th><th scope="col"><span lang="zh-Hant">實際結果</span><span lang="en">Actual result</span></th></tr></thead>
           <tbody>
-            <tr data-check="health"><td>健康檢查</td><td><code>200</code></td></tr>
-            <tr data-check="unauthenticated"><td>未認證建立</td><td><code>401</code></td></tr>
-            <tr data-check="destination-guard"><td>目的地不在 PoC 允許清單</td><td><code>400</code></td></tr>
-            <tr data-check="concurrent-create"><td>同 key 併發建立四次</td><td><code>201 / 201 / 201 / 201</code>；1 次新建、3 次冪等命中，皆回同一短碼</td></tr>
-            <tr data-check="replay"><td>同 key、同內容再送一次</td><td><code>201</code>；回原短碼</td></tr>
-            <tr data-check="conflict"><td>同 key、不同內容</td><td><code>409</code></td></tr>
-            <tr data-check="redirect"><td>讀取有效短網址</td><td><code>302</code>；<code>Location</code> 完全一致，<code>Cache-Control: no-store</code></td></tr>
-            <tr data-check="unknown"><td>查詢不存在的短碼</td><td><code>404</code></td></tr>
-            <tr data-check="expiry"><td>到期前與到期後</td><td><code>302 → 410</code></td></tr>
+            <tr data-check="health"><td><span lang="zh-Hant">健康檢查</span><span lang="en">Health check</span></td><td><code>200</code></td></tr>
+            <tr data-check="unauthenticated"><td><span lang="zh-Hant">未認證建立</span><span lang="en">Unauthenticated create</span></td><td><code>401</code></td></tr>
+            <tr data-check="destination-guard"><td><span lang="zh-Hant">目的地不在 PoC 允許清單</span><span lang="en">Destination not on the PoC allow list</span></td><td><code>400</code></td></tr>
+            <tr data-check="concurrent-create"><td><span lang="zh-Hant">同 key 併發建立四次</span><span lang="en">Four concurrent creates with the same key</span></td><td><span lang="zh-Hant"><code>201 / 201 / 201 / 201</code>；1 次新建、3 次冪等命中，皆回傳同一短碼</span><span lang="en"><code>201 / 201 / 201 / 201</code>; 1 new create and 3 idempotent hits, all returning the same code</span></td></tr>
+            <tr data-check="replay"><td><span lang="zh-Hant">同 key、同內容重送</span><span lang="en">Replay with the same key and body</span></td><td><span lang="zh-Hant"><code>201</code>；回傳原短碼</span><span lang="en"><code>201</code>; original code returned</span></td></tr>
+            <tr data-check="conflict"><td><span lang="zh-Hant">同 key、不同內容</span><span lang="en">Same key, different body</span></td><td><code>409</code></td></tr>
+            <tr data-check="redirect"><td><span lang="zh-Hant">讀取有效短網址</span><span lang="en">Read a valid short URL</span></td><td><span lang="zh-Hant"><code>302</code>；<code>Location</code> 完全一致，<code>Cache-Control: no-store</code></span><span lang="en"><code>302</code>; exact <code>Location</code> match, <code>Cache-Control: no-store</code></span></td></tr>
+            <tr data-check="unknown"><td><span lang="zh-Hant">查詢不存在的短碼</span><span lang="en">Look up an unknown code</span></td><td><code>404</code></td></tr>
+            <tr data-check="expiry"><td><span lang="zh-Hant">到期前與到期後</span><span lang="en">Before and after expiry</span></td><td><code>302 → 410</code></td></tr>
           </tbody>
         </table>
       </details>
-      <p class="evidence-footer">實測完成：<time datetime="2026-12-13T13:37:47.548Z">2026-12-13 21:37（UTC+8）</time> · <a href="poc/e2e-result.json">功能實測原始紀錄（JSON）</a></p>
+      <p class="evidence-footer"><span lang="zh-Hant">實測完成：<time datetime="2026-12-13T13:37:47.548Z">2026-12-13 21:37（UTC+8）</time> · <a href="poc/e2e-result.json">功能實測原始紀錄（JSON）</a></span><span lang="en">Completed: <time datetime="2026-12-13T13:37:47.548Z">2026-12-13 21:37 (UTC+8)</time> · <a href="poc/e2e-result.json">Raw functional test log (JSON)</a></span></p>
       </section>
 
       <section id="non-functional" class="test-suite" aria-labelledby="performance-title">
-        <h3 id="performance-title">Non-functional｜讀取壓測 · P99 &lt; 50 ms</h3>
-        <p class="evidence-scope">同區 Job 經 HTTPS 讀同一條有效短鏈；單副本，以 10 RPS 預熱 15 秒，每檔量測 30 秒。最多 24 個請求在途，單次逾時 5 秒；不跟隨 <code>302</code>，不含冷啟動。</p>
+        <h3 id="performance-title"><span lang="zh-Hant">Non-functional｜讀取壓測 · P99 &lt; 50 ms</span><span lang="en">Non-functional | read load test · P99 &lt; 50 ms</span></h3>
+        <p class="evidence-scope"><span lang="zh-Hant">由同區 Job 經 HTTPS 讀取同一個有效短網址；單一副本，以 10 RPS 預熱 15 秒，每個級距量測 30 秒。在途請求上限 24 個，單次逾時 5 秒；不跟隨 <code>302</code>，不含冷啟動。</span><span lang="en">A job in the same region reads one valid short URL over HTTPS: single replica, 15 s warm-up at 10 RPS, then 30 s per load level. At most 24 requests in flight with a 5 s timeout each; <code>302</code> is not followed, and cold starts are excluded.</span></p>
         <div class="table-scroll" role="region" aria-labelledby="performance-title" tabindex="0">
-          <table class="results performance-table" aria-label="轉址壓測實測結果">
+          <table class="results performance-table" aria-label="轉址壓測實測結果" data-label-en="Redirect load test results">
             <thead>
-              <tr><th scope="col">目標 RPS</th><th scope="col">送出 RPS</th><th scope="col">成功／送出</th><th scope="col">錯誤／未送</th><th scope="col">P50</th><th scope="col">P95</th><th scope="col">P99</th><th scope="col">P99 名次後樣本</th><th scope="col">判定</th></tr>
+              <tr><th scope="col"><span lang="zh-Hant">目標 RPS</span><span lang="en">Target RPS</span></th><th scope="col"><span lang="zh-Hant">送出 RPS</span><span lang="en">Sent RPS</span></th><th scope="col"><span lang="zh-Hant">成功／送出</span><span lang="en">Succeeded / sent</span></th><th scope="col"><span lang="zh-Hant">錯誤／未送</span><span lang="en">Errors / unsent</span></th><th scope="col">P50</th><th scope="col">P95</th><th scope="col">P99</th><th scope="col"><span lang="zh-Hant">P99 名次後樣本</span><span lang="en">Samples past P99 rank</span></th><th scope="col"><span lang="zh-Hant">判定</span><span lang="en">Result</span></th></tr>
             </thead>
             <tbody>
-              <tr data-rate="25"><th scope="row">25</th><td>25.0</td><td>750 / 750</td><td>0 / 0</td><td>13.0 ms</td><td>17.3 ms</td><td>25.5 ms</td><td>7</td><td class="pass-text">達標</td></tr>
-              <tr data-rate="75"><th scope="row">75</th><td>75.0</td><td>2,250 / 2,250</td><td>0 / 0</td><td>11.8 ms</td><td>18.7 ms</td><td>94.0 ms</td><td>22</td><td class="fail-text">未達標</td></tr>
-              <tr data-rate="150"><th scope="row">150</th><td>149.9</td><td>4,497 / 4,497</td><td>0 / 3</td><td>11.4 ms</td><td>81.8 ms</td><td>127.4 ms</td><td>44</td><td class="fail-text">未達標</td></tr>
+              <tr data-rate="25"><th scope="row">25</th><td>25.0</td><td>750 / 750</td><td>0 / 0</td><td>13.0 ms</td><td>17.3 ms</td><td>25.5 ms</td><td>7</td><td class="pass-text"><span lang="zh-Hant">達標</span><span lang="en">Pass</span></td></tr>
+              <tr data-rate="75"><th scope="row">75</th><td>75.0</td><td>2,250 / 2,250</td><td>0 / 0</td><td>11.8 ms</td><td>18.7 ms</td><td>94.0 ms</td><td>22</td><td class="fail-text"><span lang="zh-Hant">未達標</span><span lang="en">Fail</span></td></tr>
+              <tr data-rate="150"><th scope="row">150</th><td>149.9</td><td>4,497 / 4,497</td><td>0 / 3</td><td>11.4 ms</td><td>81.8 ms</td><td>127.4 ms</td><td>44</td><td class="fail-text"><span lang="zh-Hant">未達標</span><span lang="en">Fail</span></td></tr>
             </tbody>
           </table>
         </div>
-        <p class="evidence-footer">百分位只計回傳正確 <code>Location</code> 的 <code>302</code>，從預定送出計時至回應完成。P99 名次後樣本數為成功數減去 <code>ceil(0.99 × 成功數)</code>，不代表超過 50 ms 的請求數。完整跑完且至少 500 次成功、無錯誤或未送，P99 嚴格小於 50 ms 才達標。</p>
-        <p class="evidence-footer">實測完成：<time datetime="2026-12-13T13:40:31.114Z">2026-12-13 21:40（UTC+8）</time> · <a href="poc/load-result.json">讀取壓測原始紀錄（JSON）</a></p>
+        <p class="evidence-footer"><span lang="zh-Hant">百分位數僅計入回傳正確 <code>Location</code> 的 <code>302</code>，計時自預定送出時間起至回應完成止。P99 名次後樣本數為成功數減去 <code>ceil(0.99 × 成功數)</code>，不代表超過 50 ms 的請求數。達標條件：完整執行、至少 500 次成功、無錯誤或未送出，且 P99 嚴格小於 50 ms。</span><span lang="en">Percentiles count only <code>302</code> responses with the correct <code>Location</code>, timed from the scheduled send time until the response completes. Samples past the P99 rank = successes minus <code>ceil(0.99 × successes)</code>; this is not the number of requests over 50 ms. Pass criteria: a complete run, at least 500 successes, no errors or unsent requests, and P99 strictly below 50 ms.</span></p>
+        <p class="evidence-footer"><span lang="zh-Hant">實測完成：<time datetime="2026-12-13T13:40:31.114Z">2026-12-13 21:40（UTC+8）</time> · <a href="poc/load-result.json">讀取壓測原始紀錄（JSON）</a></span><span lang="en">Completed: <time datetime="2026-12-13T13:40:31.114Z">2026-12-13 21:40 (UTC+8)</time> · <a href="poc/load-result.json">Raw load test log (JSON)</a></span></p>
         <section class="decision-note latency-notes" aria-labelledby="latency-title">
-          <h4 id="latency-title">尾端請求變慢，尚未定位到特定元件</h4>
+          <h4 id="latency-title"><span lang="zh-Hant">尾端延遲上升，尚未定位至特定元件</span><span lang="en">Tail latency rises; not yet traced to a specific component</span></h4>
           <dl class="decision-points">
-            <div><dt>已量到</dt><dd>P50 維持 11–13 ms，P99 隨負載從 25.5 升到 127.4 ms。不是每個請求都慢了。</dd></div>
-            <div><dt>優先排查</dt><dd>單一 Container App 的排隊，以及每次查 SQL 前是否在等連線池（最多 4 條連線）。這些是候選原因，不是已確認的瓶頸。</dd></div>
-            <div><dt>如何確認</dt><dd>本次只量總時間。對同一請求分段記錄 Client 發送等待、HTTPS 入口與應用處理、SQL 取連線及查詢時間，才知道哪段拖高 P99。</dd></div>
+            <div><dt><span lang="zh-Hant">觀察結果</span><span lang="en">Observation</span></dt><dd><span lang="zh-Hant">P50 維持在 11–13 ms，P99 則隨負載由 25.5 ms 升至 127.4 ms，顯示延遲上升集中於尾端，並非整體變慢。</span><span lang="en">P50 stays at 11–13 ms while P99 rises from 25.5 ms to 127.4 ms as load grows, so the increase is concentrated in the tail rather than an overall slowdown.</span></dd></div>
+            <div><dt><span lang="zh-Hant">優先排查</span><span lang="en">First suspects</span></dt><dd><span lang="zh-Hant">單一 Container App 的請求排隊，以及每次查詢 SQL 前是否等待連線池（上限 4 條連線）。以上為候選原因，尚非已確認的瓶頸。</span><span lang="en">Request queuing in the single Container App, and whether each SQL query waits for the connection pool (max 4 connections). These are candidate causes, not confirmed bottlenecks.</span></dd></div>
+            <div><dt><span lang="zh-Hant">驗證方式</span><span lang="en">How to verify</span></dt><dd><span lang="zh-Hant">本次僅量測端到端總時間。需對同一請求分段記錄 Client 發送等待、HTTPS 入口與應用處理、SQL 取得連線及查詢時間，才能判斷推高 P99 的環節。</span><span lang="en">This run measured only end-to-end time. Per-stage timings for the same request (client send wait, HTTPS ingress and app processing, SQL connection acquisition and query time) are needed to identify what pushes P99 up.</span></dd></div>
           </dl>
         </section>
         <section class="decision-note retest" aria-labelledby="retest-title">
-          <h4 id="retest-title">下一輪重測計畫（尚未執行）</h4>
-          <p>目前只有每檔 30 秒的基準；25 RPS 階段在 P99 名次以上僅有 7 個樣本。先固定單副本與原連線池延長基準，再一次只改一項設定。</p>
+          <h4 id="retest-title"><span lang="zh-Hant">下一輪重測計畫（尚未執行）</span><span lang="en">Next retest plan (not yet run)</span></h4>
+          <p><span lang="zh-Hant">目前僅有每個級距 30 秒的基準數據；25 RPS 階段在 P99 名次以上僅有 7 個樣本。將先固定單一副本與原連線池設定以延長基準測試，之後每次僅調整一項設定。</span><span lang="en">So far there are only 30-second baselines per load level, and the 25 RPS stage has just 7 samples past the P99 rank. The baseline will first be extended with the single replica and the original pool settings fixed; after that, only one setting changes per run.</span></p>
           <div class="table-scroll" role="region" aria-labelledby="retest-title" tabindex="0">
-            <table class="results performance-table" aria-label="重測計畫">
-              <thead><tr><th scope="col">變更</th><th scope="col">目的與條件</th><th scope="col">已有數據／重測狀態</th></tr></thead>
+            <table class="results performance-table" aria-label="重測計畫" data-label-en="Retest plan">
+              <thead><tr><th scope="col"><span lang="zh-Hant">變更</span><span lang="en">Change</span></th><th scope="col"><span lang="zh-Hant">目的與條件</span><span lang="en">Purpose and conditions</span></th><th scope="col"><span lang="zh-Hant">已有數據／重測狀態</span><span lang="en">Existing data / retest status</span></th></tr></thead>
               <tbody>
-                <tr><td>每檔延長至 5 分鐘</td><td>25／75／150 RPS 預排 7,500／22,500／45,000 次，增加尾端樣本。</td><td>30 秒基準成功 750／2,250／4,497 次；<span class="todo">5 分鐘尚未測量</span>。</td></tr>
-                <tr><td>調整 SQL 連線池上限</td><td>維持單副本，比較同負載的 P99、連線等待、錯誤與未送數。</td><td>上限 4 時，75 RPS 的 P99 為 94.0 ms；<span class="todo">其他上限尚未測量</span>。</td></tr>
-                <tr><td>開啟分散式追蹤</td><td>分段記錄同一請求的排程、入口／應用、SQL 取連線與查詢時間。</td><td>基準只記錄端到端延遲；<span class="todo">沒有分段數據</span>。</td></tr>
-                <tr><td>副本數 1 → 3</td><td>固定每副本設定，比較達標總 RPS 與 SQL 負載；不假設線性擴展。</td><td>1 副本僅 25 RPS 檔達標；<span class="todo">3 副本尚未測量</span>。</td></tr>
+                <tr><td><span lang="zh-Hant">每個級距延長至 5 分鐘</span><span lang="en">Extend each level to 5 minutes</span></td><td><span lang="zh-Hant">25／75／150 RPS 分別預排 7,500／22,500／45,000 次，以增加尾端樣本。</span><span lang="en">Schedule 7,500 / 22,500 / 45,000 requests at 25 / 75 / 150 RPS to collect more tail samples.</span></td><td><span lang="zh-Hant">30 秒基準分別成功 750／2,250／4,497 次；<span class="todo">5 分鐘尚未測量</span>。</span><span lang="en">30 s baselines: 750 / 2,250 / 4,497 successes; <span class="todo">5-minute runs not yet measured</span>.</span></td></tr>
+                <tr><td><span lang="zh-Hant">調整 SQL 連線池上限</span><span lang="en">Change the SQL pool limit</span></td><td><span lang="zh-Hant">維持單一副本，比較相同負載下的 P99、連線等待、錯誤與未送出數。</span><span lang="en">Keep one replica and compare P99, connection waits, errors and unsent requests under the same load.</span></td><td><span lang="zh-Hant">上限為 4 時，75 RPS 的 P99 為 94.0 ms；<span class="todo">其他上限尚未測量</span>。</span><span lang="en">With a limit of 4, P99 at 75 RPS was 94.0 ms; <span class="todo">other limits not yet measured</span>.</span></td></tr>
+                <tr><td><span lang="zh-Hant">啟用分散式追蹤</span><span lang="en">Enable distributed tracing</span></td><td><span lang="zh-Hant">分段記錄同一請求的排程、入口／應用、SQL 取得連線與查詢時間。</span><span lang="en">Record scheduling, ingress/app, SQL connection acquisition and query time for each request.</span></td><td><span lang="zh-Hant">基準僅記錄端到端延遲；<span class="todo">尚無分段數據</span>。</span><span lang="en">The baseline records only end-to-end latency; <span class="todo">no per-stage data yet</span>.</span></td></tr>
+                <tr><td><span lang="zh-Hant">副本數 1 → 3</span><span lang="en">Replicas 1 → 3</span></td><td><span lang="zh-Hant">固定每個副本的設定，比較可達標的總 RPS 與 SQL 負載；不預設線性擴展。</span><span lang="en">Keep per-replica settings fixed and compare the total RPS that meets the target and the SQL load, without assuming linear scaling.</span></td><td><span lang="zh-Hant">單一副本僅 25 RPS 級距達標；<span class="todo">3 副本尚未測量</span>。</span><span lang="en">One replica met the target only at 25 RPS; <span class="todo">3 replicas not yet measured</span>.</span></td></tr>
               </tbody>
             </table>
           </div>
-          <p><strong>和全球設計的關係：</strong>應用層只承接邊緣未命中的讀取，資料庫只承接連應用快取也未命中的讀取。假設邊緣命中 90%，應用層平均約 1.16 萬 RPS；實際副本數仍需多副本量測與容量餘裕。</p>
+          <p><span lang="zh-Hant"><strong>與全球設計的關係：</strong>應用層僅承接邊緣快取未命中的讀取，資料庫僅承接應用層快取亦未命中的讀取。假設邊緣命中率 90%，應用層平均約 1.16 萬 RPS；實際副本數仍需經多副本量測並保留容量餘裕後決定。</span><span lang="en"><strong>Link to the global design:</strong> the app tier serves only reads that miss the edge cache, and the database serves only reads that also miss the app-tier caches. At an assumed 90% edge hit rate, the app tier averages ≈11.6K RPS; the actual replica count will be set after multi-replica measurements, with capacity headroom.</span></p>
         </section>
-        <p class="evidence-footer"><strong>範圍：</strong>測的是單區 Container Apps ＋ SQL，沒有 Front Door、Redis、跨區副本，也沒有驗證全球 P99 或長時間的可持續吞吐。</p>
+        <p class="evidence-footer"><span lang="zh-Hant"><strong>範圍：</strong>本次測試範圍為單區 Container Apps ＋ SQL，不含 Front Door、Redis 與跨區副本，亦未驗證全球 P99 或長時間可持續吞吐量。</span><span lang="en"><strong>Scope:</strong> single-region Container Apps + SQL only; Front Door, Redis and cross-region replicas were not included, and neither global P99 nor sustained throughput was validated.</span></p>
       </section>
     </section>
   </main>
@@ -1099,31 +1109,54 @@
     const main = document.querySelector("main");
     const zoom = document.querySelector(".zoom[aria-controls]");
     const metrics = document.getElementById("metrics");
-    const progress = document.querySelector(".progress");
-    const progressBar = progress.querySelector("i");
-    const timerBtn = document.querySelector(".timer-btn");
-    const timerOut = document.querySelector(".timer");
-    let currentEnd = 20, startedAt = null, tick = null;
-    const fmt = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
-    function renderTimer() {
-      const elapsed = startedAt ? (Date.now() - startedAt) / 1000 : 0;
-      timerOut.textContent = `${fmt(elapsed)} / 3:00`;
-      timerOut.classList.toggle("over", startedAt !== null && currentEnd !== null && elapsed > currentEnd);
-    }
-    timerBtn.addEventListener("click", () => {
-      if (startedAt) { clearInterval(tick); startedAt = null; timerBtn.textContent = "▶ 開始計時"; }
-      else { startedAt = Date.now(); tick = setInterval(renderTimer, 500); timerBtn.textContent = "■ 重設"; }
-      renderTimer();
-    });
+    const langSwitch = document.querySelector(".lang-switch");
+    const langButtons = Array.from(langSwitch.querySelectorAll("button"));
     const focusNodes = {
       redirect: "node-redis",
       create: "node-transaction",
     };
     const titles = {
-      overview: "Azure 服務全覽",
-      redirect: "轉址：Client 收到 Location 後自行前往",
-      create: "建立：SQL 提交後才回 201",
+      overview: ["Azure 服務全覽", "Azure services at a glance"],
+      redirect: ["轉址：Client 依 Location 自行導向", "Redirect: the client follows the Location header"],
+      create: ["建立：SQL 提交完成後才回傳 201", "Create: 201 is returned only after the SQL commit"],
     };
+    const documentTitles = {
+      "zh-Hant": "Global URL Shortener | Azure 架構展示（v2）",
+      en: "Global URL Shortener | Azure Architecture Walkthrough (v2)",
+    };
+
+    function bilingual([zh, en]) {
+      const fragment = document.createDocumentFragment();
+      for (const [lang, text] of [["zh-Hant", zh], ["en", en]]) {
+        const span = document.createElement("span");
+        span.lang = lang;
+        span.textContent = text;
+        fragment.append(span);
+      }
+      return fragment;
+    }
+
+    function setLanguage(requested) {
+      const lang = requested === "en" ? "en" : "zh-Hant";
+      document.documentElement.lang = lang;
+      document.title = documentTitles[lang];
+      for (const element of document.querySelectorAll("[data-label-en]")) {
+        element.dataset.labelZh ??= element.getAttribute("aria-label");
+        element.setAttribute("aria-label", lang === "en" ? element.dataset.labelEn : element.dataset.labelZh);
+      }
+      for (const element of document.querySelectorAll("[data-text-en]")) {
+        element.dataset.textZh ??= element.textContent;
+        element.textContent = lang === "en" ? element.dataset.textEn : element.dataset.textZh;
+      }
+      for (const button of langButtons) {
+        button.setAttribute("aria-pressed", String(button.dataset.lang === lang));
+      }
+      try {
+        localStorage.setItem("deck-lang", lang);
+      } catch (error) {
+        // Storage can be unavailable in embedded views; the toggle still works.
+      }
+    }
 
     function showChapter(selected) {
       const view = selected.dataset.view;
@@ -1131,11 +1164,7 @@
       board.hidden = !sharedDesign;
       zoom.hidden = !sharedDesign;
       const enlarged = sharedDesign && zoom.getAttribute("aria-pressed") === "true";
-      main.classList.toggle("is-decision", ["database", "bottleneck", "closing"].includes(view));
-      const end = Number(selected.dataset.end || 180);
-      progressBar.style.width = `${Math.min(100, end / 180 * 100)}%`;
-      currentEnd = selected.dataset.end ? end : null;
-      renderTimer();
+      main.classList.toggle("is-decision", ["database", "bottleneck"].includes(view));
       main.classList.toggle("is-enlarged", enlarged);
       metrics.hidden = !sharedDesign || enlarged;
       for (const button of buttons) {
@@ -1146,7 +1175,7 @@
         }
       }
       if (!sharedDesign) return;
-      architectureTitle.textContent = titles[view];
+      architectureTitle.replaceChildren(bilingual(titles[view]));
       const overview = view === "overview";
       figure.hidden = overview;
       diagram.classList.toggle("has-focus", !overview);
@@ -1192,6 +1221,9 @@
       zoom.setAttribute("aria-pressed", String(enlarged));
       metrics.hidden = enlarged;
     });
+    for (const button of langButtons) {
+      button.addEventListener("click", () => setLanguage(button.dataset.lang));
+    }
     document.addEventListener("keydown", (event) => {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.target.closest(".chapters, [role=region], input, textarea, summary")) return;
@@ -1204,10 +1236,9 @@
       navigateToChapter(buttons[next]);
     });
     chapters.hidden = false;
-    progress.hidden = false;
-    timerBtn.hidden = false;
-    timerOut.hidden = false;
+    langSwitch.hidden = false;
     document.querySelector(".kbd-hint").hidden = false;
+    setLanguage(document.documentElement.lang);
     window.addEventListener("hashchange", showFromHash);
     showFromHash();
   </script>
