@@ -736,11 +736,12 @@ Custom aliases/domains、QR code、tiered analytics、safe browsing、tenant-spe
 
 | 時間 | 畫面重點 | 一句話 |
 |---|---|---|
-| 0:00–0:25 | Azure 全覽 | Front Door 做入口，Container Apps 跑 API，Managed Redis 是區域快取，Azure SQL 保存權威資料。100:1 的讀寫比讓讀寫走不同路。 |
-| 0:25–1:00 | Client 轉址 | Client 送 `GET`；未命中 Edge 才查本機 L1、Redis、就近 SQL。回 `302`/`307` 與 `Location` 後，Client 自行向目的地送下一個請求。 |
-| 1:00–1:45 | Client 建立 | Client 送 `POST` 與冪等 key；服務驗證、發號、同庫提交後回 `201`。提交成功但回應遺失時，用原 key 取回同一短鏈。 |
-| 1:45–2:25 | 資料庫選型 | 圖例對照 SQL 的同庫交易與 Cosmos 的分區內交易：本案先用 SQL 讓短碼對應與冪等結果一起提交；Cosmos 原生分區擴展，但原分區鍵不能把兩筆資料放在同一批次。 |
-| 2:25–3:00 | 系統瓶頸 | 全站平均約 11.7 萬 RPS，高於單一 AFD profile 的公告上限 10 萬 RPS。建立時固定 hostname 與短碼，多 AFD 分攤新連結；Traffic Manager ＋備援 CDN 才能保留原網址切換入口，但有 DNS 收斂與跨 CDN 維運成本。 |
+| 0:00–0:20 | 三個決策 | 100:1 的讀寫比讓讀寫分流：多層快取就近回應、SQL 同庫交易保障冪等、入口流量用多個 Front Door profile 分攤。 |
+| 0:20–0:50 | Client 轉址 | Client 送 `GET`；未命中 Edge 才查本機 L1、Redis、就近 SQL。回 `302` 與 `Location` 後，Client 自行向目的地送下一個請求。 |
+| 0:50–1:25 | 建立與短碼 | Client 送 `POST` 與冪等 key；服務驗證、發號、同庫提交後回 `201`。提交成功但回應遺失時，用原 key 取回同一短鏈。 |
+| 1:25–2:15 | 資料庫選型 | 圖例對照 SQL 的同庫交易與 Cosmos 的分區內交易：本案先用 SQL 讓短碼對應與冪等結果一起提交；Cosmos 原生分區擴展，但原分區鍵不能把兩筆資料放在同一批次。 |
+| 2:15–2:45 | 系統瓶頸 | 全站平均約 11.7 萬 RPS，高於單一 AFD profile 的公告上限 10 萬 RPS。建立時固定 hostname 與短碼，多 AFD 分攤新連結；Traffic Manager ＋備援 CDN 才能保留原網址切換入口，但有 DNS 收斂與跨 CDN 維運成本。 |
+| 2:45–3:00 | 收尾 | 回到讀取、寫入、入口的取捨；說清楚哪些已由單區 PoC 驗證，哪些仍是全球設計假設。 |
 
 **追問備用：** [第 04 章](presentation.html#database)可展開 Azure SQL／Cosmos DB 比較表；[附錄：Azure 實測](presentation.html#evidence)分列單區 PoC 的功能驗證、讀取壓測與待執行的重測，不算入 3 分鐘主線。深入討論見[資料庫選型](database-selection.md)與 [Azure 入口容量](azure-capacity-cost.md)。
 

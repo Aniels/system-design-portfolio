@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
+  <meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Global URL Shortener | 3 分鐘 Azure 架構展示</title>
+  <title>Global URL Shortener | 3 分鐘 Azure 架構展示（v2）</title>
   <script>
     (() => {
       const param = new URLSearchParams(window.location.search).get("scoutTheme");
@@ -64,6 +64,34 @@
       --cp-panel-strong: rgba(41, 41, 41, 0.96);
       --cp-sheen: rgba(255, 255, 255, 0.04);
       --cp-highlight: rgba(253, 142, 161, 0.12);
+    }
+    @media (prefers-color-scheme: dark) {
+      html:not([data-theme]) {
+      color-scheme: dark;
+      --cp-bg: #3d3b3a;
+      --cp-bg-elevated: #343231;
+      --cp-surface: #292929;
+      --cp-surface-soft: #2e2e2e;
+      --cp-border: #474747;
+      --cp-border-strong: #5f5f5f;
+      --cp-text: #dedede;
+      --cp-text-muted: #919191;
+      --cp-text-soft: #b0b0b0;
+      --cp-accent: #fd8ea1;
+      --cp-accent-hover: #fb7b91;
+      --cp-accent-soft: rgba(253, 142, 161, 0.14);
+      --cp-accent-fg: #1a1a1a;
+      --cp-success: #4ade80;
+      --cp-danger: #f87171;
+      --cp-warning: #fbbf24;
+      --cp-link: #4da6ff;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      --cp-overlay: rgba(41, 41, 41, 0.88);
+      --cp-panel: rgba(41, 41, 41, 0.72);
+      --cp-panel-strong: rgba(41, 41, 41, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.04);
+      --cp-highlight: rgba(253, 142, 161, 0.12);
+      }
     }
 
     * { box-sizing: border-box; }
@@ -128,7 +156,7 @@
     .metric dd { font-size: clamp(1.25rem, 2.1vw, 1.6rem); font-weight: 750; line-height: 1.2; }
     .metric small { font-size: .78rem; font-weight: 600; }
 
-    .chapters { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .chapters { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-bottom: 6px; }
     .chapter {
       display: grid;
       gap: 2px;
@@ -323,7 +351,7 @@
       font-size: .9rem;
     }
 
-    .quota-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+    .quota-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
     .quota-strip > div {
       min-width: 0;
       padding: 8px 12px;
@@ -338,6 +366,7 @@
     .quota-strip dt { color: var(--cp-text-muted); font-size: .83rem; }
     .quota-strip dd { font-size: clamp(1.2rem, 2.2vw, 1.65rem); font-weight: 750; line-height: 1.25; }
     .quota-strip dd small { font-size: .8rem; font-weight: 650; }
+    .quota-note a { color: var(--cp-link); }
     .quota-note { margin-bottom: 12px; color: var(--cp-text-muted); font-size: .87rem; }
     .route-flow {
       display: grid;
@@ -366,10 +395,10 @@
       border: 1px solid var(--cp-border);
       border-radius: .625rem;
     }
-    .database-table { width: 100%; min-width: 520px; table-layout: fixed; border-collapse: collapse; font-size: .9rem; }
+    .database-table { width: 100%; min-width: 720px; table-layout: fixed; border-collapse: collapse; font-size: .9rem; }
     .database-table th, .database-table td { padding: 10px 12px; text-align: left; vertical-align: top; }
     .database-table thead th { background: var(--cp-surface-soft); }
-    .database-table thead th:first-child { width: 20%; }
+    .database-table thead th:first-child { width: 16%; }
     .database-table tbody tr { border-top: 1px solid var(--cp-border); }
     .database-table th[scope="row"] { font-weight: 650; }
     .database-table .preferred { background: color-mix(in srgb, var(--cp-warning) 11%, var(--cp-surface)); }
@@ -432,6 +461,51 @@
     .diagram.has-focus [data-flow]:not(.is-muted) .wire { stroke-width: 3; }
     .diagram .is-muted { opacity: .3; }
 
+    .db-step { margin-top: 14px; }
+    .db-step h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 1.08rem; }
+    .step-no { color: var(--cp-accent); font-weight: 800; }
+    .decision-card h4 { margin: 4px 0 8px; font-size: 1.12rem; line-height: 1.25; }
+    .math-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+    .math-strip > div { min-width: 0; padding: 8px 12px; border: 1px solid var(--cp-border); border-top: 3px solid var(--cp-module, var(--cp-border)); border-radius: .625rem; background: var(--cp-surface-soft); }
+    .math-strip .ok { --cp-module: var(--cp-success); }
+    .math-strip .watch { --cp-module: var(--cp-link); }
+    .math-strip .risk { --cp-module: var(--cp-warning); background: color-mix(in srgb, var(--cp-warning) 11%, var(--cp-surface)); }
+    .math-strip dt { color: var(--cp-text-muted); font-size: .83rem; }
+    .math-strip dd { margin: 0; font-size: clamp(1.15rem, 2vw, 1.5rem); font-weight: 750; line-height: 1.25; }
+    .math-strip dd small { font-size: .78rem; font-weight: 650; }
+    .math-strip p { margin-top: 4px; color: var(--cp-text-soft); font-size: .82rem; }
+    .math-verdict { margin-top: 8px; font-size: .92rem; }
+    .math-verdict mark { padding: 0 4px; border-radius: 4px; background: color-mix(in srgb, var(--cp-warning) 30%, transparent); color: inherit; font-weight: 750; }
+    .protocol { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; counter-reset: p; }
+    .protocol li { counter-increment: p; padding: 6px 8px; border: 1px dashed var(--cp-module); border-radius: .5rem; background: var(--cp-surface); font-size: .86rem; }
+    .protocol li::before { content: counter(p) "."; margin-inline-end: 6px; font-weight: 800; color: var(--cp-module); }
+    .protocol strong { margin-inline-end: 6px; }
+    .triggers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .triggers li { min-width: 0; padding: 8px 12px; border: 1px solid var(--cp-border); border-radius: .625rem; background: var(--cp-bg-elevated); color: var(--cp-text-muted); font-size: .86rem; }
+    .triggers strong { display: block; color: var(--cp-text); font-size: .95rem; }
+    .talk-track { margin-top: 12px; padding: 8px 12px; border: 1px solid var(--cp-border); border-inline-start: 3px solid var(--cp-accent); border-radius: .625rem; background: var(--cp-accent-soft); }
+    .talk-track summary { cursor: pointer; font-weight: 700; }
+    .talk-track ol { margin: 6px 0 0; padding-inline-start: 20px; font-size: .9rem; }
+    .talk-track li + li { margin-top: 4px; }
+    @media (max-width: 850px) { .math-strip, .triggers { grid-template-columns: 1fr; } }
+
+
+    .metric .sub { display: block; color: var(--cp-text-soft); font-size: .72rem; font-weight: 500; line-height: 1.3; }
+    .progress { height: 4px; margin-bottom: 12px; border-radius: 2px; background: var(--cp-border); overflow: hidden; }
+    .progress i { display: block; height: 100%; width: 0; background: var(--cp-accent); transition: width .3s; }
+    .timer { display: inline-flex; align-items: center; min-height: 40px; padding: 4px 12px; border: 1px solid var(--cp-border); border-radius: .625rem; background: var(--cp-surface); font-family: Consolas, "Courier New", monospace; font-size: .9rem; font-weight: 700; }
+    .timer.over { border-color: var(--cp-danger); color: var(--cp-danger); }
+    .kbd-hint { color: var(--cp-text-soft); font-size: .75rem; align-self: center; }
+    .codegen { padding: 4px 12px 12px; }
+    .codegen h3 { margin: 4px 0 8px; font-size: 1rem; }
+    .cue .talk-track p { margin-top: 6px; font-size: .88rem; }
+    .closing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .verify ul { margin: 4px 0 0; padding-inline-start: 18px; font-size: .9rem; }
+    .verify li + li { margin-top: 4px; }
+    .retest { margin-top: 12px; }
+    .retest p { margin-top: 6px; }
+    .todo { color: var(--cp-warning); font-weight: 700; }
+    @media (max-width: 850px) { .closing-grid, .quota-strip { grid-template-columns: 1fr 1fr; } }
     @media (min-width: 1121px) {
       main.is-enlarged .diagram {
         width: min(100%, max(744px, calc((100vh - 340px) * 2.78)));
@@ -473,25 +547,30 @@
       </div>
       <div class="toolbar">
         <noscript><a class="jump-link" href="#evidence">查看 Azure 實測 ↓</a></noscript>
+        <span class="kbd-hint" hidden>← → 切換章節</span>
+        <button class="zoom timer-btn" type="button" hidden>▶ 開始計時</button>
+        <span class="timer" role="timer" aria-label="簡報計時" hidden>0:00 / 3:00</span>
         <button class="zoom" type="button" aria-controls="architecture metrics" aria-pressed="false" hidden>放大架構</button>
       </div>
     </header>
 
     <dl id="metrics" class="metrics" aria-label="題目流量與 SLO 目標，非實測">
-      <div class="metric"><dt>轉址流量</dt><dd>100 億 <small>次／日</small></dd></div>
-      <div class="metric"><dt>建立流量</dt><dd>1 億 <small>筆／日</small></dd></div>
-      <div class="metric"><dt>轉址 P99 目標</dt><dd>&lt; 50 <small>ms</small></dd></div>
-      <div class="metric"><dt>轉址可用性目標</dt><dd>99.99%</dd></div>
+      <div class="metric"><dt>轉址流量</dt><dd>100 億 <small>次／日</small></dd><dd class="sub">平均 11.6 萬 RPS · 尖峰估 35–58 萬</dd></div>
+      <div class="metric"><dt>建立流量</dt><dd>1 億 <small>筆／日</small></dd><dd class="sub">平均約 1,160／秒 · 尖峰估約 5,800</dd></div>
+      <div class="metric"><dt>轉址 P99 目標</dt><dd>&lt; 50 <small>ms</small></dd><dd class="sub">僅轉址路徑；建立另訂</dd></div>
+      <div class="metric"><dt>可用性目標（分級）</dt><dd>99.99% <small>轉址</small></dd><dd class="sub">每年約 53 分鐘 · 建立 99.9%</dd></div>
     </dl>
 
     <nav class="chapters" aria-label="3 分鐘講解與追問主題" hidden>
-      <button class="chapter" type="button" data-view="overview" aria-controls="view-overview cue-overview" aria-pressed="true"><span>01 · 0:00</span><strong>Azure 服務全覽</strong></button>
-      <button class="chapter" type="button" data-view="redirect" aria-controls="view-redirect cue-redirect" aria-pressed="false"><span>02 · 0:25</span><strong>Client 轉址</strong></button>
-      <button class="chapter" type="button" data-view="create" aria-controls="view-create cue-create" aria-pressed="false"><span>03 · 1:00</span><strong>Client 建立</strong></button>
-      <button class="chapter" type="button" data-view="database" aria-controls="view-database" aria-pressed="false"><span>04 · 1:45</span><strong>資料庫選型</strong></button>
-      <button class="chapter" type="button" data-view="bottleneck" aria-controls="view-bottleneck" aria-pressed="false"><span>05 · 2:25</span><strong>系統瓶頸</strong></button>
-      <button class="chapter" type="button" data-view="evidence" aria-controls="evidence" aria-pressed="false"><span>附錄 · Azure 實測</span><strong>功能與壓測</strong></button>
+      <button class="chapter" type="button" data-view="overview" data-start="0" data-end="20" aria-controls="view-overview cue-overview" aria-pressed="true"><span>01 · 0:00</span><strong>三個決策</strong></button>
+      <button class="chapter" type="button" data-view="redirect" data-start="20" data-end="50" aria-controls="view-redirect cue-redirect" aria-pressed="false"><span>02 · 0:20</span><strong>Client 轉址</strong></button>
+      <button class="chapter" type="button" data-view="create" data-start="50" data-end="85" aria-controls="view-create codegen cue-create" aria-pressed="false"><span>03 · 0:50</span><strong>建立與短碼</strong></button>
+      <button class="chapter" type="button" data-view="database" data-start="85" data-end="135" aria-controls="view-database" aria-pressed="false"><span>04 · 1:25</span><strong>資料庫選型</strong></button>
+      <button class="chapter" type="button" data-view="bottleneck" data-start="135" data-end="165" aria-controls="view-bottleneck" aria-pressed="false"><span>05 · 2:15</span><strong>系統瓶頸</strong></button>
+      <button class="chapter" type="button" data-view="closing" data-start="165" data-end="180" aria-controls="view-closing" aria-pressed="false"><span>06 · 2:45</span><strong>收尾</strong></button>
+      <button class="chapter" type="button" data-view="evidence" aria-controls="evidence" aria-pressed="false"><span>附錄 · 實測</span><strong>功能與壓測</strong></button>
     </nav>
+    <div class="progress" aria-hidden="true" hidden><i></i></div>
 
     <div id="design-board" class="board">
       <section id="architecture" class="stage" aria-labelledby="architecture-title">
@@ -501,12 +580,14 @@
         </header>
         <div id="view-overview" class="view">
           <section class="requirements" aria-labelledby="requirements-title">
-            <h3 id="requirements-title">設計需求：全球短網址，讀多寫少</h3>
+            <h3 id="requirements-title">設計需求：全球短網址，讀多寫少（100 : 1）</h3>
             <p>每天 100 億次轉址、1 億次建立。轉址目標為 P99 &lt; 50 ms、可用性 99.99%；這是設計目標，不是實測結果。</p>
             <dl class="decision-points">
               <div><dt>建立</dt><dd>認證後建立短網址；同一短碼不能指向兩個目的地。同一請求重試要拿回原結果。</dd></div>
               <div><dt>轉址</dt><dd>全球使用者點擊有效短網址即可轉址；不存在、到期或已停用時不轉址。</dd></div>
               <div><dt>保留</dt><dd>短網址資料至少保留 5 年。保留紀錄不等於繼續提供轉址。</dd></div>
+              <div><dt>可用性</dt><dd>轉址 99.99%（每年約 53 分鐘）；建立 99.9%（每年約 8.8 小時）。寫入只在主區，主區故障以容錯移轉群組切換，非同步複寫可能遺失最後幾秒的寫入。</dd></div>
+              <div><dt>不做</dt><dd>點擊分析、自訂短碼、修改目的地；列為後續擴充，不影響本次取捨。</dd></div>
             </dl>
           </section>
           <ol class="service-flow" aria-label="Azure 核心服務，由全球入口至權威資料">
@@ -565,12 +646,21 @@
           <li class="data"><strong>提交同庫交易</strong><p>同時保存短碼對應與冪等結果。</p></li>
           <li class="write"><strong>回傳短網址</strong><p>提交後回 <code>201</code>；逾時沿用原 key。</p></li>
         </ol>
+
+        <section id="codegen" class="codegen" aria-labelledby="codegen-title" hidden>
+          <h3 id="codegen-title">短碼怎麼發：夠用、不撞、猜不到</h3>
+          <dl class="math-strip">
+            <div class="ok"><dt>夠用 · 7 碼 base62</dt><dd>≈ 3.5 兆 <small>組</small></dd><p>5 年約 1,826 億筆，只用掉約 5.2%。</p></div>
+            <div class="watch"><dt>不撞 · 號段預領</dt><dd>一次領一段</dd><p>每個實例向主庫領一段序號（例如 10 萬號），在記憶體內發號；實例重啟只浪費未用完的號段。</p></div>
+            <div class="risk"><dt>猜不到 · 可逆混淆</dt><dd>序號 → 置換 → base62</dd><p>以 Feistel 等可逆置換打散，連號不會變成連續短碼；主鍵唯一約束仍是最後防線。</p></div>
+          </dl>
+        </section>
         <figure class="diagram-figure" hidden>
         <p id="scroll-hint" class="scroll-hint">窄畫面可左右滑動架構圖。</p>
         <div class="diagram-scroll" role="region" aria-label="Azure 架構圖，可橫向捲動" aria-describedby="scroll-hint" tabindex="0">
           <svg class="diagram" viewBox="0 0 1072 386" role="img" aria-labelledby="graph-title graph-desc">
             <title id="graph-title">全球短網址服務的 Azure SQL-first 參考架構</title>
-            <desc id="graph-desc">Client 經 Front Door Premium。轉址快取命中時回 302；回源由區域服務查 L1、Redis、當地 SQL。跨區副本查無或暫時不可用時，服務才有限回查主庫。建立請求把短碼對應與冪等結果一起寫入 A 區主庫，提交後回 201。A 區非同步複寫到 B 區。</desc>
+            <desc id="graph-desc">Client 經 Front Door Premium。轉址快取命中時回 302；回源由區域服務查 L1、Redis、當地 SQL。跨區副本查無或暫時不可用時，服務才有限回查主庫。建立請求把短碼對應與冪等結果一起寫入 主區主庫，提交後回 201。主區非同步複寫到讀取區。</desc>
             <defs>
               <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                 <path class="arrow" d="M1 1L9 5L1 9Z"/>
@@ -607,7 +697,7 @@
             </g>
             <g class="read" data-flow="redirect">
               <path class="wire" d="M650 214H690V306H750" marker-end="url(#arrow)"/>
-              <text class="wire-label" x="678" y="264" text-anchor="end">A 區讀 primary</text>
+              <text class="wire-label" x="678" y="264" text-anchor="end">主區讀 primary</text>
             </g>
             <g class="write" data-flow="create">
               <path class="wire" d="M302 324H378" marker-end="url(#arrow)"/>
@@ -658,7 +748,7 @@
               <rect class="node-box" width="292" height="76" rx="10"/>
               <rect class="node-accent" x="0" y="12" width="4" height="52" rx="2"/>
               <text class="node-label" x="16" y="32">Azure SQL 讀取副本</text>
-              <text class="node-note" x="16" y="56">B 區 · 快取未命中時先讀這裡</text>
+              <text class="node-note" x="16" y="56">讀取區 · 快取未命中先讀這裡</text>
             </g>
             <g class="write" data-flow="create" transform="translate(30 286)">
               <rect class="node-box" width="272" height="76" rx="10"/>
@@ -676,7 +766,7 @@
               <rect class="node-box" width="292" height="76" rx="10"/>
               <rect class="node-accent" x="0" y="12" width="4" height="52" rx="2"/>
               <text class="node-label" x="16" y="32">Azure SQL Primary</text>
-              <text class="node-note" x="16" y="56">A 區 · 權威寫入與回查</text>
+              <text class="node-note" x="16" y="56">主區 · 權威寫入與回查</text>
             </g>
           </svg>
         </div>
@@ -696,80 +786,123 @@
 
       <aside class="cue" aria-label="面試講解提示" aria-live="polite">
             <section id="cue-overview">
-              <p class="time">0:00–0:25 · 先看全局</p>
-              <h2>四個服務，各解一個問題</h2>
-              <p class="summary"><strong>100 次轉址對 1 次建立。</strong> 讀取要快，所以分層快取；寫入要準，所以只有主庫能裁決。</p>
+              <p class="time">0:00–0:20 · 先講決策</p>
+              <h2>三個決策，對應三個風險</h2>
+              <p class="summary"><strong>100 次轉址對 1 次建立。</strong> ① 讀取要快：多層快取就近回應。② 寫入要準：一筆交易保證重試不重複。③ 入口會滿：流量超過單一 Front Door，要分流。</p>
               <p class="trade-off"><strong>取捨｜簡單 vs. 就近服務</strong>用更多元件換讀取效率，但明確只有 SQL 保存權威資料。</p>
+              <details class="talk-track"><summary>講稿 · 20 秒</summary><p>這題讀多寫少，一百次轉址才一次建立。我做了三個決策：讀取靠多層快取就近回應；建立用一筆資料庫交易，保證重試不重複；入口流量超過單一 Front Door 上限，所以要分流。</p></details>
             </section>
             <section id="cue-redirect" class="read" hidden>
-              <p class="time">0:25–1:00 · 從 GET 到目的地</p>
+              <p class="time">0:20–0:50 · 從 GET 到目的地</p>
               <h2>服務只回目的地，瀏覽器自行前往</h2>
               <p class="summary">有效短鏈回 <code>302</code> 與 <code>Location</code>。不存在回 <code>404</code>，到期或已停用回 <code>410</code>。</p>
               <p class="trade-off"><strong>取捨｜命中率 vs. 狀態新鮮度</strong>快取越久越省回源，但停用越難生效。須即時停用的連結不走正向快取。</p>
+              <p class="trade-off"><strong>為何 302 不用 301</strong>301 會被瀏覽器永久快取，連結停用後收不回來；302 每次都回到可控的邊緣。</p>
+              <details class="talk-track"><summary>講稿 · 30 秒</summary><p>點擊短網址先到 Front Door 邊緣，命中直接回 302；沒命中才進區域服務，依序查本機快取、Redis、本區 SQL 副本。我用 302 不用 301，因為 301 會被瀏覽器永久快取，連結停用就收不回來。代價是快取越久、停用越慢生效，所以需要即時停用的連結不做正向快取。</p></details>
             </section>
             <section id="cue-create" class="write" hidden>
-              <p class="time">1:00–1:45 · 從 POST 到短網址</p>
-              <h2>提交成功、回應遺失：重試怎麼辦？</h2>
-              <p class="summary">同 key、同內容取回原短鏈；同 key、不同內容回 <code>409</code>。兩筆資料不會各自提交。</p>
-              <p class="trade-off"><strong>取捨｜多寫一筆，避免重複建立</strong>冪等紀錄增加儲存與寫入量；不同 key 仍可建立不同短鏈。</p>
+              <p class="time">0:50–1:25 · 從 POST 到短網址</p>
+              <h2>短碼怎麼發？回應遺失時重試怎麼辦？</h2>
+              <p class="summary">7 碼 base62、號段預領、混淆防猜（見左側）。同 key、同內容取回原短鏈；同 key、不同內容回 <code>409</code>。兩筆資料不會各自提交。</p>
+              <p class="trade-off"><strong>取捨｜多寫一筆，避免重複建立</strong>冪等紀錄增加寫入量，設 TTL 控制儲存；兩筆必須同一交易提交——這正是下一頁選 SQL 的理由。</p>
+              <details class="talk-track"><summary>講稿 · 35 秒</summary><p>建立時 Client 帶冪等 key 送出。短碼用 7 碼 base62，約 3.5 兆組，五年只用掉約百分之五。每個實例預先領一段號碼，不必每筆查庫；再用可逆混淆打散，避免連號被猜。短碼對應和冪等結果在同一筆交易提交，回應遺失時重試，拿回的是同一條短鏈。</p></details>
             </section>
       </aside>
     </div>
 
     <section id="view-database" class="stage decision-page" aria-labelledby="database-title" hidden>
       <header class="decision-header">
-        <p class="eyebrow">04 · 資料庫選型 · 40 秒</p>
-        <h2 id="database-title">本案先選 Azure SQL：兩筆資料必須一起提交</h2>
-        <p>如果 <code>201</code> 回應遺失，重試要拿回原短鏈。短碼對應和冪等紀錄不能只存一筆。</p>
+        <p class="eyebrow">04 · 資料庫選型 · 50 秒</p>
+        <h2 id="database-title">選 Azure SQL：正確性靠交易，規模壓力交給快取與容量規劃</h2>
+        <p>像寄掛號：收件單和存根要蓋<strong>同一個章</strong>。SQL 一筆交易蓋一次章；Cosmos 的兩份文件在不同分區，要自己設計「補章流程」。</p>
       </header>
-      <div class="decision-grid">
-        <article class="decision-card data" aria-labelledby="sql-choice">
-          <p class="eyebrow">本案優先</p>
-          <h3 id="sql-choice">Azure SQL Database</h3>
-          <figure class="boundary-demo">
-            <div class="transaction-boundary">
-              <strong class="boundary-label">同一資料庫 · 一筆交易</strong>
-              <div class="record-grid">
-                <span class="record">短碼 → 長網址</span>
-                <span class="record">冪等 key → 原回應</span>
+
+      <section class="db-step" aria-labelledby="db-math-title">
+        <h3 id="db-math-title"><span class="step-no">①</span>先算帳：資料庫真正扛的是什麼？</h3>
+        <dl class="math-strip">
+          <div class="ok"><dt>寫入（建立）</dt><dd>≈ 1,160 <small>筆/秒</small></dd><p>峰值估 ×5 ≈ 5,800/秒，屬單一主庫可處理的量級（仍需實測）。</p></div>
+          <div class="watch"><dt>讀取回源（快取未命中）</dt><dd>≈ 1,160 <small>RPS @ 命中 99%</small></dd><p>命中率每掉 1 個百分點，資料庫多扛約 1,160 RPS；95% 時約 5,800。</p></div>
+          <div class="risk"><dt>5 年保留量</dt><dd>≈ 1,826 億 <small>筆 ≈ 91 TB</small></dd><p>以每筆含索引 0.5 KB 假設；SQL Hyperscale 單庫上限 128 TB。</p></div>
+        </dl>
+        <p class="math-verdict"><strong>結論：</strong>壓力排序是 <mark>容量</mark> ＞ 讀取回源 ＞ 寫入。寫入量不足以逼我們放棄交易，所以先保正確性，再替容量留出口。</p>
+      </section>
+
+      <section class="db-step" aria-labelledby="db-compare-title">
+        <h3 id="db-compare-title"><span class="step-no">②</span>同一個需求，兩種做法的成本</h3>
+        <div class="decision-grid">
+          <article class="decision-card data" aria-labelledby="sql-choice">
+            <p class="eyebrow">本案選擇</p>
+            <h4 id="sql-choice">Azure SQL Database（Hyperscale）</h4>
+            <figure class="boundary-demo">
+              <div class="transaction-boundary">
+                <strong class="boundary-label">同一資料庫 · 一筆交易</strong>
+                <div class="record-grid">
+                  <span class="record">短碼 → 長網址</span>
+                  <span class="record">冪等 key → 原回應</span>
+                </div>
               </div>
-            </div>
-            <figcaption>同一框：兩筆一起提交，或一起回滾。</figcaption>
-          </figure>
-          <dl class="decision-points">
-            <div><dt>優點</dt><dd>交易與唯一約束直接保證同 key 不重建。</dd></div>
-            <div><dt>代價</dt><dd>寫入集中；分片後要讓兩筆資料同片，副本也可能落後。</dd></div>
-          </dl>
-        </article>
-        <article class="decision-card edge" aria-labelledby="cosmos-choice">
-          <p class="eyebrow">對照方案</p>
-          <h3 id="cosmos-choice">Cosmos DB for NoSQL</h3>
-          <figure class="boundary-demo">
-            <div class="record-grid">
-              <div class="partition-boundary"><strong class="boundary-label">原設計 · 依短碼分區</strong><span class="record">短碼 → 長網址</span></div>
-              <div class="partition-boundary"><strong class="boundary-label">原設計 · 依使用者與 key 分區</strong><span class="record">冪等 key → 原回應</span></div>
-            </div>
-            <figcaption>各框可做交易批次，但兩個框不能同批提交。</figcaption>
-          </figure>
-          <dl class="decision-points">
-            <div><dt>優點</dt><dd>原生分區擴展；用分區鍵和 ID 可直接查到單筆。</dd></div>
-            <div><dt>代價</dt><dd>兩筆資料須重新共置或協調；開強一致讀取也不會擴大交易範圍。</dd></div>
-          </dl>
-        </article>
-      </div>
-      <p class="decision-note"><strong>跨區讀取：</strong>快取未命中時先讀本區副本；查無或副本暫時不可用，才限時、限量回查主庫。</p>
+              <figcaption>一次提交：兩筆一起成功，或一起回滾。重試正確性由資料庫保證。</figcaption>
+            </figure>
+            <dl class="decision-points">
+              <div><dt>得到</dt><dd>交易＋唯一約束，應用程式最簡單；團隊熟悉、好除錯。</dd></div>
+              <div><dt>付出</dt><dd>只有一個寫入區域；跨區副本非同步落後；容量第 5 年逼近單庫上限。</dd></div>
+              <div><dt>緩解</dt><dd>副本查無→限量回查主庫；冪等紀錄設 TTL；到期／停用連結歸檔到低成本儲存；短碼預留分片前綴。</dd></div>
+            </dl>
+          </article>
+          <article class="decision-card edge" aria-labelledby="cosmos-choice">
+            <p class="eyebrow">對照方案</p>
+            <h4 id="cosmos-choice">Cosmos DB for NoSQL</h4>
+            <figure class="boundary-demo">
+              <ol class="protocol" aria-label="不跨分區交易時的建立流程">
+                <li><strong>先登記</strong>以「使用者＋key」分區寫入意圖：<code>pending</code>＋預選短碼</li>
+                <li><strong>再建立</strong>以短碼分區條件式建立對應；重試同碼同內容視為成功</li>
+                <li><strong>後對帳</strong>標記 <code>done</code>；背景作業補完卡在 <code>pending</code> 的紀錄</li>
+              </ol>
+              <figcaption>兩筆在不同分區，無法同批提交，只能用「可重入的三步」逼近原子性。</figcaption>
+            </figure>
+            <dl class="decision-points">
+              <div><dt>得到</dt><dd>原生分區、容量幾乎無上限；可開多區寫入，就近建立。</dd></div>
+              <div><dt>付出</dt><dd>多一套狀態機與對帳作業要寫、要測、要監控；多區寫入還要處理衝突。</dd></div>
+              <div><dt>本案</dt><dd>多區寫入是建立 API 用不到的能力，卻要付正確性的複雜度。</dd></div>
+            </dl>
+          </article>
+        </div>
+      </section>
+
+      <section class="db-step" aria-labelledby="db-exit-title">
+        <h3 id="db-exit-title"><span class="step-no">③</span>何時改選？先講好重新評估的觸發點</h3>
+        <ul class="triggers">
+          <li><strong>需要多區寫入</strong>建立 API 要求任何單一區域故障時仍可建立。</li>
+          <li><strong>容量壓不回來</strong>TTL 與歸檔後，熱資料仍逼近單庫上限。</li>
+          <li><strong>寫入實測不足</strong>建立峰值持續超過單一主庫的實測上限。</li>
+        </ul>
+        <p class="decision-note"><strong>跨區讀取：</strong>快取未命中先讀本區副本；剛建立的短鏈可能還沒複寫到，查無或副本不可用時才限時、限量回查主庫。<code>404</code> 只做短 TTL 負向快取，避免新連結被誤判。</p>
+      </section>
+
+      <details class="talk-track" open>
+        <summary>講稿 · 50 秒</summary>
+        <ol>
+          <li>先算帳：寫入平均每秒約一千二，不難；讀取九成九靠快取；真正的壓力是五年約九十 TB 的容量。</li>
+          <li>正確性是硬條件：回應遺失時重試，要拿回同一條短鏈，所以短碼對應和冪等紀錄必須一起提交。SQL 一筆交易就做到。</li>
+          <li>Cosmos 也做得到，但要多寫一套「先登記、再建立、再對帳」的流程，換來的多區寫入本案用不到。</li>
+          <li>代價我接受：單區寫入、副本會落後、容量會逼近上限，分別用主庫回查、TTL 與歸檔、分片預留處理。如果未來需要多區寫入，我會重新評估。</li>
+        </ol>
+      </details>
+
       <details class="database-comparison">
-        <summary id="comparison-title">展開比較表（面試追問）</summary>
+        <summary id="comparison-title">展開決策矩陣（面試追問）</summary>
         <div class="table-scroll" role="region" aria-labelledby="comparison-title" tabindex="0">
-          <table class="database-table" aria-label="Azure SQL 與 Cosmos DB 比較">
+          <table class="database-table" aria-label="Azure SQL 與 Cosmos DB 決策矩陣">
             <thead>
-              <tr><th scope="col">面向</th><th scope="col" class="preferred">Azure SQL <small>本案優先</small></th><th scope="col">Cosmos DB <small>對照方案</small></th></tr>
+              <tr><th scope="col">面向</th><th scope="col" class="preferred">Azure SQL <small>本案選擇</small></th><th scope="col">Cosmos DB <small>對照方案</small></th><th scope="col">對本案的影響</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row">交易</th><td class="preferred">同一資料庫可跨表提交。</td><td>同一容器、同一邏輯分區內可用交易批次。</td></tr>
-              <tr><th scope="row">唯一性</th><td class="preferred">短碼主鍵與冪等 key 唯一約束。</td><td>固定分區鍵與 ID 做條件式建立；唯一鍵不跨分區。</td></tr>
-              <tr><th scope="row">跨區讀取</th><td class="preferred">非同步副本可能落後；受限回查主庫。</td><td>Session 一致性不保證其他用戶端立即讀到新寫入。</td></tr>
-              <tr><th scope="row">水平擴展</th><td class="preferred">分片要維持資料共置與全域唯一。</td><td>原生分區擴展；設計分區鍵時仍要避免熱分區。</td></tr>
+              <tr><th scope="row">建立正確性</th><td class="preferred">✔ 跨表交易＋唯一約束，一次提交。</td><td>交易批次限同一邏輯分區；跨分區需意圖紀錄＋對帳。</td><td><strong>決定性</strong>：重試必須拿回原短鏈。</td></tr>
+              <tr><th scope="row">寫入擴展</th><td class="preferred">單一主庫；本案約 1,160 筆/秒，峰值仍在可處理量級。</td><td>✔ 原生分區水平擴展，可多區寫入。</td><td>低：寫入量不是瓶頸。</td></tr>
+              <tr><th scope="row">儲存容量</th><td class="preferred">Hyperscale 單庫上限 128 TB；5 年約 91 TB，需 TTL、歸檔與分片預留。</td><td>✔ 容量隨分區擴展。</td><td><strong>中高</strong>：SQL 的主要風險，要有出口。</td></tr>
+              <tr><th scope="row">跨區讀取新鮮度</th><td class="preferred">非同步副本可能落後；查無時限量回查主庫。</td><td>Session 一致性不保證其他用戶端立即讀到新寫入。</td><td>中：兩者都要處理「剛建立就被點」。</td></tr>
+              <tr><th scope="row">唯一性</th><td class="preferred">✔ 短碼主鍵與冪等 key 唯一約束。</td><td>分區鍵＋ID 條件式建立；唯一鍵不跨分區。</td><td>中：短碼發號可降低衝突，但冪等仍需保證。</td></tr>
+              <tr><th scope="row">維運與除錯</th><td class="preferred">✔ 熟悉的關聯模型，問題好重現。</td><td>需監控 RU、熱分區與 pending 積壓。</td><td>中：少一套狀態機就少一類事故。</td></tr>
             </tbody>
           </table>
         </div>
@@ -778,46 +911,95 @@
 
     <section id="view-bottleneck" class="stage decision-page" aria-labelledby="bottleneck-title" hidden>
       <header class="decision-header">
-        <p class="eyebrow">05 · 系統瓶頸 · 入口容量與備援</p>
-        <h2 id="bottleneck-title">平均流量已超過單一 Front Door 的公告上限</h2>
+        <p class="eyebrow">05 · 系統瓶頸 · 30 秒</p>
+        <h2 id="bottleneck-title">入口是第一個瓶頸：容量靠分流，故障靠換路，換路要先保溫</h2>
       </header>
       <dl class="quota-strip">
         <div><dt>全站平均｜轉址＋建立</dt><dd>11.7 萬 <small>RPS</small></dd></div>
-        <div class="limit"><dt>單一 AFD profile 公告上限</dt><dd>10 萬 <small>RPS</small></dd></div>
-        <div><dt>單一 PoP／profile 公告上限</dt><dd>1.5 萬 <small>RPS</small></dd></div>
+        <div class="limit"><dt>尖峰估 ×3–5</dt><dd>35–58 萬 <small>RPS</small></dd></div>
+        <div class="limit"><dt>單一 AFD profile 上限</dt><dd>10 萬 <small>RPS</small></dd></div>
+        <div><dt>每個 PoP · 每個 profile</dt><dd>5,000 <small>RPS</small></dd></div>
       </dl>
-      <p class="quota-note">平均量為題目推算；快取命中仍計入 AFD 入口。較高配額需申請，不能先算入容量。</p>
+      <p class="quota-note">尖峰需要 4–6 個 profile（未含餘裕）。快取命中仍計入 AFD 入口；流量集中在少數地區時，每個 PoP 5,000 RPS 會比 profile 上限更早觸頂。較高配額需申請，不能先算入容量。上限數字出自 <a href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits#azure-front-door-standard-and-premium-service-limits">Azure 訂閱與服務限制 · Front Door</a>（2026-12 查證，簡報前請再確認）。</p>
+
       <div class="decision-grid">
         <article class="decision-card edge" aria-labelledby="scale-ingress">
-          <p class="eyebrow">擴容量 · 多 AFD profiles</p>
+          <p class="eyebrow">① 擴容量 · 多 AFD profiles ＋ 子網域分工</p>
           <h3 id="scale-ingress">建立時就決定短網址落在哪個入口</h3>
-          <p>發行時綁定並保存 <code>hostname + shortCode</code>，回傳固定短網址；同 key 重試回原網址。</p>
+          <p>發行時綁定並保存 <code>hostname + shortCode</code>。短鏈網域只承載可快取的 <code>GET</code>；建立 API 放在獨立子網域，不快取、不進備援 CDN。</p>
           <figure class="route-flow">
-            <figcaption>依短網址的 hostname 分流</figcaption>
-            <code>https://s01.example.com/aB3</code><span class="route-arrow" aria-hidden="true">→</span><strong>AFD profile 1</strong>
-            <code>https://s02.example.com/mN7</code><span class="route-arrow" aria-hidden="true">→</span><strong>AFD profile 2</strong>
+            <figcaption>依 hostname 分流，讀寫各用子網域</figcaption>
+            <code>s01.example.com/aB3</code><span class="route-arrow" aria-hidden="true">→</span><strong>AFD profile 1</strong>
+            <code>s02.example.com/mN7</code><span class="route-arrow" aria-hidden="true">→</span><strong>AFD profile 2</strong>
+            <code>api.example.com/v1/urls</code><span class="route-arrow" aria-hidden="true">→</span><strong>AFD（不快取）</strong>
           </figure>
           <dl class="decision-points">
-            <div><dt>得到</dt><dd>新發行的連結可分攤入口請求。</dd></div>
+            <div><dt>得到</dt><dd>新連結分攤入口；讀寫路由可各自調整。</dd></div>
             <div><dt>付出</dt><dd>既有連結與爆紅單鏈仍在原入口；多組網域、憑證與 WAF 要維護。</dd></div>
           </dl>
         </article>
         <article class="decision-card read" aria-labelledby="protect-ingress">
-          <p class="eyebrow">保網址 · Traffic Manager ＋ 備援 CDN</p>
-          <h3 id="protect-ingress">入口故障時，換 CDN、不換網址</h3>
-          <p>預先把原 hostname 的 DNS 指到 Traffic Manager。它只回 DNS 選擇，Client 再直連選中的 CDN。</p>
+          <p class="eyebrow">② 保可用 · Traffic Manager 加權路由 ＋ 非微軟 CDN</p>
+          <h3 id="protect-ingress">入口故障時換 CDN、不換網址</h3>
+          <p>每個短鏈網域的 DNS 指向 Traffic Manager（加權模式、兩個 endpoint）。備援 CDN 選<strong>非微軟</strong>產品：其他 Azure CDN 與 Front Door 共用實體基礎設施，且已宣布退役。</p>
           <figure class="route-flow">
-            <figcaption><code>s01.example.com</code> → Traffic Manager（DNS）</figcaption>
-            <span class="route-label">平時：DNS 回主入口</span><span class="route-arrow" aria-hidden="true">→</span><strong>AFD profile 1</strong>
-            <span class="route-label">故障：DNS 回備援入口</span><span class="route-arrow" aria-hidden="true">→</span><strong>備援 CDN</strong>
+            <figcaption><code>s01.example.com</code> → Traffic Manager（DNS 加權）</figcaption>
+            <span class="route-label">平時：約 95% 權重</span><span class="route-arrow" aria-hidden="true">→</span><strong>AFD profile 1</strong>
+            <span class="route-label">平時：約 5% 保溫</span><span class="route-arrow" aria-hidden="true">→</span><strong>備援 CDN</strong>
+            <span class="route-label">故障：手動停用 AFD endpoint</span><span class="route-arrow" aria-hidden="true">→</span><strong>100% 備援 CDN</strong>
           </figure>
           <dl class="decision-points">
-            <div><dt>得到</dt><dd>保留原 hostname 與路徑；備援 CDN 可繼續提供邊緣快取。</dd></div>
-            <div><dt>付出</dt><dd>DNS 快取讓切換不即時；兩套 CDN 的憑證、WAF、快取與安全回源都有維運成本。</dd></div>
+            <div><dt>得到</dt><dd>原網址不變；備援 CDN 隨時有熱快取，可立即承接。</dd></div>
+            <div><dt>付出</dt><dd>兩家 CDN 各自計費、各自設定與測試；DNS 快取讓切換不即時。</dd></div>
           </dl>
         </article>
       </div>
-      <p class="technical-note">以多地探測確認故障後手動切換；不靠單一區域探測自動切換。若主站用 AFD 專屬 Private Link，備援 CDN 須另備可達的安全回源路徑。參考 <a href="https://learn.microsoft.com/en-us/azure/frontdoor/high-availability">Microsoft 入口備援指引</a>。</p>
+
+      <section class="db-step" aria-labelledby="coldfill-title">
+        <h3 id="coldfill-title"><span class="step-no">③</span>最大風險：冷快取切換，把整個入口流量倒回源站</h3>
+        <dl class="math-strip">
+          <div class="ok"><dt>平時回源（邊緣命中 90% 假設）</dt><dd>≈ 1.16 萬 <small>RPS</small></dd><p>應用層與 Redis 依這個量設計。</p></div>
+          <div class="risk"><dt>冷備援切換瞬間（最壞情況）</dt><dd>11.6–58 萬 <small>RPS</small></dd><p>備援 CDN 沒有快取，轉址請求幾乎全數回源：平均即達平時的 10 倍，尖峰更高。</p></div>
+          <div class="watch"><dt>保溫成本（5% 權重）</dt><dd>≈ 5,800 <small>RPS</small></dd><p>以平均流量計，備援 CDN 常態承接這個量，熱門短碼一直在它的快取裡。</p></div>
+        </dl>
+        <p class="math-verdict"><strong>對策：</strong>① 加權保溫，不做純主備；② 源站預留擴展空間，並預熱 Redis 熱門短碼；③ 兩家 CDN 的快取 TTL、302 回應與停用規則保持一致，否則命中率下降、回源頻寬成本上升；④ 定期演練切換，量測切換期間的回源尖峰。</p>
+      </section>
+
+      <details class="database-comparison">
+        <summary id="cdn-tradeoff-title">展開多 CDN 取捨（面試追問）</summary>
+        <div class="table-scroll" role="region" aria-labelledby="cdn-tradeoff-title" tabindex="0">
+          <table class="database-table" aria-label="多 CDN 架構取捨">
+            <thead><tr><th scope="col">面向</th><th scope="col">風險</th><th scope="col">本案做法</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">功能不對等</th><td>TLS 版本、憑證處理、WAF、路由規則在兩家 CDN 不同。</td><td>短鏈網域只用最小功能集：HTTPS、<code>GET</code> 快取、302；建立 API 不進備援 CDN。</td></tr>
+              <tr><th scope="row">冷快取回填</th><td>被動 CDN 切換時要從源站回填，可能壓垮源站。</td><td>加權保溫約 5%；源站與 Redis 預留擴展空間。</td></tr>
+              <tr><th scope="row">快取設定一致</th><td>設定不一致時命中率下降，回源頻寬成本上升。</td><td>兩邊以同一份設定清單管理 TTL、快取鍵與停用規則。</td></tr>
+              <tr><th scope="row">回源安全</th><td>源站要隨時接受兩家 CDN 的流量；AFD 專屬 Private Link 不適用備援 CDN。</td><td>另備公開但受保護的回源入口，例如來源 IP 允許清單加共用密鑰標頭。</td></tr>
+              <tr><th scope="row">成本與維運</th><td>每家 CDN 各自計費，每多一個元件就多一份管理負擔。</td><td>只對短鏈網域做多 CDN；切換手動執行並定期演練。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <p class="technical-note">以多地探測確認故障後，手動停用 AFD endpoint 切換；不靠單一區域探測自動切換。參考 <a href="https://learn.microsoft.com/en-us/azure/architecture/guide/networking/global-web-applications/mission-critical-content-delivery">Mission-critical global content delivery</a> 與 <a href="https://learn.microsoft.com/en-us/azure/frontdoor/high-availability">Front Door 入口備援指引</a>。</p>
+      <details class="talk-track"><summary>講稿 · 30 秒</summary><p>真正先撞牆的是入口。平均 11.7 萬 RPS 已超過單一 Front Door profile 的十萬上限，尖峰要四到六個 profile，所以建立時就把短網址綁到不同 hostname 分流。入口故障時，用 Traffic Manager 換到非微軟的備援 CDN，網址不變。最大風險是冷快取：切換瞬間回源量可能是平時的十倍，所以平時就分約百分之五流量給備援 CDN 保溫。</p></details>
+    </section>
+
+
+    <section id="view-closing" class="stage decision-page" aria-labelledby="closing-title" hidden>
+      <header class="decision-header">
+        <p class="eyebrow">06 · 收尾 · 15 秒</p>
+        <h2 id="closing-title">三個決策：各有代價、對策與證據</h2>
+      </header>
+      <div class="closing-grid">
+        <article class="decision-card read"><p class="eyebrow">讀取</p><h3>多層快取就近回應</h3><dl class="decision-points"><div><dt>代價</dt><dd>停用生效變慢。</dd></div><div><dt>對策</dt><dd>302＋短 TTL；需即時停用者不做正向快取。</dd></div></dl></article>
+        <article class="decision-card write"><p class="eyebrow">寫入</p><h3>一筆交易保證冪等</h3><dl class="decision-points"><div><dt>代價</dt><dd>單一寫入區；建立可用性 99.9%。</dd></div><div><dt>對策</dt><dd>容錯移轉群組；TTL、歸檔、分片預留。</dd></div></dl></article>
+        <article class="decision-card edge"><p class="eyebrow">入口</p><h3>依 hostname 分流</h3><dl class="decision-points"><div><dt>代價</dt><dd>多組網域、憑證、WAF 要維護。</dd></div><div><dt>對策</dt><dd>多 profile＋Traffic Manager 加權保溫備援 CDN。</dd></div></dl></article>
+      </div>
+      <div class="decision-grid verify">
+        <article class="decision-card read"><p class="eyebrow">已在 Azure 驗證（單區 PoC）</p><ul><li>建立、冪等重送、轉址、到期等 9 項功能通過。</li><li>三個 30 秒階段中，僅 25 RPS 達標（P99 25.5 ms）；75、150 RPS 分別為 94.0、127.4 ms。</li></ul></article>
+        <article class="decision-card write"><p class="eyebrow">尚未驗證 · 下一步</p><ul><li>5 分鐘基準，以及調整 SQL 連線池或副本數後的影響。</li><li>全球 P99，以及 Front Door／Redis 實際命中率。</li><li>跨區副本延遲與主區容錯移轉。</li><li>備援 CDN 切換演練與回源尖峰。</li><li>長時間可持續吞吐。</li></ul></article>
+      </div>
+      <details class="talk-track"><summary>講稿 · 15 秒</summary><p>總結：三個決策各有代價，也各有對策。單區功能和低負載延遲已在 Azure 實測；全球 P99、快取命中率和主區容錯移轉還沒驗證，是下一步。</p></details>
     </section>
 
     <section id="evidence" class="stage evidence" aria-labelledby="evidence-title">
@@ -826,11 +1008,12 @@
           <p class="eyebrow">附錄 · 獨立於全球設計 · 單區 PoC</p>
           <h2 id="evidence-title">Azure 實測：功能與讀取延遲</h2>
           <p class="evidence-scope">Japan East · Client → Container Apps → Azure SQL（Private Link）</p>
+          <p class="evidence-scope">PoC 使用 11 碼隨機 Base62，未測主線簡報中的 7 碼號段設計。</p>
         </div>
       </header>
       <ul class="evidence-steps test-overview" aria-label="測試結論">
         <li class="evidence-step read"><strong>Functional｜9 項通過</strong><p>建立、冪等重送、轉址與到期的回應皆符合預期。</p></li>
-        <li class="evidence-step write"><strong>Non-functional｜僅 25 RPS 達標</strong><p>三檔共預排 7,500 次，7,497 次成功、0 次錯誤、3 次未送。75 RPS 的 P99 為 94.0 ms，超過 50 ms 目標。</p></li>
+        <li class="evidence-step write"><strong>Non-functional｜只有 25 RPS 達標</strong><p>三檔共預排 7,500 次，7,497 次成功、0 次錯誤、3 次未送。75 RPS 時 P99 為 94.0 ms，P50 為 11.8 ms。</p></li>
       </ul>
       <section id="functional" class="test-suite" aria-labelledby="functional-title">
       <h3 id="functional-title">Functional｜建立、轉址與到期</h3>
@@ -861,7 +1044,7 @@
 
       <section id="non-functional" class="test-suite" aria-labelledby="performance-title">
         <h3 id="performance-title">Non-functional｜讀取壓測 · P99 &lt; 50 ms</h3>
-        <p class="evidence-scope">同區 Job 經 HTTPS 讀同一條有效短鏈；單副本，以 10 RPS 預熱 15 秒，每檔量測 30 秒。不跟隨 <code>302</code>，不含冷啟動。</p>
+        <p class="evidence-scope">同區 Job 經 HTTPS 讀同一條有效短鏈；單副本，以 10 RPS 預熱 15 秒，每檔量測 30 秒。最多 24 個請求在途，單次逾時 5 秒；不跟隨 <code>302</code>，不含冷啟動。</p>
         <div class="table-scroll" role="region" aria-labelledby="performance-title" tabindex="0">
           <table class="results performance-table" aria-label="轉址壓測實測結果">
             <thead>
@@ -884,14 +1067,21 @@
             <div><dt>如何確認</dt><dd>本次只量總時間。對同一請求分段記錄 Client 發送等待、HTTPS 入口與應用處理、SQL 取連線及查詢時間，才知道哪段拖高 P99。</dd></div>
           </dl>
         </section>
-        <section class="decision-note latency-notes" aria-labelledby="retest-title">
-          <h4 id="retest-title">下一輪重測（尚未執行）</h4>
-          <dl class="decision-points">
-            <div><dt>延長基準</dt><dd>固定單副本、SQL 連線池上限 4；25、75、150 RPS 各測 5 分鐘，預排 7,500、22,500、45,000 次。這是樣本計畫，不是結果。</dd></div>
-            <div><dt>分段追蹤</dt><dd>先記錄同一請求的 Client 排程等待、入口／應用、SQL 取連線與查詢時間，不以端到端 P99 猜測瓶頸。</dd></div>
-            <div><dt>比較連線池</dt><dd>固定單副本與相同負載，一次只改連線池上限；對照 P99、取連線等待、錯誤與未送數。</dd></div>
-            <div><dt>比較副本</dt><dd>固定每副本設定，比較 1 與 3 副本的達標總 RPS，同時觀察 SQL 負載；不假設吞吐量會成比例增加。</dd></div>
-          </dl>
+        <section class="decision-note retest" aria-labelledby="retest-title">
+          <h4 id="retest-title">下一輪重測計畫（尚未執行）</h4>
+          <p>目前只有每檔 30 秒的基準；25 RPS 階段在 P99 名次以上僅有 7 個樣本。先固定單副本與原連線池延長基準，再一次只改一項設定。</p>
+          <div class="table-scroll" role="region" aria-labelledby="retest-title" tabindex="0">
+            <table class="results performance-table" aria-label="重測計畫">
+              <thead><tr><th scope="col">變更</th><th scope="col">目的與條件</th><th scope="col">已有數據／重測狀態</th></tr></thead>
+              <tbody>
+                <tr><td>每檔延長至 5 分鐘</td><td>25／75／150 RPS 預排 7,500／22,500／45,000 次，增加尾端樣本。</td><td>30 秒基準成功 750／2,250／4,497 次；<span class="todo">5 分鐘尚未測量</span>。</td></tr>
+                <tr><td>調整 SQL 連線池上限</td><td>維持單副本，比較同負載的 P99、連線等待、錯誤與未送數。</td><td>上限 4 時，75 RPS 的 P99 為 94.0 ms；<span class="todo">其他上限尚未測量</span>。</td></tr>
+                <tr><td>開啟分散式追蹤</td><td>分段記錄同一請求的排程、入口／應用、SQL 取連線與查詢時間。</td><td>基準只記錄端到端延遲；<span class="todo">沒有分段數據</span>。</td></tr>
+                <tr><td>副本數 1 → 3</td><td>固定每副本設定，比較達標總 RPS 與 SQL 負載；不假設線性擴展。</td><td>1 副本僅 25 RPS 檔達標；<span class="todo">3 副本尚未測量</span>。</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>和全球設計的關係：</strong>應用層只承接邊緣未命中的讀取，資料庫只承接連應用快取也未命中的讀取。假設邊緣命中 90%，應用層平均約 1.16 萬 RPS；實際副本數仍需多副本量測與容量餘裕。</p>
         </section>
         <p class="evidence-footer"><strong>範圍：</strong>測的是單區 Container Apps ＋ SQL，沒有 Front Door、Redis、跨區副本，也沒有驗證全球 P99 或長時間的可持續吞吐。</p>
       </section>
@@ -907,8 +1097,24 @@
     const architectureTitle = document.getElementById("architecture-title");
     const flows = diagram.querySelectorAll("[data-flow]");
     const main = document.querySelector("main");
-    const zoom = document.querySelector(".zoom");
+    const zoom = document.querySelector(".zoom[aria-controls]");
     const metrics = document.getElementById("metrics");
+    const progress = document.querySelector(".progress");
+    const progressBar = progress.querySelector("i");
+    const timerBtn = document.querySelector(".timer-btn");
+    const timerOut = document.querySelector(".timer");
+    let currentEnd = 20, startedAt = null, tick = null;
+    const fmt = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
+    function renderTimer() {
+      const elapsed = startedAt ? (Date.now() - startedAt) / 1000 : 0;
+      timerOut.textContent = `${fmt(elapsed)} / 3:00`;
+      timerOut.classList.toggle("over", startedAt !== null && currentEnd !== null && elapsed > currentEnd);
+    }
+    timerBtn.addEventListener("click", () => {
+      if (startedAt) { clearInterval(tick); startedAt = null; timerBtn.textContent = "▶ 開始計時"; }
+      else { startedAt = Date.now(); tick = setInterval(renderTimer, 500); timerBtn.textContent = "■ 重設"; }
+      renderTimer();
+    });
     const focusNodes = {
       redirect: "node-redis",
       create: "node-transaction",
@@ -925,7 +1131,11 @@
       board.hidden = !sharedDesign;
       zoom.hidden = !sharedDesign;
       const enlarged = sharedDesign && zoom.getAttribute("aria-pressed") === "true";
-      main.classList.toggle("is-decision", view === "database" || view === "bottleneck");
+      main.classList.toggle("is-decision", ["database", "bottleneck", "closing"].includes(view));
+      const end = Number(selected.dataset.end || 180);
+      progressBar.style.width = `${Math.min(100, end / 180 * 100)}%`;
+      currentEnd = selected.dataset.end ? end : null;
+      renderTimer();
       main.classList.toggle("is-enlarged", enlarged);
       metrics.hidden = !sharedDesign || enlarged;
       for (const button of buttons) {
@@ -982,7 +1192,22 @@
       zoom.setAttribute("aria-pressed", String(enlarged));
       metrics.hidden = enlarged;
     });
+    document.addEventListener("keydown", (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.target.closest(".chapters, [role=region], input, textarea, summary")) return;
+      const idx = buttons.findIndex(b => b.getAttribute("aria-pressed") === "true");
+      let next;
+      if (event.key === "ArrowRight" || event.key === "PageDown") next = Math.min(idx + 1, buttons.length - 1);
+      else if (event.key === "ArrowLeft" || event.key === "PageUp") next = Math.max(idx - 1, 0);
+      else return;
+      event.preventDefault();
+      navigateToChapter(buttons[next]);
+    });
     chapters.hidden = false;
+    progress.hidden = false;
+    timerBtn.hidden = false;
+    timerOut.hidden = false;
+    document.querySelector(".kbd-hint").hidden = false;
     window.addEventListener("hashchange", showFromHash);
     showFromHash();
   </script>
