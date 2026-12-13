@@ -1,0 +1,16 @@
+{
+  "name": "url-shortener-poc",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "start": "node start.mjs",
+    "test": "node --test http.test.mjs"
+  },
+  "dependencies": {
+    "mssql": "12.8.4"
+  }
+}

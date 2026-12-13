@@ -1,0 +1,16 @@
+{
+  "startedAt": "2026-12-13T13:36:24.048Z",
+  "finishedAt": "2026-12-13T13:37:47.548Z",
+  "durationMs": 83500,
+  "checks": [
+    { "id": "health", "observed": 200 },
+    { "id": "unauthenticated", "observed": 401 },
+    { "id": "destination-guard", "observed": 400 },
+    { "id": "concurrent-create", "observed": [201, 201, 201, 201], "newResponse": 1, "sameShortCode": true },
+    { "id": "replay", "observed": 201, "sameShortCode": true },
+    { "id": "conflict", "observed": 409 },
+    { "id": "redirect", "observed": 302, "locationMatches": true, "cacheControl": "no-store" },
+    { "id": "unknown", "observed": 404 },
+    { "id": "expiry", "observed": [302, 410] }
+  ]
+}

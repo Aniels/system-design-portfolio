@@ -1,0 +1,29 @@
+# Azure URL Shortener PoC
+
+This single-region demo exercises the write and redirect paths: `POST /v1/urls` commits a mapping and its idempotency result together in Azure SQL; `GET /{code}` returns a non-cacheable `302`, `404`, or `410`. One Container App hosts both routes. It does not provision or validate Front Door, Redis, replicas, analytics, production load, or an SLO. Codes are random Base62 in this demo rather than distributed Snowflake IDs. The demo uses a single writer, restricts destinations to `https://example.com`, and allows expirations of up to one day.
+
+The Japan East functional run on 2026-12-13 passed all nine checks. See the [functional evidence](e2e-result.json) and the [interview page](../presentation.html#evidence). The returned short URL uses the stable app hostname, not a revision-specific endpoint.
+
+## Non-functional: redirect latency
+
+[Observed results](load-result.json): **P99 < 50 ms at 25 RPS only among the stages tested.** At 75 and 150 offered RPS the P99 was 94.0 and 127.4 ms, respectively. No sent request returned an error; the runner skipped three scheduled requests at 150 offered RPS. This does not establish the service's maximum sustainable rate.
+
+[The load driver](load.mjs) runs from the existing Japan East Container Apps environment via a one-time manual job execution override (the initializer job's saved template is unchanged). It requires `POC_SHORT_URL` pointing to a valid synthetic PoC short link with destination `https://example.com/azure-url-poc?source=load`, and a `POC_RUN_ID` used to match logs to the execution. It does not send the write token to the runner or follow redirects. The driver warms the single-replica origin for 15 seconds at 10 RPS, then sends 25, 75 and 150 offered RPS for 30 seconds each, with at most 24 requests in flight and a five-second request timeout. It stops a stage early on sustained errors.
+
+The driver records client-observed elapsed time from scheduled arrival to complete `302`, using nearest-rank percentiles on requests with the expected `Location`. A stage passes only with P99 strictly below 50 ms, sufficient samples, and no failed or skipped requests. This is a warmed single-link read that reaches Azure SQL; it does not measure cold starts, mixed workloads, global CDN/replica behavior, or a production SLO.
+
+The median stayed around 11–13 ms while P99 increased under load. This identifies a tail-latency issue but does not attribute it to a component. Investigate queueing in the single replica and its four-connection SQL pool first: the PoC does one SQL lookup per redirect and has no cache. Correlate per-request timings for load-generator scheduling, ingress and app handling, SQL connection acquisition, and query duration. Do not subtract aggregate percentiles to infer a component's latency.
+
+## Deploy in an isolated group
+
+[Bicep entry point](../../../infra/url-shortener/main.bicep) provisions a VNet-integrated Consumption environment (0–1 app replicas, 0.25 vCPU / 0.5 GiB), an Entra-only Azure SQL Database with `useFreeLimit: true` and `AutoPause`, and a SQL private endpoint with private DNS. The app identity can execute only the two PoC stored procedures. A separate manually triggered Container Apps Job installs the schema. Bicep mounts the public demo source in a pinned Node 24 image, avoiding a registry or build service. Installing dependencies on cold start is a demo trade-off.
+
+SQL public access stays disabled, including during bootstrap. The Container App exposes HTTPS and protects creates with a high-entropy bearer token (only its SHA-256 digest is stored). `/healthz` is app liveness, not proof of database connectivity.
+
+1. In an authenticated Azure CLI session, choose the subscription and a region with Container Apps Consumption and Azure SQL free-tier offer support. Use an unused resource group name; don't deploy into an existing workload. Confirm Defender and other separate charges first, and register `Microsoft.Sql` and `Microsoft.App` if needed.
+2. Generate a random 32-byte hex token locally. Provide the SHA-256 digest of the **hex string** plus the operator's Entra `operatorObjectId` and `operatorLogin` using a private ARM parameter file. Do not store the token or private parameter file in Git. The [public parameters](../../../infra/url-shortener/main.parameters.json) show the nonsensitive inputs.
+3. Run `az deployment sub validate` and `az deployment sub what-if` with the chosen location, template and private parameters. Review the preview, then use `az deployment sub create` with the same arguments. Verify the Consumption replica limits and the SQL free offer before continuing; do not switch the database to paid overages.
+4. With explicit approval for the temporary Entra SQL administrator change, run `pwsh -File infra/url-shortener/initialize.ps1 -Subscription <id> -ResourceGroup <group> -Deployment <deployment-name> -ConfirmTemporarySqlAdmin` from the repository root. It targets the seed Job's identity, monitors that exact execution, and restores and verifies the previous administrator even if the job fails. Do not grant the application identity admin access or open the SQL firewall.
+5. Set `POC_BASE_URL` to the Bicep `appUrl` and `POC_WRITE_TOKEN` to the generated token, then run `node smoke.mjs` from this directory. To retain sanitized evidence, set `POC_EVIDENCE_FILE` to a new file path before running; the file contains only observed codes, test outcomes and UTC times, and is written only if all checks pass. `npm test` verifies the HTTP handler locally with a stub repository, not Azure SQL.
+
+After testing, delete only the isolated PoC resource group if you no longer need it. The SQL private endpoint and private DNS can incur charges while idle. The Container Apps free grant is shared; Defender and independently billed usage can also incur charges.

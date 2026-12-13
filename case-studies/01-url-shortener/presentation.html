@@ -1,0 +1,979 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Global URL Shortener | 3 分鐘 Azure 架構展示</title>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("scoutTheme");
+      const theme =
+        param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --cp-bg: #f7f4ef;
+      --cp-bg-elevated: #fcfbf8;
+      --cp-surface: #ffffff;
+      --cp-surface-soft: #f5f5f5;
+      --cp-border: #dedede;
+      --cp-border-strong: #919191;
+      --cp-text: #242424;
+      --cp-text-muted: #5c5c5c;
+      --cp-text-soft: #6f6f6f;
+      --cp-accent: #b11f4b;
+      --cp-accent-hover: #9a1a41;
+      --cp-accent-soft: rgba(177, 31, 75, 0.08);
+      --cp-accent-fg: #ffffff;
+      --cp-success: #16a34a;
+      --cp-danger: #dc2626;
+      --cp-warning: #f59e0b;
+      --cp-link: #0078d4;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+      --cp-overlay: rgba(255, 255, 255, 0.8);
+      --cp-panel: rgba(255, 255, 255, 0.86);
+      --cp-panel-strong: rgba(255, 255, 255, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.55);
+      --cp-highlight: rgba(177, 31, 75, 0.12);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --cp-bg: #3d3b3a;
+      --cp-bg-elevated: #343231;
+      --cp-surface: #292929;
+      --cp-surface-soft: #2e2e2e;
+      --cp-border: #474747;
+      --cp-border-strong: #5f5f5f;
+      --cp-text: #dedede;
+      --cp-text-muted: #919191;
+      --cp-text-soft: #b0b0b0;
+      --cp-accent: #fd8ea1;
+      --cp-accent-hover: #fb7b91;
+      --cp-accent-soft: rgba(253, 142, 161, 0.14);
+      --cp-accent-fg: #1a1a1a;
+      --cp-success: #4ade80;
+      --cp-danger: #f87171;
+      --cp-warning: #fbbf24;
+      --cp-link: #4da6ff;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      --cp-overlay: rgba(41, 41, 41, 0.88);
+      --cp-panel: rgba(41, 41, 41, 0.72);
+      --cp-panel-strong: rgba(41, 41, 41, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.04);
+      --cp-highlight: rgba(253, 142, 161, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: var(--cp-bg);
+      color: var(--cp-text);
+      font: 16px/1.5 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    h1, h2, p, figure, dl, dd { margin: 0; }
+    code, .eyebrow, .chapter span, .time {
+      font-family: Consolas, "Courier New", Courier, monospace;
+    }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--cp-accent); outline-offset: 3px; }
+
+    main { max-width: 1560px; margin-inline: auto; padding: 16px clamp(12px, 2.4vw, 40px) 24px; }
+    .topbar, .board-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+    .topbar { margin-bottom: 12px; }
+    .eyebrow {
+      color: var(--cp-accent);
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h1 { font-size: clamp(1.85rem, 3.4vw, 3rem); font-weight: 750; line-height: 1.13; letter-spacing: -.045em; }
+    .intro { margin-top: 4px; color: var(--cp-text-soft); font-size: .95rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .zoom, .jump-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 4px 12px;
+      border: 1px solid var(--cp-border);
+      border-radius: .625rem;
+      background: var(--cp-surface);
+      font-size: .82rem;
+      font-weight: 650;
+      text-decoration: none;
+      color: var(--cp-text);
+    }
+    .zoom:hover, .zoom[aria-pressed="true"], .jump-link:hover { border-color: var(--cp-accent); background: var(--cp-accent-soft); }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-bottom: 12px;
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      background: var(--cp-bg-elevated);
+    }
+    .metric { padding: 8px 12px; }
+    .metric + .metric { border-inline-start: 1px solid var(--cp-border); }
+    .metric dt { color: var(--cp-text-soft); font-size: .78rem; }
+    .metric dd { font-size: clamp(1.25rem, 2.1vw, 1.6rem); font-weight: 750; line-height: 1.2; }
+    .metric small { font-size: .78rem; font-weight: 600; }
+
+    .chapters { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .chapter {
+      display: grid;
+      gap: 2px;
+      min-height: 50px;
+      padding: 4px 12px;
+      border: 1px solid var(--cp-border);
+      border-radius: .625rem;
+      background: var(--cp-surface);
+      text-align: left;
+    }
+    .chapter:hover { border-color: var(--cp-accent); }
+    .chapter[aria-pressed="true"] {
+      border-color: var(--cp-accent);
+      background: var(--cp-accent-soft);
+      box-shadow: inset 3px 0 var(--cp-accent);
+    }
+    .chapter span { color: var(--cp-text-soft); font-size: .75rem; }
+    .chapter strong { font-size: 1rem; }
+
+    .board {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(236px, 22%);
+      gap: 12px;
+      align-items: start;
+    }
+    .stage, .cue {
+      min-width: 0;
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      background: var(--cp-surface);
+      box-shadow: 0 1px 2px var(--cp-border);
+    }
+    .stage { padding: 12px; }
+    .board-label { padding: 0 4px 8px; }
+    .board-label h2 { font-size: 1.03rem; }
+    .scope, .scroll-hint { color: var(--cp-text-soft); font-size: .79rem; }
+    .scroll-hint { display: none; margin: 0 4px 4px; }
+    .diagram-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--cp-border);
+      border-radius: .625rem;
+      background: var(--cp-bg-elevated);
+    }
+    .view { min-width: 0; }
+    .view:focus-visible { outline-offset: -2px; }
+    .requirements {
+      padding: 8px 12px;
+      border: 1px solid var(--cp-border);
+      border-radius: .625rem;
+      background: var(--cp-bg-elevated);
+    }
+    .requirements h3, .latency-notes h4 { margin: 0 0 4px; font-size: 1rem; }
+    .requirements p { color: var(--cp-text-muted); font-size: .9rem; }
+    .requirements .decision-points { margin-top: 6px; }
+    .service-flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+      margin: 0;
+      padding: 16px 4px;
+      list-style: none;
+    }
+    .service {
+      position: relative;
+      display: grid;
+      align-content: start;
+      gap: 8px;
+      min-width: 0;
+      padding: 12px 8px;
+      border: 1px solid var(--cp-border);
+      border-top: 4px solid var(--cp-module);
+      border-radius: .625rem;
+      background: var(--cp-surface);
+    }
+    .service:not(:last-child)::after {
+      position: absolute;
+      top: 44%;
+      right: -17px;
+      color: var(--cp-text-soft);
+      content: "→";
+    }
+    .service svg { display: block; width: 42px; height: 42px; }
+    .service strong { line-height: 1.15; font-size: 1rem; }
+    .service p, .icons-credit { color: var(--cp-text-soft); font-size: .86rem; }
+    .icons-credit { padding: 0 16px 12px; font-size: .73rem; }
+    .flow-steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0;
+      padding: 12px;
+      list-style: none;
+      counter-reset: step;
+    }
+    .flow-steps li {
+      min-width: 0;
+      padding: 8px;
+      counter-increment: step;
+      border-bottom: 2px solid var(--cp-module, var(--cp-border));
+      background: var(--cp-surface);
+    }
+    .flow-steps li::before {
+      margin-right: 4px;
+      font-weight: 750;
+      content: counter(step, decimal-leading-zero) " ";
+    }
+    .flow-steps strong { font-size: .94rem; }
+    .flow-steps p { margin-top: 4px; color: var(--cp-text-soft); font-size: .87rem; }
+    .flow-summary { padding: 0 12px 12px; color: var(--cp-text-soft); font-size: .84rem; }
+    .diagram { display: block; width: 100%; min-width: 744px; height: auto; }
+    main.is-enlarged .eyebrow, main.is-enlarged .intro { display: none; }
+    main.is-enlarged h1 { font-size: clamp(1.5rem, 2.4vw, 2.25rem); }
+    main.is-enlarged .board { grid-template-columns: minmax(0, 1fr); }
+
+    .edge { --cp-module: var(--cp-link); }
+    .read { --cp-module: var(--cp-success); }
+    .write { --cp-module: var(--cp-accent); }
+    .data { --cp-module: var(--cp-warning); }
+    .legend, .line-key { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+    .legend { min-height: 32px; padding: 8px 4px 0; font-size: .78rem; }
+    .legend span, .line-key span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend span::before { content: ""; width: 12px; height: 12px; border-radius: 3px; background: var(--cp-module); }
+    .line-key { padding: 4px 4px 0; color: var(--cp-text-soft); font-size: .75rem; }
+    .line-key i { width: 16px; border-top: 2px solid var(--cp-text-soft); }
+    .line-key .dashed { border-top-style: dashed; }
+    .line-key .dotted { border-top-style: dotted; }
+
+    .cue { padding: 16px; border-top: 4px solid var(--cp-accent); }
+    .cue:has(.read:not([hidden])) { border-top-color: var(--cp-success); }
+    .cue .time { color: var(--cp-accent); font-size: .8rem; font-weight: 700; }
+    .cue h2 { margin: 8px 0; font-size: clamp(1.25rem, 1.7vw, 1.5rem); line-height: 1.26; }
+    .cue .summary { color: var(--cp-text); font-size: .97rem; }
+    .cue code { color: var(--cp-text); }
+    .trade-off {
+      margin-top: 12px;
+      padding: 8px 12px;
+      border-inline-start: 3px solid var(--cp-module, var(--cp-accent));
+      border-radius: .625rem;
+      background: var(--cp-bg-elevated);
+      font-size: .88rem;
+    }
+    .trade-off strong { display: block; margin-bottom: 4px; }
+    .decision-page { padding: clamp(12px, 2vw, 24px); }
+    .decision-header { margin-bottom: 12px; }
+    .decision-header h2 { margin: 4px 0; font-size: clamp(1.4rem, 2.4vw, 1.95rem); line-height: 1.2; }
+    .decision-header > p:not(.eyebrow) { color: var(--cp-text-muted); }
+    .decision-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .decision-card {
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid var(--cp-border);
+      border-top: 3px solid var(--cp-module);
+      border-radius: .625rem;
+      background: var(--cp-bg-elevated);
+    }
+    .decision-card h3 { margin: 4px 0 8px; font-size: 1.17rem; line-height: 1.25; }
+    .decision-card .eyebrow { color: var(--cp-text-soft); letter-spacing: .06em; }
+    .boundary-demo { margin: 8px 0; }
+    .boundary-demo figcaption { margin-top: 4px; color: var(--cp-text-soft); font-size: .86rem; }
+    .record-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .transaction-boundary, .partition-boundary {
+      min-width: 0;
+      padding: 8px;
+      border: 1px solid var(--cp-module);
+      border-radius: .625rem;
+      background: var(--cp-surface);
+    }
+    .partition-boundary { border-style: dashed; }
+    .boundary-label { display: block; margin-bottom: 4px; color: var(--cp-text-muted); font-size: .8rem; }
+    .record {
+      display: block;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: var(--cp-surface-soft);
+      font-size: .87rem;
+      font-weight: 650;
+    }
+    .decision-points { display: grid; gap: 4px; font-size: .88rem; }
+    .decision-points dt, .decision-points dd { display: inline; }
+    .decision-points dt { margin-inline-end: 6px; font-weight: 750; }
+    .decision-points dd { color: var(--cp-text-muted); }
+    .decision-note {
+      margin-top: 12px;
+      padding: 8px 12px;
+      border-inline-start: 3px solid var(--cp-warning);
+      border-radius: .625rem;
+      background: var(--cp-surface-soft);
+      font-size: .9rem;
+    }
+
+    .quota-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+    .quota-strip > div {
+      min-width: 0;
+      padding: 8px 12px;
+      border: 1px solid var(--cp-border);
+      border-radius: .625rem;
+      background: var(--cp-surface-soft);
+    }
+    .quota-strip .limit {
+      border-color: var(--cp-warning);
+      background: color-mix(in srgb, var(--cp-warning) 11%, var(--cp-surface));
+    }
+    .quota-strip dt { color: var(--cp-text-muted); font-size: .83rem; }
+    .quota-strip dd { font-size: clamp(1.2rem, 2.2vw, 1.65rem); font-weight: 750; line-height: 1.25; }
+    .quota-strip dd small { font-size: .8rem; font-weight: 650; }
+    .quota-note { margin-bottom: 12px; color: var(--cp-text-muted); font-size: .87rem; }
+    .route-flow {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) 16px minmax(0, .9fr);
+      gap: 4px 8px;
+      align-items: center;
+      margin: 8px 0;
+      padding: 8px;
+      border: 1px solid var(--cp-border);
+      border-radius: .625rem;
+      background: var(--cp-surface);
+      font-size: .86rem;
+    }
+    .route-flow code { font-size: .85em; }
+    .route-flow code, .route-flow strong { overflow-wrap: anywhere; }
+    .route-flow figcaption { grid-column: 1 / -1; font-weight: 700; }
+    .route-arrow { color: var(--cp-text-muted); text-align: center; }
+    .route-label { color: var(--cp-text-soft); }
+    .technical-note { margin-top: 8px; color: var(--cp-text-muted); font-size: .82rem; }
+    .technical-note a { color: var(--cp-link); }
+
+    .database-comparison { margin-top: 12px; }
+    .table-scroll {
+      overflow-x: auto;
+      margin-top: 8px;
+      border: 1px solid var(--cp-border);
+      border-radius: .625rem;
+    }
+    .database-table { width: 100%; min-width: 520px; table-layout: fixed; border-collapse: collapse; font-size: .9rem; }
+    .database-table th, .database-table td { padding: 10px 12px; text-align: left; vertical-align: top; }
+    .database-table thead th { background: var(--cp-surface-soft); }
+    .database-table thead th:first-child { width: 20%; }
+    .database-table tbody tr { border-top: 1px solid var(--cp-border); }
+    .database-table th[scope="row"] { font-weight: 650; }
+    .database-table .preferred { background: color-mix(in srgb, var(--cp-warning) 11%, var(--cp-surface)); }
+    .database-table small { display: block; color: var(--cp-text-soft); font-size: .8rem; }
+
+    .evidence { padding: clamp(12px, 2vw, 24px); scroll-margin-top: 12px; }
+    .evidence h2 { font-size: clamp(1.35rem, 2.4vw, 1.8rem); margin: 4px 0; }
+    .evidence-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px 16px; }
+    .evidence-scope, .evidence-footer { color: var(--cp-text-soft); font-size: .9rem; }
+    .evidence-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      list-style: none;
+      margin: 12px 0;
+      padding: 0;
+    }
+    .evidence-step {
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid var(--cp-border);
+      border-top: 3px solid var(--cp-module);
+      border-radius: .625rem;
+      background: var(--cp-bg-elevated);
+    }
+    .evidence-step p { color: var(--cp-text-muted); font-size: .9rem; margin-top: 4px; }
+    .evidence-step code { display: block; margin-top: 8px; overflow-wrap: anywhere; font-weight: 700; }
+    .evidence-details { margin: 12px 0; }
+    .evidence-details summary, .database-comparison summary { width: fit-content; cursor: pointer; font-weight: 650; }
+    .results { width: 100%; margin-top: 8px; border-collapse: collapse; table-layout: fixed; font-size: .88rem; }
+    .results th, .results td { border-bottom: 1px solid var(--cp-border); padding: 8px; text-align: left; overflow-wrap: anywhere; }
+    .results th:first-child { width: 55%; }
+    .test-suite + .test-suite { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--cp-border); }
+    .test-suite h3 { font-size: 1.16rem; margin: 0 0 4px; }
+    .performance-table { min-width: 640px; margin: 0; }
+    .performance-table th:first-child { width: auto; }
+    .performance-table thead th { background: var(--cp-surface-soft); }
+    .performance-table th[scope="row"] { font-weight: 650; }
+    .performance-table td:last-child { font-weight: 650; }
+    .test-suite .evidence-footer { margin-top: 8px; }
+    .test-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pass-text { color: color-mix(in srgb, var(--cp-success) 55%, var(--cp-text)); }
+    .fail-text { color: var(--cp-accent); }
+    .latency-notes { margin-top: 12px; }
+    .latency-notes .decision-points { gap: 6px; }
+
+    .zone { fill: var(--cp-surface-soft); stroke: var(--cp-border); }
+    .zone-label { fill: var(--cp-text-soft); font-size: 14px; font-weight: 700; }
+    .node-box { fill: var(--cp-surface); fill: color-mix(in srgb, var(--cp-module) 9%, var(--cp-surface)); stroke: var(--cp-border-strong); stroke-width: 1.1; }
+    .node-accent { fill: var(--cp-module); }
+    .node-label { fill: var(--cp-text); font-size: 21px; font-weight: 750; }
+    .node-note { fill: var(--cp-text-soft); font-size: 15.5px; }
+    .wire { fill: none; stroke: var(--cp-module); stroke: color-mix(in srgb, var(--cp-module) 75%, var(--cp-text)); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+    .wire.async { stroke-dasharray: 7 5; }
+    .wire.fallback { stroke-dasharray: 1 5; }
+    .wire-label { fill: var(--cp-text); font-size: 14px; font-weight: 650; }
+    .arrow { fill: var(--cp-text-soft); }
+    .diagram.has-focus [data-flow]:not(.is-muted) .node-box { stroke: var(--cp-module); stroke-width: 2.3; }
+    .diagram.has-focus [data-flow]:not(.is-muted) .wire { stroke-width: 3; }
+    .diagram .is-muted { opacity: .3; }
+
+    @media (min-width: 1121px) {
+      main.is-enlarged .diagram {
+        width: min(100%, max(744px, calc((100vh - 340px) * 2.78)));
+        margin-inline: auto;
+      }
+    }
+    @media (max-height: 780px) {
+      main.is-decision .intro { display: none; }
+      main.is-decision .decision-page { padding-block: 14px; }
+    }
+    @media (max-width: 1120px) {
+      .board { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 850px) {
+      .scroll-hint { display: block; }
+      .chapters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .service-flow, .flow-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .service:nth-child(2)::after { content: none; }
+      .decision-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      main { padding-top: 12px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .metric:nth-child(3) { border-inline-start: 0; }
+      .metric:nth-child(n+3) { border-top: 1px solid var(--cp-border); }
+      .chapter { padding-inline: 8px; }
+      .quota-strip > div { padding: 6px; }
+      .evidence-steps { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Case 01 · 3 分鐘架構導覽</p>
+        <h1>Global URL Shortener</h1>
+        <p class="intro">讓點擊就近轉址，讓重試拿回同一個短網址。</p>
+      </div>
+      <div class="toolbar">
+        <noscript><a class="jump-link" href="#evidence">查看 Azure 實測 ↓</a></noscript>
+        <button class="zoom" type="button" aria-controls="architecture metrics" aria-pressed="false" hidden>放大架構</button>
+      </div>
+    </header>
+
+    <dl id="metrics" class="metrics" aria-label="題目流量與 SLO 目標，非實測">
+      <div class="metric"><dt>轉址流量</dt><dd>100 億 <small>次／日</small></dd></div>
+      <div class="metric"><dt>建立流量</dt><dd>1 億 <small>筆／日</small></dd></div>
+      <div class="metric"><dt>轉址 P99 目標</dt><dd>&lt; 50 <small>ms</small></dd></div>
+      <div class="metric"><dt>轉址可用性目標</dt><dd>99.99%</dd></div>
+    </dl>
+
+    <nav class="chapters" aria-label="3 分鐘講解與追問主題" hidden>
+      <button class="chapter" type="button" data-view="overview" aria-controls="view-overview cue-overview" aria-pressed="true"><span>01 · 0:00</span><strong>Azure 服務全覽</strong></button>
+      <button class="chapter" type="button" data-view="redirect" aria-controls="view-redirect cue-redirect" aria-pressed="false"><span>02 · 0:25</span><strong>Client 轉址</strong></button>
+      <button class="chapter" type="button" data-view="create" aria-controls="view-create cue-create" aria-pressed="false"><span>03 · 1:00</span><strong>Client 建立</strong></button>
+      <button class="chapter" type="button" data-view="database" aria-controls="view-database" aria-pressed="false"><span>04 · 1:45</span><strong>資料庫選型</strong></button>
+      <button class="chapter" type="button" data-view="bottleneck" aria-controls="view-bottleneck" aria-pressed="false"><span>05 · 2:25</span><strong>系統瓶頸</strong></button>
+      <button class="chapter" type="button" data-view="evidence" aria-controls="evidence" aria-pressed="false"><span>06 · Azure 實測</span><strong>功能與壓測</strong></button>
+    </nav>
+
+    <div id="design-board" class="board">
+      <section id="architecture" class="stage" aria-labelledby="architecture-title">
+        <header class="board-label">
+          <h2 id="architecture-title">Azure 服務全覽</h2>
+          <span class="scope">全球設計示意 · 非 PoC 部署拓撲</span>
+        </header>
+        <div id="view-overview" class="view">
+          <section class="requirements" aria-labelledby="requirements-title">
+            <h3 id="requirements-title">設計需求：全球短網址，讀多寫少</h3>
+            <p>每天 100 億次轉址、1 億次建立。轉址目標為 P99 &lt; 50 ms、可用性 99.99%；這是設計目標，不是實測結果。</p>
+            <dl class="decision-points">
+              <div><dt>建立</dt><dd>認證後建立短網址；同一短碼不能指向兩個目的地。同一請求重試要拿回原結果。</dd></div>
+              <div><dt>轉址</dt><dd>全球使用者點擊有效短網址即可轉址；不存在、到期或已停用時不轉址。</dd></div>
+              <div><dt>保留</dt><dd>短網址資料至少保留 5 年。保留紀錄不等於繼續提供轉址。</dd></div>
+            </dl>
+          </section>
+          <ol class="service-flow" aria-label="Azure 核心服務，由全球入口至權威資料">
+            <li class="service edge">
+              <svg aria-hidden="true" viewBox="0 0 18 18">
+                <defs><linearGradient id="afd-icon-fill" x1="9" y1="13.83" x2="9" y2="1.07" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0078d4"/><stop offset=".82" stop-color="#5ea0ef"/></linearGradient></defs>
+                <path d="M18,9.83A4,4,0,0,0,14.49,6,5.1,5.1,0,0,0,9.24,1.07a5.23,5.23,0,0,0-5,3.41A4.83,4.83,0,0,0,0,9.12a4.9,4.9,0,0,0,5.07,4.71l.44,0h8.21a.78.78,0,0,0,.22,0A4.09,4.09,0,0,0,18,9.83Z" fill="url(#afd-icon-fill)"/>
+                <path d="M6.63,6.82h5.06v7H6.63Z" fill="#f2f2f2"/>
+                <path d="M12.61,6.37l-3.49-2a.25.25,0,0,0-.31.15s0,.06,0,.08V16.68a.25.25,0,0,0,.24.25h.08l3.49-2.06a.25.25,0,0,0,.17-.23v-8A.26.26,0,0,0,12.61,6.37Z" fill="#50e6ff"/>
+              </svg>
+              <strong>Azure Front Door</strong><p>全球 HTTPS 入口、WAF 和邊緣快取。</p>
+            </li>
+            <li class="service write">
+              <svg aria-hidden="true" viewBox="0 0 18 18">
+                <defs><linearGradient id="aca-icon-right" x1="11.729" y1="4.88" x2="11.729" y2="13.099" gradientUnits="userSpaceOnUse"><stop offset=".001" stop-color="#773adc"/><stop offset=".528" stop-color="#6635bb"/><stop offset="1" stop-color="#552f99"/></linearGradient><linearGradient id="aca-icon-left" x1="6.35" y1="13.914" x2="6.35" y2="4.198" gradientUnits="userSpaceOnUse"><stop offset=".001" stop-color="#773adc"/><stop offset=".307" stop-color="#793ddd"/><stop offset=".532" stop-color="#8046e1"/><stop offset=".731" stop-color="#8c56e7"/><stop offset=".915" stop-color="#9c6def"/><stop offset="1" stop-color="#a67af4"/></linearGradient></defs>
+                <g fill="#949494"><path d="M8.617,8.644H.639V1.784A1.16,1.16,0,0,1,1.788.624H8.617ZM1.63,7.653h6V1.594H1.788a.158.158,0,0,0-.158.158h0Z"/><path d="M17.5,8.644H9.523V.624h6.828A1.16,1.16,0,0,1,17.5,1.784Zm-6.987-.991h6V1.784a.157.157,0,0,0-.123-.187.2.2,0,0,0-.035,0H10.513Z"/><path d="M8.617,17.485H1.788A1.149,1.149,0,0,1,.639,16.347V9.476H8.617ZM1.63,10.467v5.88a.158.158,0,0,0,.158.158H7.626V10.467Z"/><path d="M16.351,17.485H9.523V9.476H17.5v6.871A1.149,1.149,0,0,1,16.351,17.485Zm-5.838-.991h5.838a.157.157,0,0,0,.158-.158V10.467H10.513Z"/></g>
+                <path d="M14.6,6.294a.294.294,0,0,0-.2-.278L9.044,4.205A.128.128,0,0,0,9,4.2H9a.132.132,0,0,0-.133.133v9.445A.133.133,0,0,0,9,13.911H9a.138.138,0,0,0,.049-.01l5.365-2.145a.292.292,0,0,0,.184-.272Z" fill="url(#aca-icon-right)"/>
+                <path d="M8.966,4.2l-5.293.966a.161.161,0,0,0-.13.158V12.63a.16.16,0,0,0,.126.157L8.962,13.91a.161.161,0,0,0,.191-.121.22.22,0,0,0,0-.036V4.358A.16.16,0,0,0,8.966,4.2Z" fill="url(#aca-icon-left)"/>
+                <path d="M6.52,5.656v6.8l1.842.3V5.335Zm-2.262.367v5.955l1.6.326V5.754Z" fill="#b796f9" opacity=".5"/>
+              </svg>
+              <strong>Azure Container Apps</strong><p>執行區域轉址與建立 API，讀寫各走自己的路徑。</p>
+            </li>
+            <li class="service read">
+              <svg aria-hidden="true" viewBox="0 0 18 18">
+                <defs><linearGradient id="redis-icon-case" x1=".562" y1="2.684" x2="17.561" y2="19.437" gradientTransform="translate(0 20) scale(1 -1)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#757575"/><stop offset=".915" stop-color="#b0b0b0"/></linearGradient><linearGradient id="redis-icon-die" x1="13.321" y1="15.339" x2="4.581" y2="6.563" gradientTransform="translate(0 20) scale(1 -1)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0078d4"/><stop offset="1" stop-color="#005ba1"/></linearGradient></defs>
+                <path d="M9,.5c.276,0,.5.224.5.5v1h2v-1c0-.276.224-.5.5-.5s.5.224.5.5v1h1.5c1.105,0,2,.895,2,2v1.5h1c.276,0,.5.224.5.5s-.224.5-.5.5h-1v2h1c.276,0,.5.224.5.5s-.224.5-.5.5h-1v2h1c.276,0,.5.224.5.5s-.224.5-.5.5h-1v1.5c0,1.105-.895,2-2,2h-1.5v1c0,.276-.224.5-.5.5s-.5-.224-.5-.5v-1h-2v1c0,.276-.224.5-.5.5s-.5-.224-.5-.5v-1h-2v1c0,.276-.224.5-.5.5s-.5-.224-.5-.5v-1h-1.5c-1.105,0-2-.895-2-2v-1.5h-1c-.276,0-.5-.224-.5-.5s.224-.5.5-.5h1v-2h-1c-.276,0-.5-.224-.5-.5s.224-.5.5-.5h1v-2h-1c-.276,0-.5-.224-.5-.5s.224-.5.5-.5h1v-1.5c0-1.105.895-2,2-2h1.5v-1c0-.276.224-.5.5-.5s.5.224.5.5v1h2v-1c0-.276.224-.5.5-.5ZM8.984,3h-2.968c-.005,0-.01,0-.016,0s-.011,0-.016,0h-1.984c-.552,0-1,.448-1,1v10c0,.552.448,1,1,1h1.984c.005,0,.01,0,.016,0s.011,0,.016,0h2.968c.005,0,.01,0,.016,0s.011,0,.016,0h2.968c.005,0,.01,0,.016,0s.011,0,.016,0h1.984c.552,0,1-.448,1-1v-1.978c0-.007,0-.015,0-.022s0-.015,0-.022v-2.955c0-.007,0-.015,0-.022s0-.015,0-.022v-2.955c0-.007,0-.015,0-.022s0-.015,0-.022v-1.978c0-.552-.448-1-1-1h-1.984c-.005,0-.01,0-.016,0s-.011,0-.016,0h-2.968c-.005,0-.01,0-.016,0s-.011,0-.016,0Z" fill="url(#redis-icon-case)" fill-rule="evenodd"/>
+                <rect x="4" y="4" width="10" height="10" rx=".5" ry=".5" fill="url(#redis-icon-die)"/>
+                <path d="M12.124,9.31c-.484.567-1.007,1.214-2.053,1.214-.934,0-1.282-.765-1.307-1.387.205.402.605.728,1.229.713,1.201-.036,2.024-1.043,2.024-1.961,0-1.097-.881-1.889-2.411-1.889-1.094,0-2.45.387-3.341.998-.01.63.368,1.448.504,1.358.772-.516,1.385-.848,1.979-1.014-.879.911-2.989,3.026-3.248,3.398.029.342.484,1.259.707,1.259.068,0,.126-.036.194-.099.636-.664,1.155-1.259,1.616-1.833.065.841.51,1.869,1.754,1.869,1.114,0,2.218-.747,2.721-2.429.058-.207-.213-.369-.368-.198ZM10.855,7.952c0,.531-.562.792-1.075.792-.274,0-.485-.067-.652-.154.307-.431.61-.874.936-1.347.575.09.79.387.79.709Z" fill="#fff"/>
+              </svg>
+              <strong>Azure Managed Redis</strong><p>區域 L2 快取；只服務轉址讀取，不是資料來源。</p>
+            </li>
+            <li class="service data">
+              <svg aria-hidden="true" viewBox="0 0 18 18">
+                <defs><linearGradient id="sql-icon-case" x1="2.59" y1="10.16" x2="15.41" y2="10.16" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#005ba1"/><stop offset=".07" stop-color="#0060a9"/><stop offset=".36" stop-color="#0071c8"/><stop offset=".52" stop-color="#0078d4"/><stop offset=".64" stop-color="#0074cd"/><stop offset=".82" stop-color="#006abb"/><stop offset="1" stop-color="#005ba1"/></linearGradient><radialGradient id="sql-icon-label" cx="9.36" cy="10.57" r="7.07" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f2f2f2"/><stop offset=".58" stop-color="#eee"/><stop offset="1" stop-color="#e6e6e6"/></radialGradient></defs>
+                <path d="M9,5.14c-3.54,0-6.41-1-6.41-2.32V15.18c0,1.27,2.82,2.3,6.32,2.32H9c3.54,0,6.41-1,6.41-2.32V2.82C15.41,4.11,12.54,5.14,9,5.14Z" fill="url(#sql-icon-case)"/>
+                <path d="M15.41,2.82c0,1.29-2.87,2.32-6.41,2.32s-6.41-1-6.41-2.32S5.46.5,9,.5s6.41,1,6.41,2.32" fill="#e8e8e8"/>
+                <path d="M13.92,2.63c0,.82-2.21,1.48-4.92,1.48S4.08,3.45,4.08,2.63,6.29,1.16,9,1.16s4.92.66,4.92,1.47" fill="#50e6ff"/>
+                <path d="M9,3a11.55,11.55,0,0,0-3.89.57A11.42,11.42,0,0,0,9,4.11a11.15,11.15,0,0,0,3.89-.58A11.84,11.84,0,0,0,9,3Z" fill="#198ab3"/>
+                <path d="M12.9,11.4V8H12v4.13h2.46V11.4ZM5.76,9.73a1.83,1.83,0,0,1-.51-.31.44.44,0,0,1-.12-.32.34.34,0,0,1,.15-.3.68.68,0,0,1,.42-.12,1.62,1.62,0,0,1,1,.29V8.11a2.58,2.58,0,0,0-1-.16,1.64,1.64,0,0,0-1.09.34,1.08,1.08,0,0,0-.42.89c0,.51.32.91,1,1.21a2.88,2.88,0,0,1,.62.36.42.42,0,0,1,.15.32.38.38,0,0,1-.45.11,1.66,1.66,0,0,1-1.09-.42V12a2.17,2.17,0,0,0,1.07.24,1.88,1.88,0,0,0,1.18-.33A1.08,1.08,0,0,0,6.84,11a1.05,1.05,0,0,0-.25-.7A2.42,2.42,0,0,0,5.76,9.73ZM11,11.32a2.34,2.34,0,0,0,.33-1.26A2.32,2.32,0,0,0,11,9a1.81,1.81,0,0,0-.7-.75,2,2,0,0,0-1-.26,2.11,2.11,0,0,0-1.08.27A1.86,1.86,0,0,0,7.49,9a2.46,2.46,0,0,0-.26,1.14,2.26,2.26,0,0,0,.24,1,1.76,1.76,0,0,0,.69.74,2.06,2.06,0,0,0,1,.3l.86,1h1.21L10,12.08A1.79,1.79,0,0,0,11,11.32ZM10,11.07a.94.94,0,0,1-.76.35.92.92,0,0,1-.76-.36,1.52,1.52,0,0,1-.29-1,1.53,1.53,0,0,1,.29-1,1,1,0,0,1,.78-.37.87.87,0,0,1,.75.37,1.62,1.62,0,0,1,.27,1A1.46,1.46,0,0,1,10,11.07Z" fill="url(#sql-icon-label)"/>
+              </svg>
+              <strong>Azure SQL Database</strong><p>主庫提交；其他區域用唯讀副本。</p>
+            </li>
+          </ol>
+          <p class="flow-summary">轉址回源才逐層讀取；建立 API 不經 Redis，直接由 SQL 主庫提交。</p>
+          <p class="icons-credit">服務圖示：Microsoft Azure Architecture Center</p>
+        </div>
+        <ol id="view-redirect" class="flow-steps" aria-label="Client 轉址步驟" hidden>
+          <li class="read"><strong>開啟短網址</strong><p>Client 送 <code>GET /{code}</code>。</p></li>
+          <li class="edge"><strong>檢查 Edge</strong><p>命中直接回 <code>302</code>；未命中送區域服務。</p></li>
+          <li class="read"><strong>逐層找目的地</strong><p>服務查 L1 → Redis → 本區 SQL，檢查狀態。</p></li>
+          <li class="read"><strong>前往原網址</strong><p>Client 讀 <code>Location</code>，另送一次請求。</p></li>
+        </ol>
+        <ol id="view-create" class="flow-steps" aria-label="Client 建立短網址步驟" hidden>
+          <li class="write"><strong>送出長網址</strong><p>Client <code>POST /v1/urls</code>，帶認證與冪等 key。</p></li>
+          <li class="write"><strong>驗證並處理重試</strong><p>服務先查主庫；新請求才產生短碼。</p></li>
+          <li class="data"><strong>提交同庫交易</strong><p>同時保存短碼對應與冪等結果。</p></li>
+          <li class="write"><strong>回傳短網址</strong><p>提交後回 <code>201</code>；逾時沿用原 key。</p></li>
+        </ol>
+        <figure class="diagram-figure" hidden>
+        <p id="scroll-hint" class="scroll-hint">窄畫面可左右滑動架構圖。</p>
+        <div class="diagram-scroll" role="region" aria-label="Azure 架構圖，可橫向捲動" aria-describedby="scroll-hint" tabindex="0">
+          <svg class="diagram" viewBox="0 0 1072 386" role="img" aria-labelledby="graph-title graph-desc">
+            <title id="graph-title">全球短網址服務的 Azure SQL-first 參考架構</title>
+            <desc id="graph-desc">Client 經 Front Door Premium。轉址快取命中時回 302；回源由區域服務查 L1、Redis、當地 SQL。跨區副本查無或暫時不可用時，服務才有限回查主庫。建立請求把短碼對應與冪等結果一起寫入 A 區主庫，提交後回 201。A 區非同步複寫到 B 區。</desc>
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path class="arrow" d="M1 1L9 5L1 9Z"/>
+              </marker>
+            </defs>
+
+            <rect class="zone" x="20" y="128" width="1032" height="254" rx="12"/>
+            <text class="zone-label" x="192" y="147">區域應用 · Azure Container Apps</text>
+            <text class="zone-label" x="750" y="147">權威資料 · Azure SQL</text>
+
+            <g class="edge" data-flow="redirect create">
+              <path class="wire" d="M222 52H284" marker-end="url(#arrow)"/>
+            </g>
+            <g class="edge" data-flow="redirect">
+              <path class="wire" d="M582 52H704" marker-end="url(#arrow)"/>
+              <text class="wire-label" x="643" y="42" text-anchor="middle">可快取 GET</text>
+            </g>
+            <g class="read" data-flow="redirect">
+              <path class="wire" d="M368 88V112H166V156" marker-end="url(#arrow)"/>
+              <text class="wire-label" x="387" y="114">GET 回源</text>
+            </g>
+            <g class="write" data-flow="create">
+              <path class="wire" d="M316 88V97H10V324H30" marker-end="url(#arrow)"/>
+              <text class="wire-label" x="32" y="116">POST · 不快取</text>
+            </g>
+
+            <g class="read" data-flow="redirect">
+              <path class="wire" d="M302 194H378" marker-end="url(#arrow)"/>
+              <text class="wire-label" x="340" y="184" text-anchor="middle">L1 miss</text>
+            </g>
+            <g class="read" data-flow="redirect">
+              <path class="wire" d="M650 194H750" marker-end="url(#arrow)"/>
+              <text class="wire-label" x="700" y="184" text-anchor="middle">L2 miss</text>
+            </g>
+            <g class="read" data-flow="redirect">
+              <path class="wire" d="M650 214H690V306H750" marker-end="url(#arrow)"/>
+              <text class="wire-label" x="678" y="264" text-anchor="end">A 區讀 primary</text>
+            </g>
+            <g class="write" data-flow="create">
+              <path class="wire" d="M302 324H378" marker-end="url(#arrow)"/>
+            </g>
+            <g class="write" data-flow="create">
+              <path class="wire" d="M650 340H750" marker-end="url(#arrow)"/>
+              <text class="wire-label" x="700" y="364" text-anchor="middle">原子提交</text>
+            </g>
+            <g class="data" data-flow="redirect">
+              <path class="wire async" d="M1016 286V232" marker-end="url(#arrow)"/>
+              <text class="wire-label" x="1004" y="261" text-anchor="end">非同步複寫</text>
+              <path class="wire fallback" d="M750 220H722V324H750" marker-end="url(#arrow)"/>
+              <text class="wire-label" x="735" y="261">副本讀失敗：由服務回查</text>
+            </g>
+
+            <g class="edge" data-flow="redirect create" transform="translate(16 16)">
+              <rect class="node-box" width="206" height="72" rx="10"/>
+              <rect class="node-accent" x="0" y="12" width="4" height="48" rx="2"/>
+              <text class="node-label" x="16" y="31">Client</text>
+              <text class="node-note" x="16" y="54">瀏覽器／API 呼叫端</text>
+            </g>
+            <g class="edge" data-flow="redirect create" transform="translate(284 16)">
+              <rect class="node-box" width="298" height="72" rx="10"/>
+              <rect class="node-accent" x="0" y="12" width="4" height="48" rx="2"/>
+              <text class="node-label" x="16" y="31">Azure Front Door</text>
+              <text class="node-note" x="16" y="54">Premium · WAF · 健康探測</text>
+            </g>
+            <g class="edge" data-flow="redirect" transform="translate(704 16)">
+              <rect class="node-box" width="338" height="72" rx="10"/>
+              <rect class="node-accent" x="0" y="12" width="4" height="48" rx="2"/>
+              <text class="node-label" x="16" y="31">Edge 命中 · 302／307</text>
+              <text class="node-note" x="16" y="54">可快取短鏈，直接回應</text>
+            </g>
+
+            <g class="read" data-flow="redirect" transform="translate(30 156)">
+              <rect class="node-box" width="272" height="76" rx="10"/>
+              <rect class="node-accent" x="0" y="12" width="4" height="52" rx="2"/>
+              <text class="node-label" x="16" y="32">Redirect Service</text>
+              <text class="node-note" x="16" y="56">L1 本機快取 · 驗證狀態／到期</text>
+            </g>
+            <g id="node-redis" class="read" data-flow="redirect" transform="translate(378 156)">
+              <rect class="node-box" width="272" height="76" rx="10"/>
+              <rect class="node-accent" x="0" y="12" width="4" height="52" rx="2"/>
+              <text class="node-label" x="16" y="32">Azure Managed Redis</text>
+              <text class="node-note" x="16" y="56">每區 L2 快取 · 保存活躍資料</text>
+            </g>
+            <g class="data" data-flow="redirect" transform="translate(750 156)">
+              <rect class="node-box" width="292" height="76" rx="10"/>
+              <rect class="node-accent" x="0" y="12" width="4" height="52" rx="2"/>
+              <text class="node-label" x="16" y="32">Azure SQL 讀取副本</text>
+              <text class="node-note" x="16" y="56">B 區 · 快取未命中時先讀這裡</text>
+            </g>
+            <g class="write" data-flow="create" transform="translate(30 286)">
+              <rect class="node-box" width="272" height="76" rx="10"/>
+              <rect class="node-accent" x="0" y="12" width="4" height="52" rx="2"/>
+              <text class="node-label" x="16" y="32">Create Service</text>
+              <text class="node-note" x="16" y="56">POST /v1/urls · 短碼發號</text>
+            </g>
+            <g id="node-transaction" class="write" data-flow="create" transform="translate(378 286)">
+              <rect class="node-box" width="272" height="76" rx="10"/>
+              <rect class="node-accent" x="0" y="12" width="4" height="52" rx="2"/>
+              <text class="node-label" x="16" y="32">一筆 SQL 交易</text>
+              <text class="node-note" x="16" y="56">短碼對應 ＋ 冪等回應</text>
+            </g>
+            <g class="data" data-flow="redirect create" transform="translate(750 286)">
+              <rect class="node-box" width="292" height="76" rx="10"/>
+              <rect class="node-accent" x="0" y="12" width="4" height="52" rx="2"/>
+              <text class="node-label" x="16" y="32">Azure SQL Primary</text>
+              <text class="node-note" x="16" y="56">A 區 · 權威寫入與回查</text>
+            </g>
+          </svg>
+        </div>
+        <figcaption class="diagram-caption">
+          <div class="legend" aria-label="功能色彩圖例">
+            <span class="edge">全球入口</span><span class="read">轉址／快取</span><span class="write">建立交易</span><span class="data">資料與複寫</span>
+          </div>
+          <div class="line-key" aria-label="資料流圖例">
+            <span><i aria-hidden="true"></i>請求／查找順序</span>
+            <span><i class="dashed" aria-hidden="true"></i>非同步複寫</span>
+            <span><i class="dotted" aria-hidden="true"></i>有限度回查</span>
+          </div>
+        </figcaption>
+        </figure>
+
+      </section>
+
+      <aside class="cue" aria-label="面試講解提示" aria-live="polite">
+            <section id="cue-overview">
+              <p class="time">0:00–0:25 · 先看全局</p>
+              <h2>四個服務，各解一個問題</h2>
+              <p class="summary"><strong>100 次轉址對 1 次建立。</strong> 讀取要快，所以分層快取；寫入要準，所以只有主庫能裁決。</p>
+              <p class="trade-off"><strong>取捨｜簡單 vs. 就近服務</strong>用更多元件換讀取效率，但明確只有 SQL 保存權威資料。</p>
+            </section>
+            <section id="cue-redirect" class="read" hidden>
+              <p class="time">0:25–1:00 · 從 GET 到目的地</p>
+              <h2>服務只回目的地，瀏覽器自行前往</h2>
+              <p class="summary">有效短鏈回 <code>302</code> 與 <code>Location</code>。不存在回 <code>404</code>，到期或已停用回 <code>410</code>。</p>
+              <p class="trade-off"><strong>取捨｜命中率 vs. 狀態新鮮度</strong>快取越久越省回源，但停用越難生效。須即時停用的連結不走正向快取。</p>
+            </section>
+            <section id="cue-create" class="write" hidden>
+              <p class="time">1:00–1:45 · 從 POST 到短網址</p>
+              <h2>提交成功、回應遺失：重試怎麼辦？</h2>
+              <p class="summary">同 key、同內容取回原短鏈；同 key、不同內容回 <code>409</code>。兩筆資料不會各自提交。</p>
+              <p class="trade-off"><strong>取捨｜多寫一筆，避免重複建立</strong>冪等紀錄增加儲存與寫入量；不同 key 仍可建立不同短鏈。</p>
+            </section>
+      </aside>
+    </div>
+
+    <section id="view-database" class="stage decision-page" aria-labelledby="database-title" hidden>
+      <header class="decision-header">
+        <p class="eyebrow">04 · 資料庫選型 · 40 秒</p>
+        <h2 id="database-title">本案先選 Azure SQL：兩筆資料必須一起提交</h2>
+        <p>如果 <code>201</code> 回應遺失，重試要拿回原短鏈。短碼對應和冪等紀錄不能只存一筆。</p>
+      </header>
+      <div class="decision-grid">
+        <article class="decision-card data" aria-labelledby="sql-choice">
+          <p class="eyebrow">本案優先</p>
+          <h3 id="sql-choice">Azure SQL Database</h3>
+          <figure class="boundary-demo">
+            <div class="transaction-boundary">
+              <strong class="boundary-label">同一資料庫 · 一筆交易</strong>
+              <div class="record-grid">
+                <span class="record">短碼 → 長網址</span>
+                <span class="record">冪等 key → 原回應</span>
+              </div>
+            </div>
+            <figcaption>同一框：兩筆一起提交，或一起回滾。</figcaption>
+          </figure>
+          <dl class="decision-points">
+            <div><dt>優點</dt><dd>交易與唯一約束直接保證同 key 不重建。</dd></div>
+            <div><dt>代價</dt><dd>寫入集中；分片後要讓兩筆資料同片，副本也可能落後。</dd></div>
+          </dl>
+        </article>
+        <article class="decision-card edge" aria-labelledby="cosmos-choice">
+          <p class="eyebrow">對照方案</p>
+          <h3 id="cosmos-choice">Cosmos DB for NoSQL</h3>
+          <figure class="boundary-demo">
+            <div class="record-grid">
+              <div class="partition-boundary"><strong class="boundary-label">原設計 · 依短碼分區</strong><span class="record">短碼 → 長網址</span></div>
+              <div class="partition-boundary"><strong class="boundary-label">原設計 · 依使用者與 key 分區</strong><span class="record">冪等 key → 原回應</span></div>
+            </div>
+            <figcaption>各框可做交易批次，但兩個框不能同批提交。</figcaption>
+          </figure>
+          <dl class="decision-points">
+            <div><dt>優點</dt><dd>原生分區擴展；用分區鍵和 ID 可直接查到單筆。</dd></div>
+            <div><dt>代價</dt><dd>兩筆資料須重新共置或協調；開強一致讀取也不會擴大交易範圍。</dd></div>
+          </dl>
+        </article>
+      </div>
+      <p class="decision-note"><strong>跨區讀取：</strong>快取未命中時先讀本區副本；查無或副本暫時不可用，才限時、限量回查主庫。</p>
+      <details class="database-comparison">
+        <summary id="comparison-title">展開比較表（面試追問）</summary>
+        <div class="table-scroll" role="region" aria-labelledby="comparison-title" tabindex="0">
+          <table class="database-table" aria-label="Azure SQL 與 Cosmos DB 比較">
+            <thead>
+              <tr><th scope="col">面向</th><th scope="col" class="preferred">Azure SQL <small>本案優先</small></th><th scope="col">Cosmos DB <small>對照方案</small></th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">交易</th><td class="preferred">同一資料庫可跨表提交。</td><td>同一容器、同一邏輯分區內可用交易批次。</td></tr>
+              <tr><th scope="row">唯一性</th><td class="preferred">短碼主鍵與冪等 key 唯一約束。</td><td>固定分區鍵與 ID 做條件式建立；唯一鍵不跨分區。</td></tr>
+              <tr><th scope="row">跨區讀取</th><td class="preferred">非同步副本可能落後；受限回查主庫。</td><td>Session 一致性不保證其他用戶端立即讀到新寫入。</td></tr>
+              <tr><th scope="row">水平擴展</th><td class="preferred">分片要維持資料共置與全域唯一。</td><td>原生分區擴展；設計分區鍵時仍要避免熱分區。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="view-bottleneck" class="stage decision-page" aria-labelledby="bottleneck-title" hidden>
+      <header class="decision-header">
+        <p class="eyebrow">05 · 系統瓶頸 · 入口容量與備援</p>
+        <h2 id="bottleneck-title">平均流量已超過單一 Front Door 的公告上限</h2>
+      </header>
+      <dl class="quota-strip">
+        <div><dt>全站平均｜轉址＋建立</dt><dd>11.7 萬 <small>RPS</small></dd></div>
+        <div class="limit"><dt>單一 AFD profile 公告上限</dt><dd>10 萬 <small>RPS</small></dd></div>
+        <div><dt>單一 PoP／profile 公告上限</dt><dd>1.5 萬 <small>RPS</small></dd></div>
+      </dl>
+      <p class="quota-note">平均量為題目推算；快取命中仍計入 AFD 入口。較高配額需申請，不能先算入容量。</p>
+      <div class="decision-grid">
+        <article class="decision-card edge" aria-labelledby="scale-ingress">
+          <p class="eyebrow">擴容量 · 多 AFD profiles</p>
+          <h3 id="scale-ingress">建立時就決定短網址落在哪個入口</h3>
+          <p>發行時綁定並保存 <code>hostname + shortCode</code>，回傳固定短網址；同 key 重試回原網址。</p>
+          <figure class="route-flow">
+            <figcaption>依短網址的 hostname 分流</figcaption>
+            <code>https://s01.example.com/aB3</code><span class="route-arrow" aria-hidden="true">→</span><strong>AFD profile 1</strong>
+            <code>https://s02.example.com/mN7</code><span class="route-arrow" aria-hidden="true">→</span><strong>AFD profile 2</strong>
+          </figure>
+          <dl class="decision-points">
+            <div><dt>得到</dt><dd>新發行的連結可分攤入口請求。</dd></div>
+            <div><dt>付出</dt><dd>既有連結與爆紅單鏈仍在原入口；多組網域、憑證與 WAF 要維護。</dd></div>
+          </dl>
+        </article>
+        <article class="decision-card read" aria-labelledby="protect-ingress">
+          <p class="eyebrow">保網址 · Traffic Manager ＋ 備援 CDN</p>
+          <h3 id="protect-ingress">入口故障時，換 CDN、不換網址</h3>
+          <p>預先把原 hostname 的 DNS 指到 Traffic Manager。它只回 DNS 選擇，Client 再直連選中的 CDN。</p>
+          <figure class="route-flow">
+            <figcaption><code>s01.example.com</code> → Traffic Manager（DNS）</figcaption>
+            <span class="route-label">平時：DNS 回主入口</span><span class="route-arrow" aria-hidden="true">→</span><strong>AFD profile 1</strong>
+            <span class="route-label">故障：DNS 回備援入口</span><span class="route-arrow" aria-hidden="true">→</span><strong>備援 CDN</strong>
+          </figure>
+          <dl class="decision-points">
+            <div><dt>得到</dt><dd>保留原 hostname 與路徑；備援 CDN 可繼續提供邊緣快取。</dd></div>
+            <div><dt>付出</dt><dd>DNS 快取讓切換不即時；兩套 CDN 的憑證、WAF、快取與安全回源都有維運成本。</dd></div>
+          </dl>
+        </article>
+      </div>
+      <p class="technical-note">以多地探測確認故障後手動切換；不靠單一區域探測自動切換。若主站用 AFD 專屬 Private Link，備援 CDN 須另備可達的安全回源路徑。參考 <a href="https://learn.microsoft.com/en-us/azure/frontdoor/high-availability">Microsoft 入口備援指引</a>。</p>
+    </section>
+
+    <section id="evidence" class="stage evidence" aria-labelledby="evidence-title">
+      <header class="evidence-header">
+        <div>
+          <p class="eyebrow">獨立於全球設計 · 單區 PoC</p>
+          <h2 id="evidence-title">Azure 實測：功能與讀取延遲</h2>
+          <p class="evidence-scope">Japan East · Client → Container Apps → Azure SQL（Private Link）</p>
+        </div>
+      </header>
+      <ul class="evidence-steps test-overview" aria-label="測試結論">
+        <li class="evidence-step read"><strong>Functional｜9 項通過</strong><p>建立、冪等重送、轉址與到期的回應皆符合預期。</p></li>
+        <li class="evidence-step write"><strong>Non-functional｜只有 25 RPS 達標</strong><p>三檔測試中，75 RPS 時 P99 已達 94.0 ms；P50 仍只有 11.8 ms。</p></li>
+      </ul>
+      <section id="functional" class="test-suite" aria-labelledby="functional-title">
+      <h3 id="functional-title">Functional｜建立、轉址與到期</h3>
+      <ol class="evidence-steps" aria-label="本次端到端實測重點">
+        <li class="evidence-step write"><strong>01 建立與重送</strong><code>4 × 201 → 1 個短碼</code><p>同 key 併發只出現一次新建回應；後續重試得到同一短碼。</p></li>
+        <li class="evidence-step read"><strong>02 Client 收到轉址</strong><code>302 · Location 正確</code><p>測試直接讀取 HTTP 回應，確認 <code>Location</code> 與原網址一致。</p></li>
+        <li class="evidence-step data"><strong>03 到期不再轉址</strong><code>302 → 410</code><p>同一條測試短鏈，到期前可轉址，到期後拒絕。</p></li>
+      </ol>
+      <details class="evidence-details">
+        <summary>展開 9 項實測結果</summary>
+        <table class="results" aria-label="Azure E2E 實際回應">
+          <thead><tr><th scope="col">測試</th><th scope="col">實際結果</th></tr></thead>
+          <tbody>
+            <tr data-check="health"><td>健康檢查</td><td><code>200</code></td></tr>
+            <tr data-check="unauthenticated"><td>未認證建立</td><td><code>401</code></td></tr>
+            <tr data-check="destination-guard"><td>目的地不在 PoC 允許清單</td><td><code>400</code></td></tr>
+            <tr data-check="concurrent-create"><td>同 key 併發建立四次</td><td><code>201 / 201 / 201 / 201</code>；1 次新建</td></tr>
+            <tr data-check="replay"><td>同 key、同內容再送一次</td><td><code>201</code>；回原短碼</td></tr>
+            <tr data-check="conflict"><td>同 key、不同內容</td><td><code>409</code></td></tr>
+            <tr data-check="redirect"><td>讀取有效短網址</td><td><code>302</code>；<code>Location</code> 完全一致</td></tr>
+            <tr data-check="unknown"><td>查詢不存在的短碼</td><td><code>404</code></td></tr>
+            <tr data-check="expiry"><td>到期前與到期後</td><td><code>302 → 410</code></td></tr>
+          </tbody>
+        </table>
+      </details>
+      <p class="evidence-footer">實測完成：<time datetime="2026-12-13T13:37:47.548Z">2026-12-13 21:37（UTC+8）</time>。</p>
+      </section>
+
+      <section id="non-functional" class="test-suite" aria-labelledby="performance-title">
+        <h3 id="performance-title">Non-functional｜讀取壓測 · P99 &lt; 50 ms</h3>
+        <p class="evidence-scope">同區 Job 經 HTTPS 讀同一條有效短鏈；單副本、預熱 15 秒、每檔 30 秒。不跟隨 <code>302</code>，不含冷啟動。</p>
+        <div class="table-scroll" role="region" aria-labelledby="performance-title" tabindex="0">
+          <table class="results performance-table" aria-label="轉址壓測實測結果">
+            <thead>
+              <tr><th scope="col">目標 RPS</th><th scope="col">實際 RPS</th><th scope="col">成功／送出</th><th scope="col">錯誤／未送</th><th scope="col">P50</th><th scope="col">P99</th><th scope="col">判定</th></tr>
+            </thead>
+            <tbody>
+              <tr data-rate="25"><th scope="row">25</th><td>25.0</td><td>750 / 750</td><td>0 / 0</td><td>13.0 ms</td><td>25.5 ms</td><td class="pass-text">達標</td></tr>
+              <tr data-rate="75"><th scope="row">75</th><td>75.0</td><td>2,250 / 2,250</td><td>0 / 0</td><td>11.8 ms</td><td>94.0 ms</td><td class="fail-text">未達標</td></tr>
+              <tr data-rate="150"><th scope="row">150</th><td>149.9</td><td>4,497 / 4,497</td><td>0 / 3</td><td>11.4 ms</td><td>127.4 ms</td><td class="fail-text">未達標</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <section class="decision-note latency-notes" aria-labelledby="latency-title">
+          <h4 id="latency-title">尾端請求變慢，尚未定位到特定元件</h4>
+          <dl class="decision-points">
+            <div><dt>已量到</dt><dd>P50 維持 11–13 ms，P99 隨負載從 25.5 升到 127.4 ms。不是每個請求都慢了。</dd></div>
+            <div><dt>優先排查</dt><dd>單一 Container App 的排隊，以及每次查 SQL 前是否在等連線池（最多 4 條連線）。這些是候選原因，不是已確認的瓶頸。</dd></div>
+            <div><dt>如何確認</dt><dd>本次只量總時間。對同一請求分段記錄 Client 發送等待、HTTPS 入口與應用處理、SQL 取連線及查詢時間，才知道哪段拖高 P99。</dd></div>
+          </dl>
+        </section>
+        <p class="evidence-footer">實測完成：<time datetime="2026-12-13T13:40:31.114Z">2026-12-13 21:40（UTC+8）</time>。P99 取成功的原始 <code>302</code> 請求，從預定送出到回應完成；未送請求另列，不當成成功。</p>
+        <p class="evidence-footer"><strong>範圍：</strong>測的是單區 Container Apps ＋ SQL，沒有 Front Door、Redis、跨區副本，也沒有驗證全球 P99 或長時間的可持續吞吐。</p>
+      </section>
+    </section>
+  </main>
+  <script>
+    const chapters = document.querySelector(".chapters");
+    const buttons = Array.from(chapters.querySelectorAll("button"));
+    const board = document.getElementById("design-board");
+    const scroller = document.querySelector(".diagram-scroll");
+    const figure = document.querySelector(".diagram-figure");
+    const diagram = document.querySelector(".diagram");
+    const architectureTitle = document.getElementById("architecture-title");
+    const flows = diagram.querySelectorAll("[data-flow]");
+    const main = document.querySelector("main");
+    const zoom = document.querySelector(".zoom");
+    const metrics = document.getElementById("metrics");
+    const focusNodes = {
+      redirect: "node-redis",
+      create: "node-transaction",
+    };
+    const titles = {
+      overview: "Azure 服務全覽",
+      redirect: "轉址：Client 收到 Location 後自行前往",
+      create: "建立：SQL 提交後才回 201",
+    };
+
+    function showChapter(selected) {
+      const view = selected.dataset.view;
+      const sharedDesign = Object.hasOwn(titles, view);
+      board.hidden = !sharedDesign;
+      zoom.hidden = !sharedDesign;
+      const enlarged = sharedDesign && zoom.getAttribute("aria-pressed") === "true";
+      main.classList.toggle("is-decision", view === "database" || view === "bottleneck");
+      main.classList.toggle("is-enlarged", enlarged);
+      metrics.hidden = !sharedDesign || enlarged;
+      for (const button of buttons) {
+        const current = button === selected;
+        button.setAttribute("aria-pressed", String(current));
+        for (const id of button.getAttribute("aria-controls").split(" ")) {
+          document.getElementById(id).hidden = !current;
+        }
+      }
+      if (!sharedDesign) return;
+      architectureTitle.textContent = titles[view];
+      const overview = view === "overview";
+      figure.hidden = overview;
+      diagram.classList.toggle("has-focus", !overview);
+      for (const element of flows) {
+        const matches = element.dataset.flow.split(" ").includes(view);
+        element.classList.toggle("is-muted", !overview && !matches);
+      }
+      if (!overview && scroller.scrollWidth > scroller.clientWidth) {
+        const node = document.getElementById(focusNodes[view]).getBoundingClientRect();
+        const frame = scroller.getBoundingClientRect();
+        scroller.scrollLeft += node.left + node.width / 2 - (frame.left + frame.width / 2);
+      }
+    }
+
+    function showFromHash() {
+      showChapter(buttons.find(button => location.hash === `#${button.dataset.view}`) ?? buttons[0]);
+      window.scrollTo(0, 0);
+    }
+
+    function navigateToChapter(button) {
+      const hash = `#${button.dataset.view}`;
+      if (location.hash !== hash) history.pushState(null, "", hash);
+      showFromHash();
+    }
+
+    for (const [index, button] of buttons.entries()) {
+      button.addEventListener("click", () => navigateToChapter(button));
+      button.addEventListener("keydown", (event) => {
+        let next;
+        if (event.key === "ArrowLeft") next = (index - 1 + buttons.length) % buttons.length;
+        else if (event.key === "ArrowRight") next = (index + 1) % buttons.length;
+        else if (event.key === "Home") next = 0;
+        else if (event.key === "End") next = buttons.length - 1;
+        else return;
+        event.preventDefault();
+        navigateToChapter(buttons[next]);
+        buttons[next].focus();
+      });
+    }
+
+    zoom.addEventListener("click", () => {
+      const enlarged = main.classList.toggle("is-enlarged");
+      zoom.setAttribute("aria-pressed", String(enlarged));
+      metrics.hidden = enlarged;
+    });
+    chapters.hidden = false;
+    window.addEventListener("hashchange", showFromHash);
+    showFromHash();
+  </script>
+</body>
+</html>

@@ -8,7 +8,7 @@
 
 | # | Case study | 核心能力 | 狀態 | 完成度 |
 |---|---|---|---|---:|
-| 01 | [URL Shortener](case-studies/01-url-shortener/README.md) | Read-heavy、ID generation、multi-level cache、consistency benchmark | Design complete; validation pending | 75% |
+| 01 | [URL Shortener](case-studies/01-url-shortener/README.md) · [3 分鐘展示](case-studies/01-url-shortener/presentation.html) | 多層快取、SQL 冪等交易、Azure 入口容量與容錯 | SQL-first 參考設計；待驗證 | TBD |
 | 02 | [Global Rate Limiter](case-studies/02-global-rate-limiter/README.md) | Distributed quota、lease、failure policy | In progress | TBD |
 | 03 | [Notification System](case-studies/03-notification-system/README.md) | Event-driven、retry、idempotency | In progress | TBD |
 | 04 | [Chat System](case-studies/04-chat-system/README.md) | WebSocket、ordering、presence | Planned | 0% |
@@ -19,7 +19,7 @@
 | 09 | [Distributed Job Scheduler](case-studies/09-distributed-job-scheduler/README.md) | Lease、leader election、execution semantics | Planned | 0% |
 | 10 | [Global Load Balancer](case-studies/10-global-load-balancer/README.md) | Anycast、DNS、health probe、failover | In progress | TBD |
 
-> URL Shortener 的 75% 是 repository 內部進度標記：設計文件已完成，但 consistency/database benchmark、cache trace simulation、RPO/RTO 與 cost model 尚未驗證，不代表 production readiness。
+> URL Shortener 的 SQL-first 是優先驗證的設計，不是部署成果。Azure 入口配額與切換、SQL 容量與分片、跨區可見性／RPO／RTO，以及相同 SLO 下的成本，都是尚未通過的上線門檻。既有 Cosmos 試算只作比較，不是 SQL 方案報價。
 
 ## Repository Structure
 

@@ -35,7 +35,9 @@ Snowflake-like 64-bit ID
 -> Base62
 ```
 
-DB conditional create 保留為最後的 correctness guard。Worker ID 必須以 lease 或集中註冊避免重複；clock rollback 時 worker 必須使用 logical clock、等待追平，或停止發號，不能繼續產生可能重複的 ID。
+資料庫保留最後的唯一性防線：SQL-first 方案使用 `shortCode` primary key，NoSQL 對照方案使用權威端 conditional create；衝突都不得覆寫。這不替代 [ADR-0002 的冪等交易](0002-url-metadata-consistency.md)。Worker ID 必須以 lease 或集中註冊避免重複；clock rollback 時 worker 必須使用 logical clock、等待追平，或停止發號，不能繼續產生可能重複的 ID。
+
+完整 64-bit ID 的 Base62 表示最長 11 字元；不能把 code 直接截短成固定 8 字元。若要固定長度，須重新驗證位元配置、服務壽命與尖峰容量。
 
 ## Consequences
 
@@ -57,7 +59,7 @@ DB conditional create 保留為最後的 correctness guard。Worker ID 必須以
 - Clock rollback：logical clock、NTP alert、halt worker。
 - Worker ID collision：lease/registration 與 fencing token。
 - Sequence overflow：block、增加 worker 或調整 bit allocation。
-- DB conditional conflict：有限次 regenerate/retry，超限回 `503`。
+- `shortCode` 唯一性衝突：有限次重新發號，超限回 `503`；冪等 key 衝突則讀回原結果，不重新發號。
 
 ## Validation
 
