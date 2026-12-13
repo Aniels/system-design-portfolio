@@ -1040,10 +1040,10 @@
             <tr data-check="health"><td><span lang="zh-Hant">健康檢查</span><span lang="en">Health check</span></td><td><code>200</code></td></tr>
             <tr data-check="unauthenticated"><td><span lang="zh-Hant">未認證建立</span><span lang="en">Unauthenticated create</span></td><td><code>401</code></td></tr>
             <tr data-check="destination-guard"><td><span lang="zh-Hant">目的地不在 PoC 允許清單</span><span lang="en">Destination not on the PoC allow list</span></td><td><code>400</code></td></tr>
-            <tr data-check="concurrent-create"><td><span lang="zh-Hant">同 key 併發建立四次</span><span lang="en">Four concurrent creates with the same key</span></td><td><span lang="zh-Hant"><code>201 / 201 / 201 / 201</code>；1 次新建、3 次冪等命中，皆回傳同一短碼</span><span lang="en"><code>201 / 201 / 201 / 201</code>; 1 new create and 3 idempotent hits, all returning the same code</span></td></tr>
-            <tr data-check="replay"><td><span lang="zh-Hant">同 key、同內容重送</span><span lang="en">Replay with the same key and body</span></td><td><span lang="zh-Hant"><code>201</code>；回傳原短碼</span><span lang="en"><code>201</code>; original code returned</span></td></tr>
+            <tr data-check="concurrent-create"><td><span lang="zh-Hant">同 key 併發建立四次</span><span lang="en">Four concurrent creates with the same key</span></td><td><code>201 / 201 / 201 / 201</code><span lang="zh-Hant">；1 次新建、3 次冪等命中，皆回傳同一短碼</span><span lang="en">; 1 new create and 3 idempotent hits, all returning the same code</span></td></tr>
+            <tr data-check="replay"><td><span lang="zh-Hant">同 key、同內容重送</span><span lang="en">Replay with the same key and body</span></td><td><code>201</code><span lang="zh-Hant">；回傳原短碼</span><span lang="en">; original code returned</span></td></tr>
             <tr data-check="conflict"><td><span lang="zh-Hant">同 key、不同內容</span><span lang="en">Same key, different body</span></td><td><code>409</code></td></tr>
-            <tr data-check="redirect"><td><span lang="zh-Hant">讀取有效短網址</span><span lang="en">Read a valid short URL</span></td><td><span lang="zh-Hant"><code>302</code>；<code>Location</code> 完全一致，<code>Cache-Control: no-store</code></span><span lang="en"><code>302</code>; exact <code>Location</code> match, <code>Cache-Control: no-store</code></span></td></tr>
+            <tr data-check="redirect"><td><span lang="zh-Hant">讀取有效短網址</span><span lang="en">Read a valid short URL</span></td><td><code>302</code><span lang="zh-Hant">；<code>Location</code> 完全一致，<code>Cache-Control: no-store</code></span><span lang="en">; exact <code>Location</code> match, <code>Cache-Control: no-store</code></span></td></tr>
             <tr data-check="unknown"><td><span lang="zh-Hant">查詢不存在的短碼</span><span lang="en">Look up an unknown code</span></td><td><code>404</code></td></tr>
             <tr data-check="expiry"><td><span lang="zh-Hant">到期前與到期後</span><span lang="en">Before and after expiry</span></td><td><code>302 → 410</code></td></tr>
           </tbody>
@@ -1061,9 +1061,9 @@
               <tr><th scope="col"><span lang="zh-Hant">目標 RPS</span><span lang="en">Target RPS</span></th><th scope="col"><span lang="zh-Hant">送出 RPS</span><span lang="en">Sent RPS</span></th><th scope="col"><span lang="zh-Hant">成功／送出</span><span lang="en">Succeeded / sent</span></th><th scope="col"><span lang="zh-Hant">錯誤／未送</span><span lang="en">Errors / unsent</span></th><th scope="col">P50</th><th scope="col">P95</th><th scope="col">P99</th><th scope="col"><span lang="zh-Hant">P99 名次後樣本</span><span lang="en">Samples past P99 rank</span></th><th scope="col"><span lang="zh-Hant">判定</span><span lang="en">Result</span></th></tr>
             </thead>
             <tbody>
-              <tr data-rate="25"><th scope="row">25</th><td>25.0</td><td>750 / 750</td><td>0 / 0</td><td>13.0 ms</td><td>17.3 ms</td><td>25.5 ms</td><td>7</td><td class="pass-text"><span lang="zh-Hant">達標</span><span lang="en">Pass</span></td></tr>
-              <tr data-rate="75"><th scope="row">75</th><td>75.0</td><td>2,250 / 2,250</td><td>0 / 0</td><td>11.8 ms</td><td>18.7 ms</td><td>94.0 ms</td><td>22</td><td class="fail-text"><span lang="zh-Hant">未達標</span><span lang="en">Fail</span></td></tr>
-              <tr data-rate="150"><th scope="row">150</th><td>149.9</td><td>4,497 / 4,497</td><td>0 / 3</td><td>11.4 ms</td><td>81.8 ms</td><td>127.4 ms</td><td>44</td><td class="fail-text"><span lang="zh-Hant">未達標</span><span lang="en">Fail</span></td></tr>
+              <tr data-rate="25"><th scope="row">25</th><td>25.0</td><td>750 / 750</td><td>0 / 0</td><td>13.0 ms</td><td>17.3 ms</td><td>25.5 ms</td><td>7</td><td class="pass-text" data-text-en="Pass">達標</td></tr>
+              <tr data-rate="75"><th scope="row">75</th><td>75.0</td><td>2,250 / 2,250</td><td>0 / 0</td><td>11.8 ms</td><td>18.7 ms</td><td>94.0 ms</td><td>22</td><td class="fail-text" data-text-en="Fail">未達標</td></tr>
+              <tr data-rate="150"><th scope="row">150</th><td>149.9</td><td>4,497 / 4,497</td><td>0 / 3</td><td>11.4 ms</td><td>81.8 ms</td><td>127.4 ms</td><td>44</td><td class="fail-text" data-text-en="Fail">未達標</td></tr>
             </tbody>
           </table>
         </div>
