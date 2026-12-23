@@ -67,6 +67,8 @@
 
 ## Reusable Notes
 
+- [Azure SQL 選型指南｜互動簡報](tradeoff-notes/azure-sql-selection.html) — 下載 HTML 後用瀏覽器開啟。從跨庫交易、OS 相依與流量尖峰判斷搬遷方案，附五個選型情境。
+
 - [OpenTelemetry in Azure Observability: Roles, Data Flow, and Trade-offs](tradeoff-notes/opentelemetry-azure-observability.md)
 - [Kafka vs RabbitMQ — Queue vs Log Is No Longer Enough](tradeoff-notes/kafka-vs-rabbitmq-workload-semantics.md)
 - [Distributed Systems Testing Strategy — Invariants, Faults, Recovery](tradeoff-notes/distributed-systems-testing-invariants-faults-recovery.md)
