@@ -1,0 +1,38 @@
+name: Service acceptance
+on:
+  push:
+    paths: ['services/**', '.github/workflows/services.yml', 'tradeoff-notes/examples/commit_boundary.py']
+  pull_request:
+    paths: ['services/**', '.github/workflows/services.yml', 'tradeoff-notes/examples/commit_boundary.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python3 tradeoff-notes/examples/commit_boundary.py
+      - run: |
+          cd services
+          node --check console.js
+          node --test
+          systemd-analyze verify ./aj@.service
+          sh demo.sh &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          sleep 2
+          sh smoke.sh
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/aj"
+          . "$RUNNER_TEMP/aj/bin/activate"
+          pip install playwright
+          python -m playwright install chromium --only-shell
+          cd services
+          python ui_test.py

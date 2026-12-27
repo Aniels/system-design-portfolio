@@ -1,69 +1,30 @@
-# System Design Portfolio
+# Niels Chiu · Cloud architecture & distributed systems
 
-這個 repository 用來累積可公開展示的系統設計案例，作為應徵 **Solution Architect、Cloud Architect、System Architect、Staff/Principal Engineer** 等職位時的作品集。
+I use small, runnable services to test architectural decisions. These two examples explore what happens when a response is lost, two writers compete, or a transaction fails halfway through.
 
-作品集不只呈現架構圖，也記錄需求假設、容量估算、資料模型、API、可靠性、資安、成本與技術取捨，讓每個設計都能被檢驗與討論。
+[Run both services](services/README.md) · [HTTP tests](services/service.test.mjs) · [Deployment & recovery](services/OPERATIONS.md) · [Azure design](case-studies/01-url-shortener/README.md)
 
-## Portfolio Roadmap
+## 先跑兩個服務
 
-| # | Case study | 核心能力 | 狀態 | 完成度 |
-|---|---|---|---|---:|
-| 01 | [URL Shortener](case-studies/01-url-shortener/README.md) · [3 分鐘展示](case-studies/01-url-shortener/presentation.html) | 多層快取、SQL 冪等交易、Azure 入口容量與容錯 | [單區 PoC 已測](case-studies/01-url-shortener/presentation.html#evidence)；全球設計待驗證 | TBD |
-| 02 | [Global Rate Limiter](case-studies/02-global-rate-limiter/README.md) | Distributed quota、lease、failure policy | In progress | TBD |
-| 03 | [Notification System](case-studies/03-notification-system/README.md) | Event-driven、retry、idempotency | In progress | TBD |
-| 04 | [Chat System](case-studies/04-chat-system/README.md) | WebSocket、ordering、presence | Planned | 0% |
-| 05 | [Cloud Storage](case-studies/05-cloud-storage/README.md) | Chunking、sync、metadata | Planned | 0% |
-| 06 | [Social Feed](case-studies/06-social-feed/README.md) | Fan-out、timeline、celebrity problem | Planned | 0% |
-| 07 | [Video Streaming](case-studies/07-video-streaming/README.md) | CDN、transcoding、adaptive bitrate | Planned | 0% |
-| 08 | [Ride-hailing](case-studies/08-ride-hailing/README.md) | Geospatial index、matching、realtime | Planned | 0% |
-| 09 | [Distributed Job Scheduler](case-studies/09-distributed-job-scheduler/README.md) | Lease、leader election、execution semantics | Planned | 0% |
-| 10 | [Global Load Balancer](case-studies/10-global-load-balancer/README.md) | Anycast、DNS、health probe、failover | In progress | TBD |
+Linux 或 macOS 使用 Node.js 24。示範會建立兩個隔離的暫存資料庫，結束後清除資料。
 
-> URL Shortener 的 SQL-first 是優先驗證的設計，不是部署成果。Azure 入口配額與切換、SQL 容量與分片、跨區可見性／RPO／RTO，以及相同 SLO 下的成本，都是尚未通過的上線門檻。既有 Cosmos 試算只作比較，不是 SQL 方案報價。
-
-## Repository Structure
-
-```text
-.
-├── case-studies/            # 每題完整設計與面試版摘要
-├── architecture-diagrams/   # Mermaid、draw.io、SVG 與 PNG
-├── tradeoff-notes/          # 跨案例的技術選型與取捨
-├── adr/                     # Architecture Decision Records
-├── docs/                    # 模板、估算速查與檢核表
-└── .github/                 # Issue template 與協作設定
+```sh
+git clone https://github.com/Aniels/system-design-portfolio.git
+cd system-design-portfolio/services
+node --test
+sh demo.sh
 ```
 
-## Definition of Done
+| 面試展示 | 可以實際驗證的行為 | 深入閱讀 |
+|---|---|---|
+| **短網址管理** · 8311 | 建立連結、重送、重新啟動、撤銷。比較重送的短碼與撤銷前後的 302／410。 | [操作與 API](services/README.md#短網址) · [SQL 選型](case-studies/01-url-shortener/database-selection.md) |
+| **會員與庫存** · 8312 | 兩個程序從 100 箱中分別預留 80 與 60 箱，只允許一筆成功。模擬寫入事件失敗，檢查庫存能否回復。 | [操作與 API](services/README.md#會員與庫存) · [交易邊界](tradeoff-notes/registration-and-stock-reservation.md) |
 
-每個 case study 至少應包含：
+## What the evidence covers
 
-1. 問題定義、功能與非功能需求
-2. 明確的規模假設與容量估算
-3. API、資料模型及 partition key
-4. High-level architecture 與關鍵資料流
-5. 一致性、可用性、延遲與成本取捨
-6. Failure modes、重試、冪等與災難復原
-7. Security、privacy、observability 與測試方法
-8. Bottleneck、替代方案與演進路線
-9. 五分鐘面試講解版
-
-## Recommended Workflow
-
-1. 從 [System Design Template](docs/design-template.md) 複製章節。
-2. 先寫需求與 SLO，再選技術。
-3. 使用 [Capacity Estimation Cheatsheet](docs/capacity-estimation-cheatsheet.md) 驗證量級。
-4. 將重要選擇記錄成 ADR。
-5. 用 [Interview Checklist](docs/interview-checklist.md) 進行自評。
-6. 透過 GitHub Issue 追蹤缺口，每個 case study 使用獨立 PR。
-
-## Current Priorities
-
-目前優先把已討論過的四題整理成完整案例：
-
-1. URL Shortener：完成 benchmark、RPO/RTO 與 cost validation。
-2. Global Rate Limiter。
-3. Notification System。
-4. Global Load Balancer。
+- **單機服務** · [交易實作](services/store.mjs)使用 SQLite 本機磁碟。兩個服務各自管理資料和金鑰，提供管理畫面、API、備份與回滾流程。[上線前檢查](services/OPERATIONS.md)列出尚待實機驗收的部分。
+- **Azure SQL 實驗** · [原始壓測紀錄](case-studies/01-url-shortener/poc/load-result.json)來自另一個單區 PoC。25、75、150 目標 RPS 的 P99 分別為 25.5、94.0、127.4 ms，只有第一段低於 50 ms。每段僅 30 秒，尚無法判定根因或最大容量。
+- **全球系統設計** · [三分鐘離線簡報](case-studies/01-url-shortener/presentation.html)討論如何決定交易邊界、讀取快取和入口容量。全球效能與跨區復原仍待驗證。
 
 ## Reusable Notes
 
@@ -86,6 +47,42 @@
 
 - [ADR-0001: URL Short Code Generation](adr/0001-url-short-code-generation.md)
 - [ADR-0002: URL Metadata Consistency and Replication Baseline](adr/0002-url-metadata-consistency.md)
+
+<details>
+<summary>研究清單與後續規劃</summary>
+
+## Portfolio Roadmap
+
+| # | Case study | 核心能力 | 狀態 |
+|---|---|---|---|
+| 01 | [URL Shortener](case-studies/01-url-shortener/README.md) · [3 分鐘展示](case-studies/01-url-shortener/presentation.html) | 多層快取、SQL 冪等交易、Azure 入口容量與容錯 | [單區 PoC 已測](case-studies/01-url-shortener/presentation.html#evidence)；全球設計待驗證 |
+| 02 | [Global Rate Limiter](case-studies/02-global-rate-limiter/README.md) | Distributed quota、lease、failure policy | In progress |
+| 03 | [Notification System](case-studies/03-notification-system/README.md) | Event-driven、retry、idempotency | In progress |
+| 04 | [Chat System](case-studies/04-chat-system/README.md) | WebSocket、ordering、presence | Planned |
+| 05 | [Cloud Storage](case-studies/05-cloud-storage/README.md) | Chunking、sync、metadata | Planned |
+| 06 | [Social Feed](case-studies/06-social-feed/README.md) | Fan-out、timeline、celebrity problem | Planned |
+| 07 | [Video Streaming](case-studies/07-video-streaming/README.md) | CDN、transcoding、adaptive bitrate | Planned |
+| 08 | [Ride-hailing](case-studies/08-ride-hailing/README.md) | Geospatial index、matching、realtime | Planned |
+| 09 | [Distributed Job Scheduler](case-studies/09-distributed-job-scheduler/README.md) | Lease、leader election、execution semantics | Planned |
+| 10 | [Global Load Balancer](case-studies/10-global-load-balancer/README.md) | Anycast、DNS、health probe、failover | In progress |
+
+> URL Shortener 的 SQL-first 是優先驗證的設計，不是部署成果。Azure 入口配額與切換、SQL 容量與分片、跨區可見性／RPO／RTO，以及相同 SLO 下的成本，都是尚未通過的上線門檻。既有 Cosmos 試算只作比較，不是 SQL 方案報價。
+
+## Definition of Done
+
+每個 case study 至少應包含：
+
+1. 問題定義、功能與非功能需求
+2. 明確的規模假設與容量估算
+3. API、資料模型及 partition key
+4. High-level architecture 與關鍵資料流
+5. 一致性、可用性、延遲與成本取捨
+6. Failure modes、重試、冪等與災難復原
+7. Security、privacy、observability 與測試方法
+8. Bottleneck、替代方案與演進路線
+9. 五分鐘面試講解版
+
+</details>
 
 ## Author
 

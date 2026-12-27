@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__ · Architecture Journey</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#162c31;font:16px/1.6 system-ui,sans-serif}
+main{max-width:840px;margin:auto;padding:5vh 20px}header,footer{display:flex;justify-content:space-between;align-items:center;gap:8px}
+header,small,footer{font:12px/1.6 monospace;letter-spacing:1px;color:#476467}b{color:#006855}
+h1{font-size:clamp(28px,6vw,43px);margin:22px 0 6px}p{margin:0 0 20px;color:#526668}
+section{background:white;padding:22px;border:1px solid #d4dfdb;border-radius:12px;margin:16px 0}
+label{display:block;font-weight:600;margin-bottom:12px}input,select,button{font:inherit;border:1px solid #aabeb9;border-radius:7px;padding:10px 12px}
+input,select{display:block;width:100%;margin-top:5px;background:#fbfcfb;color:inherit}
+button{background:#006855;color:white;border-color:transparent;cursor:pointer;margin-right:8px}
+button.secondary{background:#e1ece9;color:#143f38}button:disabled{opacity:.5}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 monospace}
+article{background:#132d30;color:#cdf9e6;border-radius:12px;padding:20px;margin-bottom:18px}article small{color:#a4c7c1}
+</style>
+<main>
+<header><strong>AJ / OPERATIONS</strong><b id="health">檢查中</b></header>
+<h1>__TITLE__</h1><p>__DESC__</p>
+<section><label>管理金鑰<input type="password" id="token" autocomplete="off" placeholder="僅用於本頁請求，請勿分享畫面中的金鑰"></label>
+<form><label>操作<select id="action"></select></label><div id="fields"></div>
+<button>執行</button><button type="button" class="secondary" id="retry" disabled>重送同一請求</button></form></section>
+<article aria-live="polite"><small id="status">RESPONSE</small><pre id="result">等待操作</pre></article>
+<footer><span>ARCHITECTURE JOURNEY</span><button class="secondary" id="clear">清除工作階段</button></footer>
+</main>
+<script src="/console.js"></script>
+</html>

@@ -1,0 +1,15 @@
+{$LINK_DOMAIN} {
+    @redirect {
+        method GET HEAD
+        path_regexp short "^/r/[A-Za-z0-9_-]{16}$"
+    }
+    handle @redirect {
+        reverse_proxy 127.0.0.1:8311 {
+            header_up -Authorization
+            header_up -Cookie
+        }
+    }
+    handle {
+        respond 404
+    }
+}

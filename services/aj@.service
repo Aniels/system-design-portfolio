@@ -1,0 +1,35 @@
+[Unit]
+Description=Architecture Journey %i API
+After=network.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=exec
+DynamicUser=yes
+StateDirectory=aj-%i
+StateDirectoryMode=0700
+WorkingDirectory=/opt/aj/current
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=/etc/aj/%i.env
+LoadCredential=token:/etc/aj/%i.key
+ExecStart=/bin/sh /opt/aj/current/run.sh %i
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=25
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_UNIX AF_INET6
+CapabilityBoundingSet=
+MemoryMax=384M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

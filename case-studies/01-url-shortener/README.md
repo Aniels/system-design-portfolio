@@ -1,5 +1,7 @@
 # Design a Global URL Shortener
 
+[執行單機短網址服務](../../services/README.md#短網址) · [部署與回滾](../../services/OPERATIONS.md)。這是獨立的 SQLite 版本，以下 Azure PoC 的測量結果僅適用於原實驗。
+
 **面試入口：[3 分鐘互動 Azure 架構圖](presentation.html)** · 下載單一 HTML 即可離線開啟；按主題切換重點，或看下方的 [3 分鐘講解順序](#15-interview-summary)。
 
 - [資料庫選型](database-selection.md)：目前先驗證 SQL single-primary + geo read replicas；同庫交易原子提交 mapping 和冪等回應。
