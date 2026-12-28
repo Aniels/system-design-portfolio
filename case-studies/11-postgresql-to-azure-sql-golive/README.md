@@ -1,5 +1,7 @@
 # PostgreSQL → Azure SQL：定位延遲、線上初始複製與 go-live 實測
 
+[兩輪事件時間報告](TIMELINE-REPORT.md)：同尺度Gantt、平行作業、切換最後幾秒放大，以及每個窗口的起訖、持續時間與原始證據。
+
 **實測結果：PASS；21/21 項檢查通過。** 第二輪保持相同 Azure SQL Basic 5 DTU，來源本機 PostgreSQL 17.12，使用合成資料。信心：對本次實測高；對 production 容量與任意 schema 相容性未確認。
 
 ## 延遲為什麼高：事實、推論與反證

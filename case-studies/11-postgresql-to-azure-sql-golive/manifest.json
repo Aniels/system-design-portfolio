@@ -1,5 +1,5 @@
 {
-  ".gitignore": "19def2e0cdfff00bd42c7e41931624beeca801c58ae255625242dc9f2b1d0be9",
+  ".gitignore": "13ef949ed1e94edf1521ea7aa05d25702edbaa3c05a9900088c6594c64d911df",
   "evidence/v1/closeout.json": "a0a7cee683ac4f898481b52cfdfd1f66e2b8cadd1d41a7c5e6b01d68a9c4dd1a",
   "evidence/v1/cutover-comparison.json": "ad05549a6debcd3218e524344a88a81da3aa0cfb2ae0ccee59ce4e714cb4ff6e",
   "evidence/v1/database.json": "676a321017947427f07a346797e33465e2ffb90d5957c90ee570b2ba0405d5db",
@@ -45,9 +45,13 @@
   "evidence/v2/stopped-container.txt": "1978d0dc061752ccc280c12735aa9092ae62911394715d01ce212cc2bff9efb3",
   "evidence/v2/target-ledger.json": "df1cf4f18877b5e9edf508044795ae310871fcdfac69fe5c0ef4a4620e055321",
   "evidence/v2/timeline.jsonl": "dca5df5544a542cce43ce033f1a3e2963a91ec8125ed5edeaa1c046a7bd22c8b",
-  "README.md": "445315bcaadefc9789d5a1ac82a2b1c6ef6ccfea56f02c0e771aab462322f816",
+  "README.md": "1a7ee9b06c9caf5ffb19c350ced9fa917e0482b43d46a9638751b03fe9f53d3b",
   "requirements-lock.txt": "6e6b461cb5bd1681e709006ccca2c3e57a812dd9932505ab885c77efaf0b7717",
   "RUNBOOK.md": "c3d359cd1bdd2291869085a62ed271079a934a71f38ad1ab1c1b5dfe2448c709",
+  "scripts/timeline/generate.py": "fa0f49295fdaafa5e72f0b06e9151f94272ca7d8f658cf690f17d1e76c2348d8",
+  "scripts/timeline/refresh_manifest.py": "cd24ee6742b855cf589fce6bbc3e81a1287650b0532f0587738aa9a0b54988d3",
+  "scripts/timeline/requirements.txt": "de950d3b75e4ad1a760c121533e06390c84574f7dd0b53c0eaa742ab6d5c2f38",
+  "scripts/timeline/verify.py": "c91b212a03dc7ec5d261c6f6309f5e4186e703081a9e2315f0faa74373151565",
   "scripts/v1/app-route.json": "54e0e82cb654a822325b16bbb308d6a388b9e2e65f36ddf90a575c5d41ff6081",
   "scripts/v1/app.py": "369d6a2c409f3ce943c04f4bfe5fedc7577cb6fb110fe242b056b1b830f38f1e",
   "scripts/v1/build_report.py": "85faca54e4691f513db74c0407c85436a6c20ec82476350a2439040f36ce94f2",
@@ -79,5 +83,14 @@
   "scripts/v2/RUNBOOK.md": "c3d359cd1bdd2291869085a62ed271079a934a71f38ad1ab1c1b5dfe2448c709",
   "scripts/v2/source.sql": "56b6fe0674f34ece0f5c7cdb190865d33d29731d43478d3dbf6b541e541a1c21",
   "scripts/v2/target.sql": "a1fadd93ae616f9c87a00f5320f8194a52a35dd5fbb4f3cdc86d538d4c2e0559",
-  "scripts/v2/validate_artifacts.py": "acd872a19a2dc45ea635d4325f9ef55aeb2b32e35ffd057726d557dcd210e29f"
+  "scripts/v2/validate_artifacts.py": "acd872a19a2dc45ea635d4325f9ef55aeb2b32e35ffd057726d557dcd210e29f",
+  "timeline/cutover-detail.png": "d296305149f52ca954f6c82cf25c73e6f90b4ba98167d2e8b6f3ff2604cf6de5",
+  "timeline/cutover-detail.svg": "a1f3fb71df9ca3c3600258004a91797c020adb3a80cab06ae56cd4f093c1bc51",
+  "timeline/events.csv": "521e3599cf591b5e7e6ba6626cc0e78c2ebb55a5005259eff2f740631223293b",
+  "timeline/intervals.csv": "d3ba5d694e4127f3ea3199f5596ffa222872ef0a6467a5e7a8b775cc21c6783f",
+  "timeline/migration-overview.png": "6579ea2bd9a54c6a751c6dd738e153c21d611b8e12df5d40aed012dbb4cedbcb",
+  "timeline/migration-overview.svg": "7a4d716b2b51b9c90fa662c91f9c7a74572bb2fdc613c0c42afd66c1937c57da",
+  "timeline/timeline-data.json": "f6d9a844cfe19402509d28363176156b544128b228908daf6c499261d179fc8d",
+  "timeline/verification.json": "f8095a0f72538d985cee42e3c2ffb0d94682f2706d1fd95fd141f1a8c523ad28",
+  "TIMELINE-REPORT.md": "51c1c8245135bb20bb39f90661cfad29de3fa3087011fdb43abbfd38647b7fb2"
 }
