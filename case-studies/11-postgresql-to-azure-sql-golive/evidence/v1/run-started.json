@@ -1,0 +1,16 @@
+{
+  "utc": "2026-12-28T10:34:22.304570+00:00",
+  "versions": {
+    "postgres": "PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+    "sql_server": "Microsoft SQL Azure (RTM) - 12.0.2000.8 \n\tDec  5 2026 07:51:48 \n\tCopyright (C) 2026 Microsoft Corporation\n",
+    "python": "3.13.7 (tags/v3.13.7:bcee1c3, Aug 14 2025, 14:15:11) [MSC v.1944 64 bit (AMD64)]",
+    "odbc": [
+      "SQL Server",
+      "ODBC Driver 17 for SQL Server",
+      "Microsoft Access Driver (*.mdb, *.accdb)",
+      "Microsoft Excel Driver (*.xls, *.xlsx, *.xlsm, *.xlsb)",
+      "Microsoft Access Text Driver (*.txt, *.csv)",
+      "Microsoft Access dBASE Driver (*.dbf, *.ndx, *.mdx)"
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "administratorLogin": "CloudSA53b7337e",
+  "administratorLoginPassword": null,
+  "administrators": {
+    "administratorType": "ActiveDirectory",
+    "azureAdOnlyAuthentication": true,
+    "login": "<ENTRA_ADMIN_LOGIN>",
+    "principalType": "User",
+    "sid": "<REDACTED_GUID>",
+    "tenantId": "<REDACTED_GUID>"
+  },
+  "createMode": null,
+  "externalGovernanceStatus": "Disabled",
+  "federatedClientId": null,
+  "fullyQualifiedDomainName": "<SQL_SERVER>.database.windows.net",
+  "id": "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<LAB_RESOURCE_GROUP>/providers/Microsoft.Sql/servers/<SQL_SERVER>",
+  "identity": null,
+  "isIPv6Enabled": null,
+  "keyId": null,
+  "kind": "v12.0",
+  "location": "eastasia",
+  "minimalTlsVersion": "1.2",
+  "name": "<SQL_SERVER>",
+  "primaryUserAssignedIdentityId": null,
+  "privateEndpointConnections": [],
+  "publicNetworkAccess": "Enabled",
+  "resourceGroup": "<LAB_RESOURCE_GROUP>",
+  "restrictOutboundNetworkAccess": "Disabled",
+  "retentionDays": -1,
+  "state": "Ready",
+  "tags": {
+    "purpose": "migration-rehearsal",
+    "resource group": "<LAB_RESOURCE_GROUP>"
+  },
+  "type": "Microsoft.Sql/servers",
+  "version": "12.0",
+  "workspaceFeature": null
+}

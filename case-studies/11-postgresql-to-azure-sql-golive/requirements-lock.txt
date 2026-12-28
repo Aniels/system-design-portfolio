@@ -1,0 +1,16 @@
+azure-core==1.41.0
+azure-identity==1.27.1
+certifi==2026.11.20
+cffi==2.1.1
+charset-normalizer==3.5.3
+cryptography==51.0.1
+idna==3.22
+msal==1.40.0
+msal-extensions==1.3.1
+psycopg2-binary==2.9.13
+pycparser==3.12
+PyJWT==2.15.1
+pyodbc==5.5.0
+requests==2.34.2
+typing_extensions==4.16.0
+urllib3==2.8.1

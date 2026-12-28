@@ -1,0 +1,10 @@
+{
+  "server": "<SQL_SERVER>",
+  "subscription": "<SUBSCRIPTION_ID>",
+  "database": "golive_lab",
+  "location": "eastasia",
+  "pg_port": 55432,
+  "resource_group": "<LAB_RESOURCE_GROUP>",
+  "container": "pg-golive-lab",
+  "client_ip": "<CLIENT_IP>"
+}

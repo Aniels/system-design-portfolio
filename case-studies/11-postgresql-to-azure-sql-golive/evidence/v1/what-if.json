@@ -1,0 +1,91 @@
+{
+  "changes": [
+    {
+      "after": {
+        "apiVersion": "2026-11-01-preview",
+        "id": "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<LAB_RESOURCE_GROUP>/providers/Microsoft.Sql/servers/<SQL_SERVER>",
+        "location": "eastasia",
+        "name": "<SQL_SERVER>",
+        "properties": {
+          "administrators": {
+            "administratorType": "ActiveDirectory",
+            "azureADOnlyAuthentication": true,
+            "login": "*******",
+            "principalType": "User",
+            "sid": "<REDACTED_GUID>",
+            "tenantId": "<REDACTED_GUID>"
+          },
+          "minimalTlsVersion": "1.2",
+          "publicNetworkAccess": "Enabled"
+        },
+        "resourceGroup": "<LAB_RESOURCE_GROUP>",
+        "tags": {
+          "purpose": "migration-rehearsal",
+          "resource group": "<LAB_RESOURCE_GROUP>"
+        },
+        "type": "Microsoft.Sql/servers"
+      },
+      "before": null,
+      "changeType": "Create",
+      "delta": null,
+      "deploymentId": null,
+      "extension": null,
+      "identifiers": null,
+      "resourceId": "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<LAB_RESOURCE_GROUP>/providers/Microsoft.Sql/servers/<SQL_SERVER>",
+      "symbolicName": null,
+      "unsupportedReason": null
+    },
+    {
+      "after": {
+        "apiVersion": "2026-11-01-preview",
+        "id": "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<LAB_RESOURCE_GROUP>/providers/Microsoft.Sql/servers/<SQL_SERVER>/databases/golive_lab",
+        "location": "eastasia",
+        "name": "golive_lab",
+        "properties": {
+          "maxSizeBytes": 2147483648,
+          "zoneRedundant": false
+        },
+        "resourceGroup": "<LAB_RESOURCE_GROUP>",
+        "sku": {
+          "name": "Basic"
+        },
+        "type": "Microsoft.Sql/servers/databases"
+      },
+      "before": null,
+      "changeType": "Create",
+      "delta": null,
+      "deploymentId": null,
+      "extension": null,
+      "identifiers": null,
+      "resourceId": "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<LAB_RESOURCE_GROUP>/providers/Microsoft.Sql/servers/<SQL_SERVER>/databases/golive_lab",
+      "symbolicName": null,
+      "unsupportedReason": null
+    },
+    {
+      "after": {
+        "apiVersion": "2026-11-01-preview",
+        "id": "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<LAB_RESOURCE_GROUP>/providers/Microsoft.Sql/servers/<SQL_SERVER>/firewallRules/LabClientOnly",
+        "name": "LabClientOnly",
+        "properties": {
+          "endIpAddress": "<CLIENT_IP>",
+          "startIpAddress": "<CLIENT_IP>"
+        },
+        "resourceGroup": "<LAB_RESOURCE_GROUP>",
+        "type": "Microsoft.Sql/servers/firewallRules"
+      },
+      "before": null,
+      "changeType": "Create",
+      "delta": null,
+      "deploymentId": null,
+      "extension": null,
+      "identifiers": null,
+      "resourceId": "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<LAB_RESOURCE_GROUP>/providers/Microsoft.Sql/servers/<SQL_SERVER>/firewallRules/LabClientOnly",
+      "symbolicName": null,
+      "unsupportedReason": null
+    }
+  ],
+  "diagnostics": null,
+  "error": null,
+  "potentialChanges": null,
+  "status": "Succeeded"
+}

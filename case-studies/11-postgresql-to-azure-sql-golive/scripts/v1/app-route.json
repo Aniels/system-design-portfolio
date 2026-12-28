@@ -1,0 +1,6 @@
+{
+  "engine": "azure-sql",
+  "server": "<SQL_SERVER>.database.windows.net",
+  "database": "golive_lab",
+  "switched_at": "2026-12-28T10:36:32.492138+00:00"
+}

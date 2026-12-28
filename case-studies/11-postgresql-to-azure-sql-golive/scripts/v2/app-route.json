@@ -1,0 +1,4 @@
+{
+  "engine": "azure-sql",
+  "schema": "r2c"
+}

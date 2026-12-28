@@ -1,0 +1,18 @@
+{
+  "accounts": {
+    "source_rows": 100,
+    "target_rows": 100,
+    "source_sum": 10000000,
+    "target_sum": 10000000,
+    "source_sha256": "a1de7f4fae2a5f7e1f96168fda90e1538df1a1d2a636c9098e036f6f5bae136b",
+    "target_sha256": "a1de7f4fae2a5f7e1f96168fda90e1538df1a1d2a636c9098e036f6f5bae136b"
+  },
+  "journal": {
+    "source_rows": 0,
+    "target_rows": 0,
+    "source_sum": 0,
+    "target_sum": 0,
+    "source_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "target_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  }
+}

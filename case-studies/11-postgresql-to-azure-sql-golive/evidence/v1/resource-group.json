@@ -1,0 +1,14 @@
+{
+  "id": "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<LAB_RESOURCE_GROUP>",
+  "location": "eastasia",
+  "managedBy": null,
+  "name": "<LAB_RESOURCE_GROUP>",
+  "properties": {
+    "provisioningState": "Succeeded"
+  },
+  "tags": {
+    "purpose": "migration-rehearsal",
+    "resource group": "<LAB_RESOURCE_GROUP>"
+  },
+  "type": "Microsoft.Resources/resourceGroups"
+}

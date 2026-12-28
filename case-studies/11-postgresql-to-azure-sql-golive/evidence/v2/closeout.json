@@ -1,0 +1,9 @@
+{
+  "firewall_removed": true,
+  "successful_source_db": "golive_v2c",
+  "utc": "2026-12-28T11:00:20.9138437Z",
+  "database_preserved": true,
+  "continues_billing": true,
+  "source_stopped": true,
+  "successful_target_schema": "r2c"
+}

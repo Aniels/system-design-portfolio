@@ -1,0 +1,134 @@
+{"utc": "2026-12-28T10:34:22.303012+00:00", "elapsed_s": 7.328, "event": "environment_verified", "postgres": "PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit", "sql_server": "Microsoft SQL Azure (RTM) - 12.0.2000.8 \n\tDec  5 2026 07:51:48 \n\tCopyright (C) 2026 Microsoft Corporation\n", "python": "3.13.7 (tags/v3.13.7:bcee1c3, Aug 14 2025, 14:15:11) [MSC v.1944 64 bit (AMD64)]", "odbc": ["SQL Server", "ODBC Driver 17 for SQL Server", "Microsoft Access Driver (*.mdb, *.accdb)", "Microsoft Excel Driver (*.xls, *.xlsx, *.xlsm, *.xlsb)", "Microsoft Access Text Driver (*.txt, *.csv)", "Microsoft Access dBASE Driver (*.dbf, *.ndx, *.mdx)"]}
+{"utc": "2026-12-28T10:34:22.605153+00:00", "elapsed_s": 7.63, "event": "slot_created_before_initial_copy", "slot": [["golive_slot", "0/1E0C608"]]}
+{"utc": "2026-12-28T10:34:29.577284+00:00", "elapsed_s": 14.602, "event": "assertion", "name": "initial_accounts_all_rows_equal", "passed": true, "source_rows": 100, "target_rows": 100, "source_sum": 10000000, "target_sum": 10000000, "source_sha256": "a1de7f4fae2a5f7e1f96168fda90e1538df1a1d2a636c9098e036f6f5bae136b", "target_sha256": "a1de7f4fae2a5f7e1f96168fda90e1538df1a1d2a636c9098e036f6f5bae136b"}
+{"utc": "2026-12-28T10:34:29.708316+00:00", "elapsed_s": 14.733, "event": "assertion", "name": "initial_journal_all_rows_equal", "passed": true, "source_rows": 0, "target_rows": 0, "source_sum": 0, "target_sum": 0, "source_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945", "target_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"}
+{"utc": "2026-12-28T10:34:29.709498+00:00", "elapsed_s": 14.734, "event": "initial_copy_complete", "rows": 100, "source_writers_running": false}
+{"utc": "2026-12-28T10:34:29.749445+00:00", "elapsed_s": 14.774, "event": "long_transaction_open", "xid": 755, "balance_delta": [-700, 700], "journal_id": 900001}
+{"utc": "2026-12-28T10:34:29.750582+00:00", "elapsed_s": 14.775, "event": "assertion", "name": "long_transaction_started", "passed": true}
+{"utc": "2026-12-28T10:34:29.774881+00:00", "elapsed_s": 14.799, "event": "short_transaction_committed", "index": 0}
+{"utc": "2026-12-28T10:34:30.292242+00:00", "elapsed_s": 15.317, "event": "short_transaction_committed", "index": 1}
+{"utc": "2026-12-28T10:34:30.809292+00:00", "elapsed_s": 15.834, "event": "short_transaction_committed", "index": 2}
+{"utc": "2026-12-28T10:34:31.325994+00:00", "elapsed_s": 16.35, "event": "short_transaction_committed", "index": 3}
+{"utc": "2026-12-28T10:34:31.845313+00:00", "elapsed_s": 16.87, "event": "short_transaction_committed", "index": 4}
+{"utc": "2026-12-28T10:34:32.370612+00:00", "elapsed_s": 17.395, "event": "short_transaction_committed", "index": 5}
+{"utc": "2026-12-28T10:34:32.891000+00:00", "elapsed_s": 17.915, "event": "short_transaction_committed", "index": 6}
+{"utc": "2026-12-28T10:34:33.411327+00:00", "elapsed_s": 18.436, "event": "short_transaction_committed", "index": 7}
+{"utc": "2026-12-28T10:34:33.928839+00:00", "elapsed_s": 18.953, "event": "short_transaction_committed", "index": 8}
+{"utc": "2026-12-28T10:34:34.173341+00:00", "elapsed_s": 19.198, "event": "cdc_target_committed", "commit_lsn": "0/1E0CA30", "xid": 756, "changes": 6, "journal_ids": [1000]}
+{"utc": "2026-12-28T10:34:34.174360+00:00", "elapsed_s": 19.199, "event": "fault_injected_after_target_commit_before_source_ack", "commit_lsn": "0/1E0CA30"}
+{"utc": "2026-12-28T10:34:34.448896+00:00", "elapsed_s": 19.473, "event": "short_transaction_committed", "index": 9}
+{"utc": "2026-12-28T10:34:34.967669+00:00", "elapsed_s": 19.992, "event": "short_transaction_committed", "index": 10}
+{"utc": "2026-12-28T10:34:35.485741+00:00", "elapsed_s": 20.51, "event": "short_transaction_committed", "index": 11}
+{"utc": "2026-12-28T10:34:36.008950+00:00", "elapsed_s": 21.033, "event": "short_transaction_committed", "index": 12}
+{"utc": "2026-12-28T10:34:36.523942+00:00", "elapsed_s": 21.548, "event": "short_transaction_committed", "index": 13}
+{"utc": "2026-12-28T10:34:37.044039+00:00", "elapsed_s": 22.068, "event": "short_transaction_committed", "index": 14}
+{"utc": "2026-12-28T10:34:37.561444+00:00", "elapsed_s": 22.586, "event": "short_transaction_committed", "index": 15}
+{"utc": "2026-12-28T10:34:38.076652+00:00", "elapsed_s": 23.101, "event": "short_transaction_committed", "index": 16}
+{"utc": "2026-12-28T10:34:38.197465+00:00", "elapsed_s": 23.222, "event": "cdc_duplicate_skipped", "commit_lsn": "0/1E0CA30", "xid": 756}
+{"utc": "2026-12-28T10:34:38.203669+00:00", "elapsed_s": 23.228, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E0CA30", "records": 8}
+{"utc": "2026-12-28T10:34:38.591080+00:00", "elapsed_s": 23.616, "event": "short_transaction_committed", "index": 17}
+{"utc": "2026-12-28T10:34:39.108659+00:00", "elapsed_s": 24.133, "event": "short_transaction_committed", "index": 18}
+{"utc": "2026-12-28T10:34:39.254924+00:00", "elapsed_s": 24.279, "event": "cdc_target_committed", "commit_lsn": "0/1E0CC78", "xid": 757, "changes": 5, "journal_ids": [1001]}
+{"utc": "2026-12-28T10:34:39.258251+00:00", "elapsed_s": 24.283, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E0CC78", "records": 7}
+{"utc": "2026-12-28T10:34:39.625767+00:00", "elapsed_s": 24.65, "event": "short_transaction_committed", "index": 19}
+{"utc": "2026-12-28T10:34:40.142650+00:00", "elapsed_s": 25.167, "event": "short_transaction_committed", "index": 20}
+{"utc": "2026-12-28T10:34:40.389441+00:00", "elapsed_s": 25.414, "event": "cdc_target_committed", "commit_lsn": "0/1E0CF08", "xid": 758, "changes": 6, "journal_ids": [1002]}
+{"utc": "2026-12-28T10:34:40.393926+00:00", "elapsed_s": 25.418, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E0CF08", "records": 8}
+{"utc": "2026-12-28T10:34:40.655990+00:00", "elapsed_s": 25.68, "event": "short_transaction_committed", "index": 21}
+{"utc": "2026-12-28T10:34:41.170986+00:00", "elapsed_s": 26.195, "event": "short_transaction_committed", "index": 22}
+{"utc": "2026-12-28T10:34:41.411636+00:00", "elapsed_s": 26.436, "event": "cdc_target_committed", "commit_lsn": "0/1E0D150", "xid": 759, "changes": 5, "journal_ids": [1003]}
+{"utc": "2026-12-28T10:34:41.415250+00:00", "elapsed_s": 26.44, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E0D150", "records": 7}
+{"utc": "2026-12-28T10:34:41.684544+00:00", "elapsed_s": 26.709, "event": "short_transaction_committed", "index": 23}
+{"utc": "2026-12-28T10:34:42.201552+00:00", "elapsed_s": 27.226, "event": "short_transaction_committed", "index": 24}
+{"utc": "2026-12-28T10:34:42.551322+00:00", "elapsed_s": 27.576, "event": "cdc_target_committed", "commit_lsn": "0/1E0D3E0", "xid": 760, "changes": 6, "journal_ids": [1004]}
+{"utc": "2026-12-28T10:34:42.554774+00:00", "elapsed_s": 27.579, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E0D3E0", "records": 8}
+{"utc": "2026-12-28T10:34:42.712791+00:00", "elapsed_s": 27.737, "event": "short_transaction_committed", "index": 25}
+{"utc": "2026-12-28T10:34:43.225029+00:00", "elapsed_s": 28.249, "event": "short_transaction_committed", "index": 26}
+{"utc": "2026-12-28T10:34:43.650948+00:00", "elapsed_s": 28.675, "event": "cdc_target_committed", "commit_lsn": "0/1E0D628", "xid": 761, "changes": 5, "journal_ids": [1005]}
+{"utc": "2026-12-28T10:34:43.653981+00:00", "elapsed_s": 28.678, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E0D628", "records": 7}
+{"utc": "2026-12-28T10:34:43.739224+00:00", "elapsed_s": 28.764, "event": "short_transaction_committed", "index": 27}
+{"utc": "2026-12-28T10:34:44.253699+00:00", "elapsed_s": 29.278, "event": "short_transaction_committed", "index": 28}
+{"utc": "2026-12-28T10:34:44.765688+00:00", "elapsed_s": 29.79, "event": "short_transaction_committed", "index": 29}
+{"utc": "2026-12-28T10:34:44.799847+00:00", "elapsed_s": 29.824, "event": "cdc_target_committed", "commit_lsn": "0/1E0D8B8", "xid": 762, "changes": 6, "journal_ids": [1006]}
+{"utc": "2026-12-28T10:34:44.802751+00:00", "elapsed_s": 29.827, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E0D8B8", "records": 8}
+{"utc": "2026-12-28T10:34:45.269570+00:00", "elapsed_s": 30.294, "event": "source_transaction_rolled_back", "journal_id": 888888}
+{"utc": "2026-12-28T10:34:45.820531+00:00", "elapsed_s": 30.845, "event": "cdc_target_committed", "commit_lsn": "0/1E0DB00", "xid": 763, "changes": 5, "journal_ids": [1007]}
+{"utc": "2026-12-28T10:34:45.823558+00:00", "elapsed_s": 30.848, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E0DB00", "records": 7}
+{"utc": "2026-12-28T10:34:46.986288+00:00", "elapsed_s": 32.011, "event": "cdc_target_committed", "commit_lsn": "0/1E0DD90", "xid": 764, "changes": 6, "journal_ids": [1008]}
+{"utc": "2026-12-28T10:34:46.989238+00:00", "elapsed_s": 32.014, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E0DD90", "records": 8}
+{"utc": "2026-12-28T10:34:48.065840+00:00", "elapsed_s": 33.09, "event": "cdc_target_committed", "commit_lsn": "0/1E0DFD8", "xid": 765, "changes": 5, "journal_ids": [1009]}
+{"utc": "2026-12-28T10:34:48.069988+00:00", "elapsed_s": 33.094, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E0DFD8", "records": 7}
+{"utc": "2026-12-28T10:34:49.211744+00:00", "elapsed_s": 34.236, "event": "cdc_target_committed", "commit_lsn": "0/1E0E280", "xid": 766, "changes": 6, "journal_ids": [1010]}
+{"utc": "2026-12-28T10:34:49.215283+00:00", "elapsed_s": 34.24, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E0E280", "records": 8}
+{"utc": "2026-12-28T10:34:50.192708+00:00", "elapsed_s": 35.217, "event": "cdc_target_committed", "commit_lsn": "0/1E0E4C8", "xid": 767, "changes": 5, "journal_ids": [1011]}
+{"utc": "2026-12-28T10:34:50.195987+00:00", "elapsed_s": 35.22, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E0E4C8", "records": 7}
+{"utc": "2026-12-28T10:34:51.352078+00:00", "elapsed_s": 36.377, "event": "cdc_target_committed", "commit_lsn": "0/1E0E758", "xid": 768, "changes": 6, "journal_ids": [1012]}
+{"utc": "2026-12-28T10:34:51.355173+00:00", "elapsed_s": 36.38, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E0E758", "records": 8}
+{"utc": "2026-12-28T10:34:52.334020+00:00", "elapsed_s": 37.358, "event": "cdc_target_committed", "commit_lsn": "0/1E0E9A0", "xid": 769, "changes": 5, "journal_ids": [1013]}
+{"utc": "2026-12-28T10:34:52.336933+00:00", "elapsed_s": 37.361, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E0E9A0", "records": 7}
+{"utc": "2026-12-28T10:34:53.486398+00:00", "elapsed_s": 38.511, "event": "cdc_target_committed", "commit_lsn": "0/1E0EC30", "xid": 770, "changes": 6, "journal_ids": [1014]}
+{"utc": "2026-12-28T10:34:53.489938+00:00", "elapsed_s": 38.514, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E0EC30", "records": 8}
+{"utc": "2026-12-28T10:34:54.490348+00:00", "elapsed_s": 39.515, "event": "cdc_target_committed", "commit_lsn": "0/1E0EE78", "xid": 771, "changes": 5, "journal_ids": [1015]}
+{"utc": "2026-12-28T10:34:54.493335+00:00", "elapsed_s": 39.518, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E0EE78", "records": 7}
+{"utc": "2026-12-28T10:34:54.500121+00:00", "elapsed_s": 39.525, "event": "maintenance_started_new_source_writes_disabled"}
+{"utc": "2026-12-28T10:34:54.509202+00:00", "elapsed_s": 39.534, "event": "assertion", "name": "new_source_write_rejected_during_drain", "passed": true, "sqlstate": "P0001"}
+{"utc": "2026-12-28T10:34:56.031626+00:00", "elapsed_s": 41.056, "event": "cdc_target_committed", "commit_lsn": "0/1E0F108", "xid": 772, "changes": 6, "journal_ids": [1016]}
+{"utc": "2026-12-28T10:34:56.034473+00:00", "elapsed_s": 41.059, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E0F108", "records": 8}
+{"utc": "2026-12-28T10:34:57.017839+00:00", "elapsed_s": 42.042, "event": "cdc_target_committed", "commit_lsn": "0/1E0F388", "xid": 773, "changes": 5, "journal_ids": [1017]}
+{"utc": "2026-12-28T10:34:57.031022+00:00", "elapsed_s": 42.055, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E0F388", "records": 7}
+{"utc": "2026-12-28T10:34:58.202898+00:00", "elapsed_s": 43.227, "event": "cdc_target_committed", "commit_lsn": "0/1E0F618", "xid": 774, "changes": 6, "journal_ids": [1018]}
+{"utc": "2026-12-28T10:34:58.214519+00:00", "elapsed_s": 43.239, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E0F618", "records": 8}
+{"utc": "2026-12-28T10:34:59.220168+00:00", "elapsed_s": 44.245, "event": "cdc_target_committed", "commit_lsn": "0/1E0F860", "xid": 775, "changes": 5, "journal_ids": [1019]}
+{"utc": "2026-12-28T10:34:59.230321+00:00", "elapsed_s": 44.255, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E0F860", "records": 7}
+{"utc": "2026-12-28T10:35:00.386012+00:00", "elapsed_s": 45.41, "event": "cdc_target_committed", "commit_lsn": "0/1E0FB70", "xid": 776, "changes": 6, "journal_ids": [1020]}
+{"utc": "2026-12-28T10:35:00.398037+00:00", "elapsed_s": 45.422, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E0FB70", "records": 8}
+{"utc": "2026-12-28T10:35:01.386645+00:00", "elapsed_s": 46.411, "event": "cdc_target_committed", "commit_lsn": "0/1E0FEB8", "xid": 777, "changes": 5, "journal_ids": [1021]}
+{"utc": "2026-12-28T10:35:01.398640+00:00", "elapsed_s": 46.423, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E0FEB8", "records": 7}
+{"utc": "2026-12-28T10:35:02.530760+00:00", "elapsed_s": 47.555, "event": "cdc_target_committed", "commit_lsn": "0/1E101E0", "xid": 778, "changes": 6, "journal_ids": [1022]}
+{"utc": "2026-12-28T10:35:02.543784+00:00", "elapsed_s": 47.568, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E101E0", "records": 8}
+{"utc": "2026-12-28T10:35:03.569414+00:00", "elapsed_s": 48.594, "event": "cdc_target_committed", "commit_lsn": "0/1E104A8", "xid": 779, "changes": 5, "journal_ids": [1023]}
+{"utc": "2026-12-28T10:35:03.580712+00:00", "elapsed_s": 48.605, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E104A8", "records": 7}
+{"utc": "2026-12-28T10:35:04.724981+00:00", "elapsed_s": 49.749, "event": "cdc_target_committed", "commit_lsn": "0/1E107B8", "xid": 780, "changes": 6, "journal_ids": [1024]}
+{"utc": "2026-12-28T10:35:04.734580+00:00", "elapsed_s": 49.759, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E107B8", "records": 8}
+{"utc": "2026-12-28T10:35:05.738756+00:00", "elapsed_s": 50.763, "event": "cdc_target_committed", "commit_lsn": "0/1E10A80", "xid": 781, "changes": 5, "journal_ids": [1025]}
+{"utc": "2026-12-28T10:35:05.749801+00:00", "elapsed_s": 50.774, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E10A80", "records": 7}
+{"utc": "2026-12-28T10:35:06.849282+00:00", "elapsed_s": 51.874, "event": "cdc_target_committed", "commit_lsn": "0/1E10D90", "xid": 782, "changes": 6, "journal_ids": [1026]}
+{"utc": "2026-12-28T10:35:06.859079+00:00", "elapsed_s": 51.884, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E10D90", "records": 8}
+{"utc": "2026-12-28T10:35:07.191384+00:00", "elapsed_s": 52.216, "event": "cdc_target_committed", "commit_lsn": "0/1E15328", "xid": 783, "changes": 0, "journal_ids": []}
+{"utc": "2026-12-28T10:35:07.202813+00:00", "elapsed_s": 52.227, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E15328", "records": 2}
+{"utc": "2026-12-28T10:35:08.190027+00:00", "elapsed_s": 53.214, "event": "cdc_target_committed", "commit_lsn": "0/1E155F0", "xid": 784, "changes": 5, "journal_ids": [1027]}
+{"utc": "2026-12-28T10:35:08.203392+00:00", "elapsed_s": 53.228, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E155F0", "records": 7}
+{"utc": "2026-12-28T10:35:09.309260+00:00", "elapsed_s": 54.334, "event": "cdc_target_committed", "commit_lsn": "0/1E15900", "xid": 785, "changes": 6, "journal_ids": [1028]}
+{"utc": "2026-12-28T10:35:09.320860+00:00", "elapsed_s": 54.345, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E15900", "records": 8}
+{"utc": "2026-12-28T10:35:10.291789+00:00", "elapsed_s": 55.316, "event": "cdc_target_committed", "commit_lsn": "0/1E15BC8", "xid": 786, "changes": 5, "journal_ids": [1029]}
+{"utc": "2026-12-28T10:35:10.303099+00:00", "elapsed_s": 55.328, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E15BC8", "records": 7}
+{"utc": "2026-12-28T10:35:10.631629+00:00", "elapsed_s": 55.656, "event": "cdc_target_committed", "commit_lsn": "0/1E15D28", "xid": 788, "changes": 0, "journal_ids": []}
+{"utc": "2026-12-28T10:35:10.646193+00:00", "elapsed_s": 55.671, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E15D28", "records": 3}
+{"utc": "2026-12-28T10:35:10.927496+00:00", "elapsed_s": 55.952, "event": "assertion", "name": "cutover_gate_rejects_active_long_transaction", "passed": true, "active_transactions": [[115, "lab-long-transfer", "idle in transaction", 40.920256]], "decision": "NO_GO"}
+{"utc": "2026-12-28T10:35:10.928240+00:00", "elapsed_s": 55.953, "event": "assertion", "name": "no_partial_long_transaction_visible", "passed": true, "source": [[1, 100000], [2, 100000]], "target": [[1, 100000], [2, 100000]]}
+{"utc": "2026-12-28T10:35:10.928569+00:00", "elapsed_s": 55.953, "event": "assertion", "name": "short_transactions_replicated_while_long_transaction_open", "passed": true, "target_short_transactions": 30}
+{"utc": "2026-12-28T10:35:10.936095+00:00", "elapsed_s": 55.961, "event": "slot_observation_during_long_transaction", "slot": [["golive_slot", "0/1E0C5D0", "0/1E15D28", 38800]]}
+{"utc": "2026-12-28T10:36:29.926959+00:00", "elapsed_s": 134.951, "event": "long_transaction_committed", "xid": 755, "duration_s": 120.177}
+{"utc": "2026-12-28T10:36:30.223419+00:00", "elapsed_s": 135.248, "event": "assertion", "name": "source_workload_threads_succeeded", "passed": true, "errors": []}
+{"utc": "2026-12-28T10:36:30.224275+00:00", "elapsed_s": 135.249, "event": "assertion", "name": "long_transaction_gate_was_exercised", "passed": true}
+{"utc": "2026-12-28T10:36:30.238022+00:00", "elapsed_s": 135.262, "event": "assertion", "name": "all_source_application_transactions_drained", "passed": true, "active": []}
+{"utc": "2026-12-28T10:36:30.244107+00:00", "elapsed_s": 135.269, "event": "source_fenced_and_barrier_committed", "barrier_id": 999999}
+{"utc": "2026-12-28T10:36:31.012852+00:00", "elapsed_s": 136.037, "event": "cdc_target_committed", "commit_lsn": "0/1E16070", "xid": 755, "changes": 3, "journal_ids": [900001]}
+{"utc": "2026-12-28T10:36:31.035358+00:00", "elapsed_s": 136.06, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E16070", "records": 5}
+{"utc": "2026-12-28T10:36:31.364145+00:00", "elapsed_s": 136.389, "event": "cdc_target_committed", "commit_lsn": "0/1E16348", "xid": 789, "changes": 0, "journal_ids": []}
+{"utc": "2026-12-28T10:36:31.387582+00:00", "elapsed_s": 136.412, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E16348", "records": 2}
+{"utc": "2026-12-28T10:36:31.847696+00:00", "elapsed_s": 136.872, "event": "cdc_target_committed", "commit_lsn": "0/1E164D0", "xid": 790, "changes": 1, "journal_ids": [999999]}
+{"utc": "2026-12-28T10:36:31.880525+00:00", "elapsed_s": 136.905, "event": "cdc_source_acknowledged", "commit_lsn": "0/1E164D0", "records": 3}
+{"utc": "2026-12-28T10:36:32.010600+00:00", "elapsed_s": 137.035, "event": "assertion", "name": "target_barrier_received", "passed": true}
+{"utc": "2026-12-28T10:36:32.011525+00:00", "elapsed_s": 137.036, "event": "assertion", "name": "uncertain_ack_replay_deduplicated", "passed": true, "duplicates_skipped": 1}
+{"utc": "2026-12-28T10:36:32.144110+00:00", "elapsed_s": 137.169, "event": "assertion", "name": "cutover_accounts_all_rows_equal", "passed": true, "source_rows": 115, "target_rows": 115, "source_sum": 10000105, "target_sum": 10000105, "source_sha256": "fdbb86a3fc59043d6164136918638f14000f939dcbf58ac7c9711dc7f812b570", "target_sha256": "fdbb86a3fc59043d6164136918638f14000f939dcbf58ac7c9711dc7f812b570"}
+{"utc": "2026-12-28T10:36:32.276797+00:00", "elapsed_s": 137.301, "event": "assertion", "name": "cutover_journal_all_rows_equal", "passed": true, "source_rows": 32, "target_rows": 32, "source_sum": 730, "target_sum": 730, "source_sha256": "a696a99ed47b613955332d73ea24b2716ee4e89d1b5a78807b78aab1f5275647", "target_sha256": "a696a99ed47b613955332d73ea24b2716ee4e89d1b5a78807b78aab1f5275647"}
+{"utc": "2026-12-28T10:36:32.473443+00:00", "elapsed_s": 137.498, "event": "assertion", "name": "committed_long_transaction_fully_applied", "passed": true, "rows": [[1, 99300], [2, 100700]]}
+{"utc": "2026-12-28T10:36:32.474357+00:00", "elapsed_s": 137.499, "event": "assertion", "name": "rollback_and_rejected_write_not_replicated", "passed": true}
+{"utc": "2026-12-28T10:36:32.490808+00:00", "elapsed_s": 137.515, "event": "assertion", "name": "source_app_permissions_fenced", "passed": true, "sqlstate": "42501"}
+{"utc": "2026-12-28T10:36:32.493237+00:00", "elapsed_s": 137.518, "event": "application_route_switched_to_azure_sql", "decision": "GO"}
+{"utc": "2026-12-28T10:36:38.111063+00:00", "elapsed_s": 143.136, "event": "application_process_result", "returncode": 0, "stdout": "{\"engine\": \"azure-sql\", \"action\": \"transfer\", \"balances\": [[3, 99995], [4, 100005]]}", "stderr": ""}
+{"utc": "2026-12-28T10:36:38.112423+00:00", "elapsed_s": 143.137, "event": "assertion", "name": "application_process_succeeded", "passed": true}
+{"utc": "2026-12-28T10:36:38.240895+00:00", "elapsed_s": 143.265, "event": "assertion", "name": "azure_sql_post_cutover_business_write", "passed": true, "rows": [[3, 99995], [4, 100005]]}
+{"utc": "2026-12-28T10:36:38.246500+00:00", "elapsed_s": 143.271, "event": "assertion", "name": "post_cutover_write_exists_only_on_target", "passed": true}
+{"utc": "2026-12-28T10:36:38.393992+00:00", "elapsed_s": 143.418, "event": "rehearsal_passed", "status": "PASS", "long_transaction_seconds": 120.177, "maintenance_until_target_write_verification_seconds": 103.754, "short_transactions": 30, "duplicate_transactions_skipped": 1, "cutover_comparison": {"accounts": {"source_rows": 115, "target_rows": 115, "source_sum": 10000105, "target_sum": 10000105, "source_sha256": "fdbb86a3fc59043d6164136918638f14000f939dcbf58ac7c9711dc7f812b570", "target_sha256": "fdbb86a3fc59043d6164136918638f14000f939dcbf58ac7c9711dc7f812b570"}, "journal": {"source_rows": 32, "target_rows": 32, "source_sum": 730, "target_sum": 730, "source_sha256": "a696a99ed47b613955332d73ea24b2716ee4e89d1b5a78807b78aab1f5275647", "target_sha256": "a696a99ed47b613955332d73ea24b2716ee4e89d1b5a78807b78aab1f5275647"}}, "ledger_transactions": 35, "source_fenced": true, "target_write_verified": true, "reverse_replication": false}

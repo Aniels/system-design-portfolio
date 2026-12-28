@@ -1,0 +1,18 @@
+{
+  "slot": [
+    "golive_v2c_slot",
+    "0/2EEC878",
+    "00000072-00000002-1",
+    "test_decoding"
+  ],
+  "txid_snapshot": "810:810:",
+  "rows": {
+    "accounts": 10002,
+    "journal": 5
+  },
+  "hashes": {
+    "accounts": "9d7bee30cf949286dc5bc656a0640180e9a77a3ed9e4149d986cef1544fd1f00",
+    "journal": "22c974e5bf96b53225218d28422fc9ebd6344f9b757fd22e8950a79e6d42bb73"
+  },
+  "writes_during_copy": 22
+}

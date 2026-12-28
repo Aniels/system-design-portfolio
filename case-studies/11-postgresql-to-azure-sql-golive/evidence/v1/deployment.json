@@ -1,0 +1,161 @@
+{
+  "id": "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<LAB_RESOURCE_GROUP>/providers/Microsoft.Resources/deployments/pg-golive-lab",
+  "location": null,
+  "name": "pg-golive-lab",
+  "properties": {
+    "correlationId": "<REDACTED_GUID>",
+    "debugSetting": null,
+    "dependencies": [
+      {
+        "dependsOn": [
+          {
+            "id": "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<LAB_RESOURCE_GROUP>/providers/Microsoft.Sql/servers/<SQL_SERVER>",
+            "resourceGroup": "<LAB_RESOURCE_GROUP>",
+            "resourceName": "<SQL_SERVER>",
+            "resourceType": "Microsoft.Sql/servers"
+          }
+        ],
+        "id": "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<LAB_RESOURCE_GROUP>/providers/Microsoft.Sql/servers/<SQL_SERVER>/databases/golive_lab",
+        "resourceGroup": "<LAB_RESOURCE_GROUP>",
+        "resourceName": "<SQL_SERVER>/golive_lab",
+        "resourceType": "Microsoft.Sql/servers/databases"
+      },
+      {
+        "dependsOn": [
+          {
+            "id": "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<LAB_RESOURCE_GROUP>/providers/Microsoft.Sql/servers/<SQL_SERVER>",
+            "resourceGroup": "<LAB_RESOURCE_GROUP>",
+            "resourceName": "<SQL_SERVER>",
+            "resourceType": "Microsoft.Sql/servers"
+          }
+        ],
+        "id": "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<LAB_RESOURCE_GROUP>/providers/Microsoft.Sql/servers/<SQL_SERVER>/firewallRules/LabClientOnly",
+        "resourceGroup": "<LAB_RESOURCE_GROUP>",
+        "resourceName": "<SQL_SERVER>/LabClientOnly",
+        "resourceType": "Microsoft.Sql/servers/firewallRules"
+      }
+    ],
+    "diagnostics": null,
+    "duration": "PT3M45.9939929S",
+    "error": null,
+    "extensions": [],
+    "mode": "Incremental",
+    "onErrorDeployment": null,
+    "outputResources": [
+      {
+        "apiVersion": null,
+        "extension": null,
+        "id": "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<LAB_RESOURCE_GROUP>/providers/Microsoft.Sql/servers/<SQL_SERVER>",
+        "identifiers": null,
+        "resourceGroup": "<LAB_RESOURCE_GROUP>",
+        "resourceType": "Microsoft.Sql/servers"
+      },
+      {
+        "apiVersion": null,
+        "extension": null,
+        "id": "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<LAB_RESOURCE_GROUP>/providers/Microsoft.Sql/servers/<SQL_SERVER>/databases/golive_lab",
+        "identifiers": null,
+        "resourceGroup": "<LAB_RESOURCE_GROUP>",
+        "resourceType": "Microsoft.Sql/servers/databases"
+      },
+      {
+        "apiVersion": null,
+        "extension": null,
+        "id": "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<LAB_RESOURCE_GROUP>/providers/Microsoft.Sql/servers/<SQL_SERVER>/firewallRules/LabClientOnly",
+        "identifiers": null,
+        "resourceGroup": "<LAB_RESOURCE_GROUP>",
+        "resourceType": "Microsoft.Sql/servers/firewallRules"
+      }
+    ],
+    "outputs": null,
+    "parameters": {
+      "adminLogin": {
+        "type": "String",
+        "value": "<ENTRA_ADMIN_LOGIN>"
+      },
+      "adminObjectId": {
+        "type": "String",
+        "value": "<REDACTED_GUID>"
+      },
+      "clientIp": {
+        "type": "String",
+        "value": "<CLIENT_IP>"
+      },
+      "location": {
+        "type": "String",
+        "value": "eastasia"
+      },
+      "serverName": {
+        "type": "String",
+        "value": "<SQL_SERVER>"
+      },
+      "tenantId": {
+        "type": "String",
+        "value": "<REDACTED_GUID>"
+      }
+    },
+    "parametersLink": null,
+    "providers": [
+      {
+        "id": null,
+        "namespace": "Microsoft.Sql",
+        "providerAuthorizationConsentState": null,
+        "registrationPolicy": null,
+        "registrationState": null,
+        "resourceTypes": [
+          {
+            "aliases": null,
+            "apiProfiles": null,
+            "apiVersions": null,
+            "capabilities": null,
+            "defaultApiVersion": null,
+            "locationMappings": null,
+            "locations": [
+              "eastasia"
+            ],
+            "properties": null,
+            "resourceType": "servers",
+            "zoneMappings": null
+          },
+          {
+            "aliases": null,
+            "apiProfiles": null,
+            "apiVersions": null,
+            "capabilities": null,
+            "defaultApiVersion": null,
+            "locationMappings": null,
+            "locations": [
+              "eastasia"
+            ],
+            "properties": null,
+            "resourceType": "servers/databases",
+            "zoneMappings": null
+          },
+          {
+            "aliases": null,
+            "apiProfiles": null,
+            "apiVersions": null,
+            "capabilities": null,
+            "defaultApiVersion": null,
+            "locationMappings": null,
+            "locations": [
+              null
+            ],
+            "properties": null,
+            "resourceType": "servers/firewallRules",
+            "zoneMappings": null
+          }
+        ]
+      }
+    ],
+    "provisioningState": "Succeeded",
+    "templateHash": "13281705286412180235",
+    "templateLink": null,
+    "timestamp": "2026-12-28T10:32:47.137229+00:00",
+    "validatedResources": null,
+    "validationLevel": null
+  },
+  "resourceGroup": "<LAB_RESOURCE_GROUP>",
+  "tags": null,
+  "type": "Microsoft.Resources/deployments"
+}

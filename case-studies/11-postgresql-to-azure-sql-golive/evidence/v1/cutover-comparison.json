@@ -1,0 +1,18 @@
+{
+  "accounts": {
+    "source_rows": 115,
+    "target_rows": 115,
+    "source_sum": 10000105,
+    "target_sum": 10000105,
+    "source_sha256": "fdbb86a3fc59043d6164136918638f14000f939dcbf58ac7c9711dc7f812b570",
+    "target_sha256": "fdbb86a3fc59043d6164136918638f14000f939dcbf58ac7c9711dc7f812b570"
+  },
+  "journal": {
+    "source_rows": 32,
+    "target_rows": 32,
+    "source_sum": 730,
+    "target_sum": 730,
+    "source_sha256": "a696a99ed47b613955332d73ea24b2716ee4e89d1b5a78807b78aab1f5275647",
+    "target_sha256": "a696a99ed47b613955332d73ea24b2716ee4e89d1b5a78807b78aab1f5275647"
+  }
+}

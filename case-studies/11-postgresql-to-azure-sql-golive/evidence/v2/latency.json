@@ -1,0 +1,1387 @@
+{
+  "status": "PASS",
+  "assertions_passed": 21,
+  "assertions": 21,
+  "latency": {
+    "all_post_snapshot": {
+      "samples": 193,
+      "median_seconds": 0.228638,
+      "p95_seconds": 10.706609,
+      "max_seconds": 15.359173
+    },
+    "initial_copy": {
+      "samples": 22,
+      "median_seconds": 10.273217,
+      "p95_seconds": 14.844006,
+      "max_seconds": 15.359173
+    },
+    "catchup": {
+      "samples": 17,
+      "median_seconds": 4.703546,
+      "p95_seconds": 8.830958,
+      "max_seconds": 8.830958
+    },
+    "steady": {
+      "samples": 154,
+      "median_seconds": 0.211598,
+      "p95_seconds": 0.261118,
+      "max_seconds": 1.165412
+    },
+    "drain": {
+      "samples": 0
+    }
+  },
+  "samples": [
+    {
+      "journal_id": 1005,
+      "source_phase": "initial_copy",
+      "source_mono": 99582.375282,
+      "target_mono": 99597.7344553,
+      "seconds": 15.35917330000666
+    },
+    {
+      "journal_id": 1006,
+      "source_phase": "initial_copy",
+      "source_mono": 99582.8910741,
+      "target_mono": 99597.7350797,
+      "seconds": 14.844005599996308
+    },
+    {
+      "journal_id": 1007,
+      "source_phase": "initial_copy",
+      "source_mono": 99583.4079773,
+      "target_mono": 99597.7357039,
+      "seconds": 14.327726600007736
+    },
+    {
+      "journal_id": 1008,
+      "source_phase": "initial_copy",
+      "source_mono": 99583.9258042,
+      "target_mono": 99597.7363367,
+      "seconds": 13.810532500006957
+    },
+    {
+      "journal_id": 1009,
+      "source_phase": "initial_copy",
+      "source_mono": 99584.4364527,
+      "target_mono": 99597.7371086,
+      "seconds": 13.30065590000595
+    },
+    {
+      "journal_id": 1010,
+      "source_phase": "initial_copy",
+      "source_mono": 99584.9628279,
+      "target_mono": 99597.7377613,
+      "seconds": 12.774933399996371
+    },
+    {
+      "journal_id": 1011,
+      "source_phase": "initial_copy",
+      "source_mono": 99585.4905998,
+      "target_mono": 99597.7386137,
+      "seconds": 12.248013899996295
+    },
+    {
+      "journal_id": 1012,
+      "source_phase": "initial_copy",
+      "source_mono": 99586.0004461,
+      "target_mono": 99597.7392284,
+      "seconds": 11.738782299988088
+    },
+    {
+      "journal_id": 1013,
+      "source_phase": "initial_copy",
+      "source_mono": 99586.5243078,
+      "target_mono": 99597.7398629,
+      "seconds": 11.215555099988705
+    },
+    {
+      "journal_id": 1014,
+      "source_phase": "initial_copy",
+      "source_mono": 99587.0339152,
+      "target_mono": 99597.7405238,
+      "seconds": 10.70660860001226
+    },
+    {
+      "journal_id": 1015,
+      "source_phase": "initial_copy",
+      "source_mono": 99587.55842,
+      "target_mono": 99597.7410783,
+      "seconds": 10.182658299992909
+    },
+    {
+      "journal_id": 1016,
+      "source_phase": "initial_copy",
+      "source_mono": 99588.1139861,
+      "target_mono": 99597.7416216,
+      "seconds": 9.627635500000906
+    },
+    {
+      "journal_id": 1017,
+      "source_phase": "initial_copy",
+      "source_mono": 99588.7054573,
+      "target_mono": 99597.7421796,
+      "seconds": 9.036722299992107
+    },
+    {
+      "journal_id": 1018,
+      "source_phase": "initial_copy",
+      "source_mono": 99589.2285212,
+      "target_mono": 99597.7427873,
+      "seconds": 8.514266099999077
+    },
+    {
+      "journal_id": 1019,
+      "source_phase": "initial_copy",
+      "source_mono": 99589.7490863,
+      "target_mono": 99597.7433364,
+      "seconds": 7.9942501000041375
+    },
+    {
+      "journal_id": 1020,
+      "source_phase": "initial_copy",
+      "source_mono": 99590.2653556,
+      "target_mono": 99597.7438641,
+      "seconds": 7.478508500003954
+    },
+    {
+      "journal_id": 1021,
+      "source_phase": "initial_copy",
+      "source_mono": 99590.7762685,
+      "target_mono": 99597.7444708,
+      "seconds": 6.96820229999139
+    },
+    {
+      "journal_id": 1022,
+      "source_phase": "initial_copy",
+      "source_mono": 99591.2991224,
+      "target_mono": 99597.7451836,
+      "seconds": 6.44606119999662
+    },
+    {
+      "journal_id": 1023,
+      "source_phase": "initial_copy",
+      "source_mono": 99591.8147123,
+      "target_mono": 99597.7459187,
+      "seconds": 5.931206400011433
+    },
+    {
+      "journal_id": 1024,
+      "source_phase": "initial_copy",
+      "source_mono": 99592.3240912,
+      "target_mono": 99602.6878669,
+      "seconds": 10.36377569999604
+    },
+    {
+      "journal_id": 1025,
+      "source_phase": "initial_copy",
+      "source_mono": 99592.832235,
+      "target_mono": 99602.6883425,
+      "seconds": 9.856107500003418
+    },
+    {
+      "journal_id": 1026,
+      "source_phase": "initial_copy",
+      "source_mono": 99593.3439866,
+      "target_mono": 99602.6887824,
+      "seconds": 9.34479580000334
+    },
+    {
+      "journal_id": 1027,
+      "source_phase": "catchup",
+      "source_mono": 99593.8587347,
+      "target_mono": 99602.689693,
+      "seconds": 8.830958299993654
+    },
+    {
+      "journal_id": 1028,
+      "source_phase": "catchup",
+      "source_mono": 99594.3695985,
+      "target_mono": 99602.6904763,
+      "seconds": 8.320877800011658
+    },
+    {
+      "journal_id": 1029,
+      "source_phase": "catchup",
+      "source_mono": 99594.8942874,
+      "target_mono": 99602.6908864,
+      "seconds": 7.796598999993876
+    },
+    {
+      "journal_id": 1030,
+      "source_phase": "catchup",
+      "source_mono": 99595.409204,
+      "target_mono": 99602.691148,
+      "seconds": 7.281944000002113
+    },
+    {
+      "journal_id": 1031,
+      "source_phase": "catchup",
+      "source_mono": 99595.9228613,
+      "target_mono": 99602.6913937,
+      "seconds": 6.768532400004915
+    },
+    {
+      "journal_id": 1032,
+      "source_phase": "catchup",
+      "source_mono": 99596.442955,
+      "target_mono": 99602.6917831,
+      "seconds": 6.248828099996899
+    },
+    {
+      "journal_id": 1033,
+      "source_phase": "catchup",
+      "source_mono": 99596.9614354,
+      "target_mono": 99602.692626,
+      "seconds": 5.73119060001045
+    },
+    {
+      "journal_id": 1034,
+      "source_phase": "catchup",
+      "source_mono": 99597.4772823,
+      "target_mono": 99602.6934749,
+      "seconds": 5.216192600011709
+    },
+    {
+      "journal_id": 1035,
+      "source_phase": "catchup",
+      "source_mono": 99597.9904186,
+      "target_mono": 99602.6939643,
+      "seconds": 4.703545699987444
+    },
+    {
+      "journal_id": 1036,
+      "source_phase": "catchup",
+      "source_mono": 99598.5078138,
+      "target_mono": 99602.6942517,
+      "seconds": 4.1864379000035115
+    },
+    {
+      "journal_id": 1037,
+      "source_phase": "catchup",
+      "source_mono": 99599.0250587,
+      "target_mono": 99602.6947412,
+      "seconds": 3.66968249999627
+    },
+    {
+      "journal_id": 1038,
+      "source_phase": "catchup",
+      "source_mono": 99599.5469717,
+      "target_mono": 99602.695115,
+      "seconds": 3.148143300000811
+    },
+    {
+      "journal_id": 1039,
+      "source_phase": "catchup",
+      "source_mono": 99600.0649775,
+      "target_mono": 99603.8042591,
+      "seconds": 3.739281599991955
+    },
+    {
+      "journal_id": 1040,
+      "source_phase": "catchup",
+      "source_mono": 99600.5759914,
+      "target_mono": 99603.8049877,
+      "seconds": 3.228996300007566
+    },
+    {
+      "journal_id": 1041,
+      "source_phase": "catchup",
+      "source_mono": 99601.0919754,
+      "target_mono": 99603.8056511,
+      "seconds": 2.7136756999971112
+    },
+    {
+      "journal_id": 1042,
+      "source_phase": "catchup",
+      "source_mono": 99601.6083201,
+      "target_mono": 99603.8062804,
+      "seconds": 2.197960299992701
+    },
+    {
+      "journal_id": 1043,
+      "source_phase": "catchup",
+      "source_mono": 99602.1240233,
+      "target_mono": 99603.80681,
+      "seconds": 1.6827866999956314
+    },
+    {
+      "journal_id": 1044,
+      "source_phase": "steady",
+      "source_mono": 99602.6416728,
+      "target_mono": 99603.807085,
+      "seconds": 1.1654121999890776
+    },
+    {
+      "journal_id": 1045,
+      "source_phase": "steady",
+      "source_mono": 99603.158462,
+      "target_mono": 99604.0878375,
+      "seconds": 0.9293754999962403
+    },
+    {
+      "journal_id": 1046,
+      "source_phase": "steady",
+      "source_mono": 99603.6775777,
+      "target_mono": 99604.0886806,
+      "seconds": 0.4111029000050621
+    },
+    {
+      "journal_id": 1047,
+      "source_phase": "steady",
+      "source_mono": 99604.1979405,
+      "target_mono": 99604.3731015,
+      "seconds": 0.17516099999193102
+    },
+    {
+      "journal_id": 1048,
+      "source_phase": "steady",
+      "source_mono": 99604.7110403,
+      "target_mono": 99604.8663714,
+      "seconds": 0.15533110000251327
+    },
+    {
+      "journal_id": 1049,
+      "source_phase": "steady",
+      "source_mono": 99605.222509,
+      "target_mono": 99605.4743163,
+      "seconds": 0.25180729999556206
+    },
+    {
+      "journal_id": 1050,
+      "source_phase": "steady",
+      "source_mono": 99605.7394958,
+      "target_mono": 99605.9522685,
+      "seconds": 0.2127727000042796
+    },
+    {
+      "journal_id": 1051,
+      "source_phase": "steady",
+      "source_mono": 99606.2556973,
+      "target_mono": 99606.4472519,
+      "seconds": 0.1915545999945607
+    },
+    {
+      "journal_id": 1052,
+      "source_phase": "steady",
+      "source_mono": 99606.7705257,
+      "target_mono": 99606.9250009,
+      "seconds": 0.1544751999899745
+    },
+    {
+      "journal_id": 1053,
+      "source_phase": "steady",
+      "source_mono": 99607.2801811,
+      "target_mono": 99607.5283603,
+      "seconds": 0.24817920000350568
+    },
+    {
+      "journal_id": 1054,
+      "source_phase": "steady",
+      "source_mono": 99607.7939041,
+      "target_mono": 99608.0316625,
+      "seconds": 0.237758399991435
+    },
+    {
+      "journal_id": 1055,
+      "source_phase": "steady",
+      "source_mono": 99608.3099921,
+      "target_mono": 99608.536731,
+      "seconds": 0.22673890000442043
+    },
+    {
+      "journal_id": 1056,
+      "source_phase": "steady",
+      "source_mono": 99608.8240215,
+      "target_mono": 99609.035878,
+      "seconds": 0.21185649999824818
+    },
+    {
+      "journal_id": 1057,
+      "source_phase": "steady",
+      "source_mono": 99609.3498874,
+      "target_mono": 99609.5313112,
+      "seconds": 0.1814237999933539
+    },
+    {
+      "journal_id": 1058,
+      "source_phase": "steady",
+      "source_mono": 99609.8659627,
+      "target_mono": 99610.0105776,
+      "seconds": 0.1446148999966681
+    },
+    {
+      "journal_id": 1059,
+      "source_phase": "steady",
+      "source_mono": 99610.376811,
+      "target_mono": 99610.6191809,
+      "seconds": 0.24236990000645164
+    },
+    {
+      "journal_id": 1060,
+      "source_phase": "steady",
+      "source_mono": 99610.8886656,
+      "target_mono": 99611.1184855,
+      "seconds": 0.22981990000698715
+    },
+    {
+      "journal_id": 1061,
+      "source_phase": "steady",
+      "source_mono": 99611.3974005,
+      "target_mono": 99611.5997425,
+      "seconds": 0.20234199998958502
+    },
+    {
+      "journal_id": 1062,
+      "source_phase": "steady",
+      "source_mono": 99611.9163261,
+      "target_mono": 99612.1017373,
+      "seconds": 0.1854112000000896
+    },
+    {
+      "journal_id": 1063,
+      "source_phase": "steady",
+      "source_mono": 99612.4353141,
+      "target_mono": 99612.5965715,
+      "seconds": 0.1612574000027962
+    },
+    {
+      "journal_id": 1064,
+      "source_phase": "steady",
+      "source_mono": 99612.9538848,
+      "target_mono": 99613.2062302,
+      "seconds": 0.25234540000383276
+    },
+    {
+      "journal_id": 1065,
+      "source_phase": "steady",
+      "source_mono": 99613.4758267,
+      "target_mono": 99613.6982747,
+      "seconds": 0.22244800000044052
+    },
+    {
+      "journal_id": 1066,
+      "source_phase": "steady",
+      "source_mono": 99613.9949715,
+      "target_mono": 99614.1777966,
+      "seconds": 0.1828250999969896
+    },
+    {
+      "journal_id": 1067,
+      "source_phase": "steady",
+      "source_mono": 99614.5075816,
+      "target_mono": 99614.6733883,
+      "seconds": 0.16580669999530073
+    },
+    {
+      "journal_id": 1068,
+      "source_phase": "steady",
+      "source_mono": 99615.0397605,
+      "target_mono": 99615.2843229,
+      "seconds": 0.24456239999562968
+    },
+    {
+      "journal_id": 1069,
+      "source_phase": "steady",
+      "source_mono": 99615.5509989,
+      "target_mono": 99615.7808066,
+      "seconds": 0.22980770000140183
+    },
+    {
+      "journal_id": 1070,
+      "source_phase": "steady",
+      "source_mono": 99616.0598363,
+      "target_mono": 99616.2572912,
+      "seconds": 0.19745490000059363
+    },
+    {
+      "journal_id": 1071,
+      "source_phase": "steady",
+      "source_mono": 99616.5738024,
+      "target_mono": 99616.7661255,
+      "seconds": 0.19232309999642894
+    },
+    {
+      "journal_id": 1072,
+      "source_phase": "steady",
+      "source_mono": 99617.0931332,
+      "target_mono": 99617.2686491,
+      "seconds": 0.1755159000022104
+    },
+    {
+      "journal_id": 1073,
+      "source_phase": "steady",
+      "source_mono": 99617.6087715,
+      "target_mono": 99617.7569305,
+      "seconds": 0.14815900000394322
+    },
+    {
+      "journal_id": 1074,
+      "source_phase": "steady",
+      "source_mono": 99618.1229463,
+      "target_mono": 99618.3796071,
+      "seconds": 0.25666079999064095
+    },
+    {
+      "journal_id": 1075,
+      "source_phase": "steady",
+      "source_mono": 99618.6369658,
+      "target_mono": 99618.8916315,
+      "seconds": 0.25466569999116473
+    },
+    {
+      "journal_id": 1076,
+      "source_phase": "steady",
+      "source_mono": 99619.1458931,
+      "target_mono": 99619.3956403,
+      "seconds": 0.2497472000104608
+    },
+    {
+      "journal_id": 1077,
+      "source_phase": "steady",
+      "source_mono": 99619.6599418,
+      "target_mono": 99619.8849148,
+      "seconds": 0.22497300000395626
+    },
+    {
+      "journal_id": 1078,
+      "source_phase": "steady",
+      "source_mono": 99620.1767582,
+      "target_mono": 99620.3753569,
+      "seconds": 0.19859869999345392
+    },
+    {
+      "journal_id": 1079,
+      "source_phase": "steady",
+      "source_mono": 99620.6921555,
+      "target_mono": 99620.8800144,
+      "seconds": 0.1878588999970816
+    },
+    {
+      "journal_id": 1080,
+      "source_phase": "steady",
+      "source_mono": 99621.2126546,
+      "target_mono": 99621.3856929,
+      "seconds": 0.17303829999582376
+    },
+    {
+      "journal_id": 1081,
+      "source_phase": "steady",
+      "source_mono": 99621.7295904,
+      "target_mono": 99621.8807835,
+      "seconds": 0.15119309999863617
+    },
+    {
+      "journal_id": 1082,
+      "source_phase": "steady",
+      "source_mono": 99622.2443897,
+      "target_mono": 99622.52407,
+      "seconds": 0.27968029999465216
+    },
+    {
+      "journal_id": 1083,
+      "source_phase": "steady",
+      "source_mono": 99622.763361,
+      "target_mono": 99623.0307725,
+      "seconds": 0.26741149999725167
+    },
+    {
+      "journal_id": 1084,
+      "source_phase": "steady",
+      "source_mono": 99623.2846767,
+      "target_mono": 99623.5355584,
+      "seconds": 0.2508817000052659
+    },
+    {
+      "journal_id": 1085,
+      "source_phase": "steady",
+      "source_mono": 99623.7927187,
+      "target_mono": 99624.0319986,
+      "seconds": 0.23927989999356214
+    },
+    {
+      "journal_id": 1086,
+      "source_phase": "steady",
+      "source_mono": 99624.3103396,
+      "target_mono": 99624.5190963,
+      "seconds": 0.20875670001260005
+    },
+    {
+      "journal_id": 1087,
+      "source_phase": "steady",
+      "source_mono": 99624.8244601,
+      "target_mono": 99625.0582121,
+      "seconds": 0.233752000000095
+    },
+    {
+      "journal_id": 1088,
+      "source_phase": "steady",
+      "source_mono": 99625.3465382,
+      "target_mono": 99625.6010774,
+      "seconds": 0.25453920000290964
+    },
+    {
+      "journal_id": 1089,
+      "source_phase": "steady",
+      "source_mono": 99625.8550609,
+      "target_mono": 99626.1215435,
+      "seconds": 0.2664826000109315
+    },
+    {
+      "journal_id": 1090,
+      "source_phase": "steady",
+      "source_mono": 99626.3812148,
+      "target_mono": 99626.6283559,
+      "seconds": 0.24714110000059009
+    },
+    {
+      "journal_id": 1091,
+      "source_phase": "steady",
+      "source_mono": 99626.89693,
+      "target_mono": 99627.1369886,
+      "seconds": 0.24005860000033863
+    },
+    {
+      "journal_id": 1092,
+      "source_phase": "steady",
+      "source_mono": 99627.4233097,
+      "target_mono": 99627.6298495,
+      "seconds": 0.20653979999769945
+    },
+    {
+      "journal_id": 1093,
+      "source_phase": "steady",
+      "source_mono": 99627.9503946,
+      "target_mono": 99628.1285037,
+      "seconds": 0.17810910000116564
+    },
+    {
+      "journal_id": 1094,
+      "source_phase": "steady",
+      "source_mono": 99628.4802086,
+      "target_mono": 99628.6391037,
+      "seconds": 0.15889510000124574
+    },
+    {
+      "journal_id": 1095,
+      "source_phase": "steady",
+      "source_mono": 99629.0007812,
+      "target_mono": 99629.2362001,
+      "seconds": 0.23541890000342391
+    },
+    {
+      "journal_id": 1096,
+      "source_phase": "steady",
+      "source_mono": 99629.5109884,
+      "target_mono": 99629.7514605,
+      "seconds": 0.24047210000571795
+    },
+    {
+      "journal_id": 1097,
+      "source_phase": "steady",
+      "source_mono": 99630.0190204,
+      "target_mono": 99630.2477556,
+      "seconds": 0.22873519999848213
+    },
+    {
+      "journal_id": 1098,
+      "source_phase": "steady",
+      "source_mono": 99630.5339996,
+      "target_mono": 99630.7605796,
+      "seconds": 0.2265800000022864
+    },
+    {
+      "journal_id": 1099,
+      "source_phase": "steady",
+      "source_mono": 99631.0449707,
+      "target_mono": 99631.2537803,
+      "seconds": 0.20880960000795312
+    },
+    {
+      "journal_id": 1100,
+      "source_phase": "steady",
+      "source_mono": 99631.5549566,
+      "target_mono": 99631.7435921,
+      "seconds": 0.18863550000241958
+    },
+    {
+      "journal_id": 1101,
+      "source_phase": "steady",
+      "source_mono": 99632.0700257,
+      "target_mono": 99632.255829,
+      "seconds": 0.18580330000258982
+    },
+    {
+      "journal_id": 1102,
+      "source_phase": "steady",
+      "source_mono": 99632.5952558,
+      "target_mono": 99632.7394294,
+      "seconds": 0.1441735999978846
+    },
+    {
+      "journal_id": 1103,
+      "source_phase": "steady",
+      "source_mono": 99633.1090229,
+      "target_mono": 99633.3516595,
+      "seconds": 0.2426365999999689
+    },
+    {
+      "journal_id": 1104,
+      "source_phase": "steady",
+      "source_mono": 99633.6208487,
+      "target_mono": 99633.8478363,
+      "seconds": 0.22698760000639595
+    },
+    {
+      "journal_id": 1105,
+      "source_phase": "steady",
+      "source_mono": 99634.1397524,
+      "target_mono": 99634.3675188,
+      "seconds": 0.22776639999938197
+    },
+    {
+      "journal_id": 1106,
+      "source_phase": "steady",
+      "source_mono": 99634.653201,
+      "target_mono": 99634.8656019,
+      "seconds": 0.21240090001083445
+    },
+    {
+      "journal_id": 1107,
+      "source_phase": "steady",
+      "source_mono": 99635.1593455,
+      "target_mono": 99635.3490601,
+      "seconds": 0.18971459999738727
+    },
+    {
+      "journal_id": 1108,
+      "source_phase": "steady",
+      "source_mono": 99635.6750542,
+      "target_mono": 99635.8429439,
+      "seconds": 0.16788970000925474
+    },
+    {
+      "journal_id": 1109,
+      "source_phase": "steady",
+      "source_mono": 99636.1968233,
+      "target_mono": 99636.3449165,
+      "seconds": 0.1480932000122266
+    },
+    {
+      "journal_id": 1110,
+      "source_phase": "steady",
+      "source_mono": 99636.7194094,
+      "target_mono": 99636.9516824,
+      "seconds": 0.2322730000014417
+    },
+    {
+      "journal_id": 1111,
+      "source_phase": "steady",
+      "source_mono": 99637.2374942,
+      "target_mono": 99637.4449933,
+      "seconds": 0.2074990999972215
+    },
+    {
+      "journal_id": 1112,
+      "source_phase": "steady",
+      "source_mono": 99637.7512315,
+      "target_mono": 99637.934556,
+      "seconds": 0.1833244999870658
+    },
+    {
+      "journal_id": 1113,
+      "source_phase": "steady",
+      "source_mono": 99638.2761227,
+      "target_mono": 99638.4289296,
+      "seconds": 0.15280690000508912
+    },
+    {
+      "journal_id": 1114,
+      "source_phase": "steady",
+      "source_mono": 99638.7933655,
+      "target_mono": 99639.050418,
+      "seconds": 0.2570525000046473
+    },
+    {
+      "journal_id": 1115,
+      "source_phase": "steady",
+      "source_mono": 99639.3010948,
+      "target_mono": 99639.5420199,
+      "seconds": 0.24092509999172762
+    },
+    {
+      "journal_id": 1116,
+      "source_phase": "steady",
+      "source_mono": 99639.8165702,
+      "target_mono": 99640.0375764,
+      "seconds": 0.22100620000855997
+    },
+    {
+      "journal_id": 1117,
+      "source_phase": "steady",
+      "source_mono": 99640.3304731,
+      "target_mono": 99640.5234196,
+      "seconds": 0.19294649999937974
+    },
+    {
+      "journal_id": 1118,
+      "source_phase": "steady",
+      "source_mono": 99640.8457978,
+      "target_mono": 99641.0107055,
+      "seconds": 0.16490770000382327
+    },
+    {
+      "journal_id": 1119,
+      "source_phase": "steady",
+      "source_mono": 99641.3672248,
+      "target_mono": 99641.6208132,
+      "seconds": 0.2535884000099031
+    },
+    {
+      "journal_id": 1120,
+      "source_phase": "steady",
+      "source_mono": 99641.8798998,
+      "target_mono": 99642.116612,
+      "seconds": 0.23671219999960158
+    },
+    {
+      "journal_id": 1121,
+      "source_phase": "steady",
+      "source_mono": 99642.3905405,
+      "target_mono": 99642.5407979,
+      "seconds": 0.1502574000041932
+    },
+    {
+      "journal_id": 1122,
+      "source_phase": "steady",
+      "source_mono": 99642.9067308,
+      "target_mono": 99643.1599875,
+      "seconds": 0.253256700001657
+    },
+    {
+      "journal_id": 1123,
+      "source_phase": "steady",
+      "source_mono": 99643.4158669,
+      "target_mono": 99643.6443625,
+      "seconds": 0.22849559999303892
+    },
+    {
+      "journal_id": 1124,
+      "source_phase": "steady",
+      "source_mono": 99643.9387665,
+      "target_mono": 99644.1450496,
+      "seconds": 0.20628310000756755
+    },
+    {
+      "journal_id": 1125,
+      "source_phase": "steady",
+      "source_mono": 99644.4591075,
+      "target_mono": 99644.6139197,
+      "seconds": 0.15481219999492168
+    },
+    {
+      "journal_id": 1126,
+      "source_phase": "steady",
+      "source_mono": 99644.972556,
+      "target_mono": 99645.228158,
+      "seconds": 0.2556020000047283
+    },
+    {
+      "journal_id": 1127,
+      "source_phase": "steady",
+      "source_mono": 99645.4813983,
+      "target_mono": 99645.7383348,
+      "seconds": 0.256936499994481
+    },
+    {
+      "journal_id": 1128,
+      "source_phase": "steady",
+      "source_mono": 99645.99687,
+      "target_mono": 99646.2374139,
+      "seconds": 0.2405438999994658
+    },
+    {
+      "journal_id": 1129,
+      "source_phase": "steady",
+      "source_mono": 99646.513036,
+      "target_mono": 99646.7186238,
+      "seconds": 0.20558779999555554
+    },
+    {
+      "journal_id": 1130,
+      "source_phase": "steady",
+      "source_mono": 99647.0310723,
+      "target_mono": 99647.1996461,
+      "seconds": 0.1685737999941921
+    },
+    {
+      "journal_id": 1131,
+      "source_phase": "steady",
+      "source_mono": 99647.5483122,
+      "target_mono": 99647.7080792,
+      "seconds": 0.15976700000464916
+    },
+    {
+      "journal_id": 1132,
+      "source_phase": "steady",
+      "source_mono": 99648.065711,
+      "target_mono": 99648.2136645,
+      "seconds": 0.14795349999621976
+    },
+    {
+      "journal_id": 1133,
+      "source_phase": "steady",
+      "source_mono": 99648.5781811,
+      "target_mono": 99648.8325632,
+      "seconds": 0.2543820999999298
+    },
+    {
+      "journal_id": 1134,
+      "source_phase": "steady",
+      "source_mono": 99649.0945518,
+      "target_mono": 99649.3282575,
+      "seconds": 0.23370570001134183
+    },
+    {
+      "journal_id": 1135,
+      "source_phase": "steady",
+      "source_mono": 99649.6039013,
+      "target_mono": 99649.8387033,
+      "seconds": 0.23480200000631157
+    },
+    {
+      "journal_id": 1136,
+      "source_phase": "steady",
+      "source_mono": 99650.1135959,
+      "target_mono": 99650.3299917,
+      "seconds": 0.21639580000191927
+    },
+    {
+      "journal_id": 1137,
+      "source_phase": "steady",
+      "source_mono": 99650.6330347,
+      "target_mono": 99650.8403919,
+      "seconds": 0.2073571999935666
+    },
+    {
+      "journal_id": 1138,
+      "source_phase": "steady",
+      "source_mono": 99651.1501316,
+      "target_mono": 99651.3478389,
+      "seconds": 0.19770729998708703
+    },
+    {
+      "journal_id": 1139,
+      "source_phase": "steady",
+      "source_mono": 99651.6646164,
+      "target_mono": 99651.8470335,
+      "seconds": 0.18241710000438616
+    },
+    {
+      "journal_id": 1140,
+      "source_phase": "steady",
+      "source_mono": 99652.1803949,
+      "target_mono": 99652.3303735,
+      "seconds": 0.14997859999130014
+    },
+    {
+      "journal_id": 1141,
+      "source_phase": "steady",
+      "source_mono": 99652.7044665,
+      "target_mono": 99652.9522315,
+      "seconds": 0.24776500000734814
+    },
+    {
+      "journal_id": 1142,
+      "source_phase": "steady",
+      "source_mono": 99653.221769,
+      "target_mono": 99653.4490959,
+      "seconds": 0.22732689999975264
+    },
+    {
+      "journal_id": 1143,
+      "source_phase": "steady",
+      "source_mono": 99653.739089,
+      "target_mono": 99653.9450563,
+      "seconds": 0.20596730000397656
+    },
+    {
+      "journal_id": 1144,
+      "source_phase": "steady",
+      "source_mono": 99654.2528224,
+      "target_mono": 99654.4393787,
+      "seconds": 0.18655630000284873
+    },
+    {
+      "journal_id": 1145,
+      "source_phase": "steady",
+      "source_mono": 99654.7752737,
+      "target_mono": 99654.9405092,
+      "seconds": 0.16523549999692477
+    },
+    {
+      "journal_id": 1146,
+      "source_phase": "steady",
+      "source_mono": 99655.2845896,
+      "target_mono": 99655.4391851,
+      "seconds": 0.1545954999892274
+    },
+    {
+      "journal_id": 1147,
+      "source_phase": "steady",
+      "source_mono": 99655.7965282,
+      "target_mono": 99656.0576461,
+      "seconds": 0.26111790000868496
+    },
+    {
+      "journal_id": 1148,
+      "source_phase": "steady",
+      "source_mono": 99656.3136663,
+      "target_mono": 99656.5546042,
+      "seconds": 0.24093790000188164
+    },
+    {
+      "journal_id": 1149,
+      "source_phase": "steady",
+      "source_mono": 99656.8244411,
+      "target_mono": 99657.0357809,
+      "seconds": 0.21133979999285657
+    },
+    {
+      "journal_id": 1150,
+      "source_phase": "steady",
+      "source_mono": 99657.333648,
+      "target_mono": 99657.5283971,
+      "seconds": 0.19474910000280943
+    },
+    {
+      "journal_id": 1151,
+      "source_phase": "steady",
+      "source_mono": 99657.8525689,
+      "target_mono": 99658.0263945,
+      "seconds": 0.17382560000987723
+    },
+    {
+      "journal_id": 1152,
+      "source_phase": "steady",
+      "source_mono": 99658.3692657,
+      "target_mono": 99658.5155195,
+      "seconds": 0.14625379999051802
+    },
+    {
+      "journal_id": 1153,
+      "source_phase": "steady",
+      "source_mono": 99658.8808548,
+      "target_mono": 99659.1168167,
+      "seconds": 0.2359619000053499
+    },
+    {
+      "journal_id": 1154,
+      "source_phase": "steady",
+      "source_mono": 99659.393841,
+      "target_mono": 99659.609603,
+      "seconds": 0.21576200000708923
+    },
+    {
+      "journal_id": 1155,
+      "source_phase": "steady",
+      "source_mono": 99659.918724,
+      "target_mono": 99660.0990578,
+      "seconds": 0.18033380000269972
+    },
+    {
+      "journal_id": 1156,
+      "source_phase": "steady",
+      "source_mono": 99660.4460529,
+      "target_mono": 99660.6089997,
+      "seconds": 0.16294679998827633
+    },
+    {
+      "journal_id": 1157,
+      "source_phase": "steady",
+      "source_mono": 99660.9601472,
+      "target_mono": 99661.1072177,
+      "seconds": 0.14707049999560695
+    },
+    {
+      "journal_id": 1158,
+      "source_phase": "steady",
+      "source_mono": 99661.4736874,
+      "target_mono": 99661.7140376,
+      "seconds": 0.24035020000883378
+    },
+    {
+      "journal_id": 1159,
+      "source_phase": "steady",
+      "source_mono": 99661.9816314,
+      "target_mono": 99662.2366636,
+      "seconds": 0.2550321999879088
+    },
+    {
+      "journal_id": 1160,
+      "source_phase": "steady",
+      "source_mono": 99662.4978238,
+      "target_mono": 99662.7415758,
+      "seconds": 0.2437519999948563
+    },
+    {
+      "journal_id": 1161,
+      "source_phase": "steady",
+      "source_mono": 99663.0100537,
+      "target_mono": 99663.2386919,
+      "seconds": 0.22863820000202395
+    },
+    {
+      "journal_id": 1162,
+      "source_phase": "steady",
+      "source_mono": 99663.5237117,
+      "target_mono": 99663.722143,
+      "seconds": 0.19843129999935627
+    },
+    {
+      "journal_id": 1163,
+      "source_phase": "steady",
+      "source_mono": 99664.0355498,
+      "target_mono": 99664.2128842,
+      "seconds": 0.1773343999957433
+    },
+    {
+      "journal_id": 1164,
+      "source_phase": "steady",
+      "source_mono": 99664.5595183,
+      "target_mono": 99664.7211002,
+      "seconds": 0.1615818999998737
+    },
+    {
+      "journal_id": 1165,
+      "source_phase": "steady",
+      "source_mono": 99665.0816596,
+      "target_mono": 99665.3318844,
+      "seconds": 0.25022480000916403
+    },
+    {
+      "journal_id": 1166,
+      "source_phase": "steady",
+      "source_mono": 99665.5926168,
+      "target_mono": 99665.839115,
+      "seconds": 0.24649819999467582
+    },
+    {
+      "journal_id": 1167,
+      "source_phase": "steady",
+      "source_mono": 99666.1153765,
+      "target_mono": 99666.3386238,
+      "seconds": 0.22324729998945259
+    },
+    {
+      "journal_id": 1168,
+      "source_phase": "steady",
+      "source_mono": 99666.6279705,
+      "target_mono": 99666.8440202,
+      "seconds": 0.21604970000043977
+    },
+    {
+      "journal_id": 1169,
+      "source_phase": "steady",
+      "source_mono": 99667.1433718,
+      "target_mono": 99667.3434001,
+      "seconds": 0.20002829999430105
+    },
+    {
+      "journal_id": 1170,
+      "source_phase": "steady",
+      "source_mono": 99667.6543179,
+      "target_mono": 99667.852063,
+      "seconds": 0.1977450999984285
+    },
+    {
+      "journal_id": 1171,
+      "source_phase": "steady",
+      "source_mono": 99668.1678681,
+      "target_mono": 99668.350921,
+      "seconds": 0.18305289999989327
+    },
+    {
+      "journal_id": 1172,
+      "source_phase": "steady",
+      "source_mono": 99668.6885083,
+      "target_mono": 99668.8391459,
+      "seconds": 0.15063760000339244
+    },
+    {
+      "journal_id": 1173,
+      "source_phase": "steady",
+      "source_mono": 99669.1975724,
+      "target_mono": 99669.4502094,
+      "seconds": 0.2526370000123279
+    },
+    {
+      "journal_id": 1174,
+      "source_phase": "steady",
+      "source_mono": 99669.7091122,
+      "target_mono": 99669.9503191,
+      "seconds": 0.2412068999983603
+    },
+    {
+      "journal_id": 1175,
+      "source_phase": "steady",
+      "source_mono": 99670.2315994,
+      "target_mono": 99670.4506032,
+      "seconds": 0.2190038000117056
+    },
+    {
+      "journal_id": 1176,
+      "source_phase": "steady",
+      "source_mono": 99670.7576742,
+      "target_mono": 99670.9386163,
+      "seconds": 0.180942100007087
+    },
+    {
+      "journal_id": 1177,
+      "source_phase": "steady",
+      "source_mono": 99671.2712031,
+      "target_mono": 99671.4385525,
+      "seconds": 0.16734939999878407
+    },
+    {
+      "journal_id": 1178,
+      "source_phase": "steady",
+      "source_mono": 99671.7896049,
+      "target_mono": 99671.9595071,
+      "seconds": 0.169902199995704
+    },
+    {
+      "journal_id": 1179,
+      "source_phase": "steady",
+      "source_mono": 99672.3025426,
+      "target_mono": 99672.4586388,
+      "seconds": 0.15609620000759605
+    },
+    {
+      "journal_id": 1180,
+      "source_phase": "steady",
+      "source_mono": 99672.8192373,
+      "target_mono": 99673.0723626,
+      "seconds": 0.2531252999906428
+    },
+    {
+      "journal_id": 1181,
+      "source_phase": "steady",
+      "source_mono": 99673.3337055,
+      "target_mono": 99673.5810343,
+      "seconds": 0.2473288000037428
+    },
+    {
+      "journal_id": 1182,
+      "source_phase": "steady",
+      "source_mono": 99673.8569069,
+      "target_mono": 99674.0948072,
+      "seconds": 0.2379003000096418
+    },
+    {
+      "journal_id": 1183,
+      "source_phase": "steady",
+      "source_mono": 99674.374145,
+      "target_mono": 99674.5912555,
+      "seconds": 0.21711050000158139
+    },
+    {
+      "journal_id": 1184,
+      "source_phase": "steady",
+      "source_mono": 99674.8885226,
+      "target_mono": 99675.0938545,
+      "seconds": 0.20533189999696333
+    },
+    {
+      "journal_id": 1185,
+      "source_phase": "steady",
+      "source_mono": 99675.4090727,
+      "target_mono": 99675.6187871,
+      "seconds": 0.2097143999999389
+    },
+    {
+      "journal_id": 1186,
+      "source_phase": "steady",
+      "source_mono": 99675.9293427,
+      "target_mono": 99676.1311642,
+      "seconds": 0.20182149999891408
+    },
+    {
+      "journal_id": 1187,
+      "source_phase": "steady",
+      "source_mono": 99676.4535567,
+      "target_mono": 99676.6356006,
+      "seconds": 0.1820439000002807
+    },
+    {
+      "journal_id": 1188,
+      "source_phase": "steady",
+      "source_mono": 99676.9628969,
+      "target_mono": 99677.1277577,
+      "seconds": 0.1648607999959495
+    },
+    {
+      "journal_id": 1189,
+      "source_phase": "steady",
+      "source_mono": 99677.4852066,
+      "target_mono": 99677.7481764,
+      "seconds": 0.26296979999460746
+    },
+    {
+      "journal_id": 1190,
+      "source_phase": "steady",
+      "source_mono": 99678.0013284,
+      "target_mono": 99678.2519258,
+      "seconds": 0.2505973999941489
+    },
+    {
+      "journal_id": 1191,
+      "source_phase": "steady",
+      "source_mono": 99678.5187629,
+      "target_mono": 99678.7565329,
+      "seconds": 0.23777000000700355
+    },
+    {
+      "journal_id": 1192,
+      "source_phase": "steady",
+      "source_mono": 99679.0273077,
+      "target_mono": 99679.2474613,
+      "seconds": 0.2201535999920452
+    },
+    {
+      "journal_id": 1193,
+      "source_phase": "steady",
+      "source_mono": 99679.5375837,
+      "target_mono": 99679.7413394,
+      "seconds": 0.20375570000032894
+    },
+    {
+      "journal_id": 1194,
+      "source_phase": "steady",
+      "source_mono": 99680.0492295,
+      "target_mono": 99680.2297397,
+      "seconds": 0.18051019999256823
+    },
+    {
+      "journal_id": 1195,
+      "source_phase": "steady",
+      "source_mono": 99680.5621192,
+      "target_mono": 99680.715693,
+      "seconds": 0.15357380000932608
+    },
+    {
+      "journal_id": 1196,
+      "source_phase": "steady",
+      "source_mono": 99681.0741846,
+      "target_mono": 99681.2230721,
+      "seconds": 0.14888749999227002
+    },
+    {
+      "journal_id": 1197,
+      "source_phase": "steady",
+      "source_mono": 99681.5923993,
+      "target_mono": 99681.8290174,
+      "seconds": 0.2366180999961216
+    }
+  ]
+}

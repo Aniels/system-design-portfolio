@@ -1,0 +1,7 @@
+{
+  "azureAdOnlyAuthentication": true,
+  "id": "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<LAB_RESOURCE_GROUP>/providers/Microsoft.Sql/servers/<SQL_SERVER>/azureADOnlyAuthentications/Default",
+  "name": "Default",
+  "resourceGroup": "<LAB_RESOURCE_GROUP>",
+  "type": "Microsoft.Sql/servers"
+}

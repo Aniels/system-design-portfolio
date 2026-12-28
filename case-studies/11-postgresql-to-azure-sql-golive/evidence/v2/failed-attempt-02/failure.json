@@ -1,0 +1,7 @@
+{
+  "status": "FAILED_BEFORE_SNAPSHOT",
+  "observed_error": "psycopg2.OperationalError: FATAL: role app_golive_v2b does not exist",
+  "cause": "Role replacement was applied before database-name replacement, creating app_golive_v2bb while the writer requested app_golive_v2b.",
+  "action": "Stopped waiting process with Ctrl-C; preserved database golive_v2b and target schema r2b. Fixed substitution order and added writer-start timeout. Used a new isolated database and schema for the next attempt.",
+  "note": "This file records the diagnostic observed in terminal output; no snapshot or go-live occurred in this attempt. It is not a successful-run measurement."
+}
