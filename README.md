@@ -22,7 +22,7 @@ sh demo.sh
 
 ## What the evidence covers
 
-- **PostgreSQL → Azure SQL go-live** · [瓶頸分析與兩輪實測](case-studies/11-postgresql-to-azure-sql-golive/README.md) · [事件時間圖與平行關係](case-studies/11-postgresql-to-azure-sql-golive/TIMELINE-REPORT.md)：同Basic規格把逐交易SQL呼叫9→1；第二輪在線snapshot複製期間持續寫入，保留120秒長交易、ACK故障重送與全量切換驗證。穩態延遲中位數0.212s、P95 0.261s；初始化積壓另列，不作production容量保證。
+- **PostgreSQL → Azure SQL go-live** · [瓶頸分析與兩輪實測](case-studies/11-postgresql-to-azure-sql-golive/README.md) · [事件時間報告](case-studies/11-postgresql-to-azure-sql-golive/TIMELINE-REPORT.md) · [互動時間圖](case-studies/11-postgresql-to-azure-sql-golive/INTERACTIVE.md)：同Basic規格把逐交易SQL呼叫9→1；第二輪在線snapshot複製期間持續寫入，保留120秒長交易、ACK故障重送與全量切換驗證。穩態延遲中位數0.212s、P95 0.261s；初始化積壓另列，不作production容量保證。
 
 - **單機服務** · [交易實作](services/store.mjs)使用 SQLite 本機磁碟。兩個服務各自管理資料和金鑰，提供管理畫面、API、備份與回滾流程。[上線前檢查](services/OPERATIONS.md)列出尚待實機驗收的部分。
 - **Azure SQL 實驗** · [原始壓測紀錄](case-studies/01-url-shortener/poc/load-result.json)來自另一個單區 PoC。25、75、150 目標 RPS 的 P99 分別為 25.5、94.0、127.4 ms，只有第一段低於 50 ms。每段僅 30 秒，尚無法判定根因或最大容量。
