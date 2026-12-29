@@ -30,6 +30,8 @@ sh demo.sh
 
 ## Reusable Notes
 
+- [企業交易平台選型｜多花 336 萬元提高可用性，值得嗎？](tradeoff-notes/enterprise-transaction-platform-tco.md) — 以三年容量、維運人力及尖峰停機損失比較三種方案，附損益兩平試算與驗收條件。
+
 - [兩個請求都通過檢查，誰能提交？從會員註冊到物資預留](tradeoff-notes/registration-and-stock-reservation.md) — 用三項可重跑的測試，檢查唯一性、超額預留與交易回滾。
 
 - [Azure SQL 選型指南｜互動簡報](tradeoff-notes/azure-sql-selection.html) — 下載 HTML 後用瀏覽器開啟。從跨庫交易、OS 相依與流量尖峰判斷搬遷方案，附五個選型情境。
